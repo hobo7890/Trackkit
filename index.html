@@ -8,6 +8,9 @@
   <meta name="theme-color" content="#0a0a0c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- Favicon & Handy-App-Icon -->
+  <link rel="icon" type="image/jpeg" href="./icon.jpeg" />
+  <link rel="apple-touch-icon" href="./icon.jpeg" />
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -145,9 +148,7 @@
       <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
         <!-- Brand -->
         <div class="flex items-center gap-2.5">
-          <div class="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="M9 9h.01"/><path d="M15 9h.01"/><path d="M9 15h.01"/><path d="M15 15h.01"/><path d="M12 12h.01"/></svg>
-          </div>
+          <img src="./icon.jpeg" alt="Trackkit Logo" class="h-8 w-8 rounded-xl border border-zinc-800 object-cover" />
           <div>
             <h1 class="text-sm font-semibold tracking-tight text-zinc-100">Trackkit</h1>
             <p class="text-[11px] text-zinc-500">Gambling-Tracker</p>
@@ -219,12 +220,12 @@
             </div>
           </div>
 
-          <!-- Ort / Plattform (0, 1, 2 or 3 centered primary defaults + Mehr toggle) -->
+          <!-- Anbieter (0, 1, 2 or 3 centered primary defaults + Mehr toggle) -->
           <div class="space-y-2">
             <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anbieter</label>
 
             <div id="noLocationsHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400">
-              <span>Noch keine Anbieter.</span>
+              <span>Noch keine Anbieter angelegt.</span>
               <button type="button" id="goToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
                 Jetzt anlegen
               </button>
@@ -242,7 +243,7 @@
             <div id="secondaryLocationsBox" class="hidden space-y-2.5 pt-1">
               <div id="secondaryLocationChips" class="flex flex-wrap gap-2"></div>
               <div id="inlineLocBox" class="hidden flex gap-2 pt-1">
-                <input id="inlineLocInput" type="text" placeholder="Neuer Ort (z. B. Holland Casino)…"
+                <input id="inlineLocInput" type="text" placeholder="Neuer Anbieter (z. B. bwin, Spielbank)…"
                   class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
                 <button type="button" id="inlineLocSaveBtn" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
                   OK
@@ -263,7 +264,7 @@
 
           <!-- Ergebnis der Einzahlung (50/50 equal-width grid) -->
           <div class="space-y-2">
-            <label for="entryResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ergebnis der Einzahlung)</label>
+            <label for="entryResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ergebnis der Einzahlung</label>
             <div class="grid grid-cols-2 gap-2.5">
               <div class="relative">
                 <input id="entryResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z. B. 50"
@@ -292,7 +293,7 @@
             <option value="all">Alle Spieler</option>
           </select>
           <select id="feedLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-            <option value="all">Alle Orte</option>
+            <option value="all">Alle Anbieter</option>
           </select>
         </div>
         <div id="feedList" class="space-y-2.5"></div>
@@ -307,7 +308,7 @@
             <option value="today">Heute</option>
           </select>
           <select id="statsLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-            <option value="all">Alle Orte</option>
+            <option value="all">Alle Anbieter</option>
           </select>
         </div>
 
@@ -361,7 +362,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: VERWALTEN (Players, Locations, Games Autocomplete & Reset) -->
+      <!-- TAB 4: VERWALTEN (Players, Providers, Games Autocomplete & Reset) -->
       <section id="tab-settings" class="tab-panel hidden space-y-5">
         <!-- Players -->
         <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
@@ -377,17 +378,17 @@
           <ul id="settingsPlayersList" class="mt-4 divide-y divide-zinc-800/80"></ul>
         </div>
 
-        <!-- Locations -->
+        <!-- Providers -->
         <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 class="text-sm font-medium text-zinc-100">Casino-Orte & Plattformen</h2>
-              <p class="mt-0.5 text-xs text-zinc-500">Markiere bis zu 3 Orte als Standard – sie erscheinen zentriert direkt beim Eintragen.</p>
+              <h2 class="text-sm font-medium text-zinc-100">Anbieter verwalten</h2>
+              <p class="mt-0.5 text-xs text-zinc-500">Markiere bis zu 3 Anbieter als Standard – sie erscheinen zentriert direkt beim Eintragen.</p>
             </div>
             <span id="primaryCountBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-400">0 / 3 Standard</span>
           </div>
           <form id="addLocationForm" class="mt-4 flex gap-2">
-            <input id="newLocationInput" type="text" placeholder="z. B. Casino Baden-Baden…" required
+            <input id="newLocationInput" type="text" placeholder="Neuer Anbieter (z. B. bwin, Spielbank)…" required
               class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
             <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
               Hinzufügen
@@ -399,7 +400,7 @@
         <!-- Games (Autocomplete) -->
         <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
           <h2 class="text-sm font-medium text-zinc-100">Spiele (Autocomplete)</h2>
-          <p class="mt-0.5 text-xs text-zinc-500">Basis-Liste für die Vorschläge unter „Notiz / Spiel“. Bereits eingetragene Spiele aus dem Verlauf werden automatisch ergänzt.</p>
+          <p class="mt-0.5 text-xs text-zinc-500">Basis-Liste für die Vorschläge unter „Spiel“. Bereits eingetragene Spiele aus dem Verlauf werden automatisch ergänzt.</p>
           <form id="addGameForm" class="mt-4 flex gap-2">
             <input id="newGameInput" type="text" placeholder="z. B. Gates of Olympus…" required
               class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
@@ -413,7 +414,7 @@
         <!-- Reset All Data -->
         <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
           <h2 class="text-sm font-medium text-zinc-100">Daten zurücksetzen</h2>
-          <p class="mt-0.5 text-xs text-zinc-500">Löscht alle Einträge, Spieler und Orte und setzt die Spiele auf die Standardliste zurück.</p>
+          <p class="mt-0.5 text-xs text-zinc-500">Löscht alle Einträge, Spieler und Anbieter und setzt die Spiele auf die Standardliste zurück.</p>
           <button type="button" id="resetAllBtn" class="mt-4 rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">
             Alle Daten zurücksetzen
           </button>
@@ -467,7 +468,7 @@
             <h3 id="playerModalName" class="truncate text-base font-semibold text-zinc-100">Spieler</h3>
             <span class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300">Statistik</span>
           </div>
-          <p id="playerModalSubtitle" class="mt-0.5 text-[11px] text-zinc-500">Alle · Alle Orte</p>
+          <p id="playerModalSubtitle" class="mt-0.5 text-[11px] text-zinc-500">Alle · Alle Anbieter</p>
         </div>
         <button type="button" id="closePlayerModalBtn" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#0a0a0c] text-zinc-400 hover:border-zinc-700 hover:text-zinc-100" aria-label="Schließen">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -508,7 +509,7 @@
         </div>
 
         <div class="space-y-2">
-          <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Nach Ort / Plattform</h4>
+          <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Nach Anbieter</h4>
           <div id="playerLocationBreakdown" class="divide-y divide-zinc-800/80 overflow-hidden rounded-xl border border-zinc-800 bg-[#0a0a0c]"></div>
         </div>
 
@@ -778,7 +779,7 @@
         renderPlayerChips();
       });
 
-      // --- Locations (0, 1, 2 or 3 centered primary defaults) ---
+      // --- Providers (0, 1, 2 or 3 centered primary defaults) ---
       function renderLocationButtons() {
         if (!locations.length) {
           noLocationsHintEl.classList.remove('hidden');
@@ -822,7 +823,6 @@
           return activePrimaries.indexOf(l) === -1;
         });
 
-        // If there are NO primary defaults, show secondary chips directly so user can always pick cleanly
         var shouldForceOpen = activePrimaries.length === 0;
         if (shouldForceOpen) {
           toggleMoreLocationsBtn.classList.add('hidden');
@@ -838,7 +838,7 @@
           var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
           return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn rounded-xl border px-3 py-1.5 text-xs font-medium ' + active + '">' + escapeHtml(loc) + '</button>';
         }).join('') +
-          '<button type="button" id="openInlineLocBtn" class="rounded-xl border border-dashed border-zinc-700 bg-[#0a0a0c] px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-emerald-500 hover:text-emerald-300">+ Ort</button>';
+          '<button type="button" id="openInlineLocBtn" class="rounded-xl border border-dashed border-zinc-700 bg-[#0a0a0c] px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-emerald-500 hover:text-emerald-300">+ Anbieter</button>';
 
         secondaryLocationChipsEl.className = activePrimaries.length === 0
           ? 'flex flex-wrap justify-center gap-2'
@@ -881,7 +881,7 @@
         inlineLocOpen = false;
         renderLocationButtons();
         syncLocationFilters();
-        showToast('Ort hinzugefügt');
+        showToast('Anbieter hinzugefügt');
       });
 
       function syncPresetButtons() {
@@ -962,7 +962,7 @@
           return;
         }
         if (!selectedLocation) {
-          showToast('Bitte zuerst einen Ort anlegen');
+          showToast('Bitte zuerst einen Anbieter anlegen');
           switchTab('settings');
           return;
         }
@@ -1006,7 +1006,7 @@
       });
 
       function syncLocationFilters() {
-        var opts = '<option value="all">Alle Orte</option>' + locations.map(function (l) {
+        var opts = '<option value="all">Alle Anbieter</option>' + locations.map(function (l) {
           return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
         }).join('');
         var fLoc = document.getElementById('feedLocationFilter');
@@ -1332,7 +1332,7 @@
               '<button type="button" data-rm-loc="' + escapeHtml(l) + '" class="rm-loc text-zinc-500 hover:text-rose-300">Entfernen</button>' +
             '</div>' +
           '</li>';
-        }).join('') : '<li class="py-3 text-xs text-zinc-500">Noch keine Orte / Plattformen angelegt.</li>';
+        }).join('') : '<li class="py-3 text-xs text-zinc-500">Noch keine Anbieter angelegt.</li>';
 
         document.getElementById('settingsGamesList').innerHTML = games.map(function (g) {
           return '<li class="flex items-center justify-between py-2 text-xs">' +
@@ -1385,7 +1385,7 @@
         renderLocationButtons();
         syncLocationFilters();
         renderSettings();
-        showToast('Ort hinzugefügt');
+        showToast('Anbieter hinzugefügt');
       });
 
       document.getElementById('settingsLocationsList').addEventListener('click', function (e) {
@@ -1398,7 +1398,7 @@
             showToast('Standard entfernt');
           } else {
             if (primaryLocations.length >= MAX_PRIMARY_LOCATIONS) {
-              showToast('Maximal 3 Standard-Orte möglich');
+              showToast('Maximal 3 Standard-Anbieter möglich');
               return;
             }
             primaryLocations.push(targetLoc);
@@ -1447,7 +1447,7 @@
       });
 
       document.getElementById('resetAllBtn').addEventListener('click', function () {
-        openConfirm('Alle Daten zurücksetzen?', 'Alle Einträge, Spieler und Orte werden gelöscht.', function () {
+        openConfirm('Alle Daten zurücksetzen?', 'Alle Einträge, Spieler und Anbieter werden gelöscht.', function () {
           players = [];
           locations = [];
           primaryLocations = [];
