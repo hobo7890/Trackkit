@@ -143,13 +143,18 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
           <span>Übersicht</span>
         </button>
-        <button type="button" data-tab="friends" class="nav-btn flex w-full items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
-          <span class="flex items-center gap-3">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>Freunde</span>
-          </span>
-          <span id="friendRequestBadgeDesktop" class="hidden rounded-full border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">0</span>
-        </button>
+        <div class="flex w-full items-center gap-1">
+          <button type="button" data-tab="friends" class="nav-btn flex flex-1 items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+            <span class="flex items-center gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Freunde</span>
+            </span>
+            <span id="friendRequestBadgeDesktop" class="hidden rounded-full border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">0</span>
+          </button>
+          <button type="button" id="openFriendsManageBtn" title="Freund hinzufügen / Code verwalten" aria-label="Freund hinzufügen" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/90 text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
+        </div>
         <button type="button" data-tab="settings" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
           <span>Verwalten</span>
@@ -408,9 +413,80 @@
           </div>
         </section>
 
-        <!-- TAB 4: FREUNDE -->
+        <!-- TAB 4A: FREUNDE (ÜBERSICHT & GESAMT-GRAPH) -->
         <section id="tab-friends" class="tab-panel hidden space-y-5">
-          <!-- Eigener Freundes-Code + Adden -->
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-semibold text-zinc-100">Freunde</h2>
+              <p class="text-[11px] text-zinc-500">Gesamt-Statistiken über alle bestätigten Freunde</p>
+            </div>
+            <button type="button" id="openFriendsManageBtnMobile" class="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 md:hidden">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              <span>Code / Adden</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen (Freunde)</p>
+              <p id="statFriendsDeposit" class="mt-2 text-2xl font-semibold tracking-tight text-sky-400 tabular-nums">0,00 €</p>
+              <p id="statFriendsCount" class="mt-1 text-[11px] text-zinc-500">0 Einträge</p>
+            </div>
+            <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Auszahlungen (Freunde)</p>
+              <p id="statFriendsResults" class="mt-2 text-2xl font-semibold tracking-tight text-amber-400 tabular-nums">0,00 €</p>
+              <p class="mt-1 text-[11px] text-zinc-500">Summe der Auszahlungen</p>
+            </div>
+          </div>
+
+          <div id="statFriendsResultsBanner" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto Profit / Verlust (Alle Freunde)</p>
+                <p id="statFriendsResultsNet" class="mt-1 text-lg font-semibold tabular-nums text-zinc-100">0,00 €</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Basis (Einzahlungen mit Ergebnis)</p>
+                <p id="statFriendsResultsBase" class="mt-1 text-sm font-medium tabular-nums text-zinc-400">0,00 €</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf (Alle Freunde)</p>
+                <p class="text-[11px] text-zinc-500">Kumuliert aus Einzahlungen mit Ergebnis</p>
+              </div>
+              <span id="friendsChartBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
+            </div>
+            <div id="friendsTrendChart" class="w-full"></div>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 backdrop-blur-sm">
+            <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
+              <div>
+                <h2 class="text-sm font-medium text-zinc-100">Freunde & Rangliste</h2>
+                <p class="text-[11px] text-zinc-500">Tippen für komplette Stats, Anbieter & Aktivitäten</p>
+              </div>
+              <span id="friendsCountBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-400">0 Freunde</span>
+            </div>
+            <div id="friendsStatsList" class="divide-y divide-zinc-800/80"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4B: FREUNDES-CODE & FREUNDE HINZUFÜGEN -->
+        <section id="tab-friends-manage" class="tab-panel hidden space-y-5">
+          <div class="flex items-center gap-3">
+            <button type="button" id="backToFriendsOverviewBtn" class="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/95 text-zinc-300 hover:border-zinc-600 hover:text-zinc-100" aria-label="Zurück zu Freunde">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <h2 class="text-base font-semibold text-zinc-100">Freunde hinzufügen</h2>
+              <p class="text-[11px] text-zinc-500">Dein persönlicher Code & offene Freundschaftsanfragen</p>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
               <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Dein Freundes-Code</p>
@@ -431,22 +507,9 @@
             </div>
           </div>
 
-          <!-- Offene Anfragen -->
           <div id="friendRequestsCard" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
             <h2 class="text-sm font-medium text-zinc-100">Anfragen</h2>
             <div id="friendRequestsList" class="mt-3 divide-y divide-zinc-800/80"></div>
-          </div>
-
-          <!-- Alle geaddeten Freunde (Stats wie Übersicht) -->
-          <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 backdrop-blur-sm">
-            <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
-              <div>
-                <h2 class="text-sm font-medium text-zinc-100">Freunde & Statistiken</h2>
-                <p class="text-[11px] text-zinc-500">Tippen für komplette Stats, Anbieter & Aktivitäten</p>
-              </div>
-              <span id="friendsCountBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-400">0 Freunde</span>
-            </div>
-            <div id="friendsStatsList" class="divide-y divide-zinc-800/80"></div>
           </div>
         </section>
 
@@ -511,7 +574,7 @@
       </main>
     </div>
 
-    <!-- Mobile Bottom Navigation (5 Tabs) -->
+    <!-- Mobile Bottom Navigation -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-800 bg-[#0a0a0c]/95 px-1 pb-safe backdrop-blur-xl md:hidden" aria-label="Mobile Navigation">
       <div class="mx-auto grid max-w-md grid-cols-5 gap-0.5 py-2">
         <button type="button" data-tab="add" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
@@ -628,7 +691,7 @@
       var LS_GAMES = 'sessionlog_games_v1';
       var LS_ENTRIES = 'sessionlog_entries_v1';
 
-      var TAB_ORDER = ['add', 'feed', 'overview', 'friends', 'settings'];
+      var TAB_ORDER = ['add', 'feed', 'overview', 'friends', 'friends-manage', 'settings'];
       var MAX_PRIMARY_LOCATIONS = 3;
       var DEFAULT_GAMES = ['Blackjack', 'Roulette', 'Book of Ra', 'Book of Dead', 'Eye of Horus', 'Gates of Olympus', 'Sweet Bonanza'];
 
@@ -833,7 +896,6 @@
         games = (gRes.data && gRes.data.length) ? gRes.data.map(function (x) { return x.name; }) : DEFAULT_GAMES.slice();
         friendships = fRes.data || [];
 
-        // Profile aller beteiligten Freunde laden
         var peerIds = [];
         friendships.forEach(function (f) {
           var other = f.requester_id === uid ? f.addressee_id : f.requester_id;
@@ -915,44 +977,35 @@
 
       // --- FRIENDS LOGIC ---
       document.getElementById('copyFriendCodeBtn').addEventListener('click', async function () {
-  var code = ((myProfile && myProfile.friend_code) || document.getElementById('myFriendCodeDisplay').textContent || '').trim();
-  if (!code || code.indexOf('-') === -1 && code.indexOf('TRK') === -1) {
-    showToast('Kein Code verfügbar');
-    return;
-  }
-
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(code);
-      showToast('Code kopiert: ' + code);
-      return;
-    }
-  } catch (err) {
-    // Fallback unten nutzen
-  }
-
-  // Fallback über temporäres Textfeld (execCommand)
-  try {
-    var ta = document.createElement('textarea');
-    ta.value = code;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '-9999px';
-    ta.style.left = '-9999px';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    var ok = document.execCommand('copy');
-    ta.remove();
-    if (ok) {
-      showToast('Code kopiert: ' + code);
-    } else {
-      showToast('Kopieren blockiert – bitte manuell markieren');
-    }
-  } catch (err2) {
-    showToast('Kopieren nicht möglich');
-  }
-});
+        var code = ((myProfile && myProfile.friend_code) || document.getElementById('myFriendCodeDisplay').textContent || '').trim();
+        if (!code || (code.indexOf('-') === -1 && code.indexOf('TRK') === -1)) {
+          showToast('Kein Code verfügbar');
+          return;
+        }
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(code);
+            showToast('Code kopiert: ' + code);
+            return;
+          }
+        } catch (err) {}
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = code;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = document.execCommand('copy');
+          ta.remove();
+          showToast(ok ? 'Code kopiert: ' + code : 'Kopieren blockiert – bitte manuell markieren');
+        } catch (err2) {
+          showToast('Kopieren nicht möglich');
+        }
+      });
 
       document.getElementById('addFriendForm').addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -1039,14 +1092,42 @@
           reqCard.classList.add('hidden');
         }
 
+        // Gesamt-Stats & Graph über alle bestätigten Freunde
+        var acceptedIds = accepted.map(function (f) { return f.requester_id === uid ? f.addressee_id : f.requester_id; });
+        var allAcceptedEntries = friendEntries.filter(function (x) { return acceptedIds.indexOf(x.userId) !== -1; });
+        var fDep = 0, fRes = 0, fBase = 0, fHasRes = false;
+        allAcceptedEntries.forEach(function (x) {
+          fDep += Number(x.amount) || 0;
+          if (x.result !== null && x.result !== undefined) {
+            fHasRes = true;
+            fRes += Number(x.result) || 0;
+            fBase += Number(x.amount) || 0;
+          }
+        });
+        animateNumber(document.getElementById('statFriendsDeposit'), fDep, false);
+        document.getElementById('statFriendsCount').textContent = allAcceptedEntries.length + (allAcceptedEntries.length === 1 ? ' Eintrag' : ' Einträge');
+        animateNumber(document.getElementById('statFriendsResults'), fRes, false);
+        var fBanner = document.getElementById('statFriendsResultsBanner');
+        if (fHasRes) {
+          fBanner.classList.remove('hidden');
+          var fNet = fRes - fBase;
+          var fNetEl = document.getElementById('statFriendsResultsNet');
+          fNetEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (fNet >= 0 ? 'text-emerald-300' : 'text-rose-300');
+          animateNumber(fNetEl, fNet, true);
+          animateNumber(document.getElementById('statFriendsResultsBase'), fBase, false);
+        } else {
+          fBanner.classList.add('hidden');
+        }
+        renderTrendSvg('friendsTrendChart', 'friendsChartBadge', allAcceptedEntries);
+
         document.getElementById('friendsCountBadge').textContent = accepted.length + (accepted.length === 1 ? ' Freund' : ' Freunde');
         var listEl = document.getElementById('friendsStatsList');
         if (!accepted.length) {
-          listEl.innerHTML = '<div class="p-6 text-center text-xs text-zinc-500">Noch keine bestätigten Freunde. Teile deinen Code oder füge einen Freund per Code hinzu.</div>';
+          listEl.innerHTML = '<div class="p-6 text-center text-xs text-zinc-500">Noch keine bestätigten Freunde. Nutze oben rechts das <strong>+</strong> für deinen Code oder zum Anfragen.</div>';
           return;
         }
 
-        listEl.innerHTML = accepted.map(function (f) {
+        var friendRows = accepted.map(function (f) {
           var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
           var prof = friendProfilesMap[peerId] || { id: peerId, display_name: 'Freund', friend_code: '' };
           var items = friendEntries.filter(function (x) { return x.userId === peerId; });
@@ -1058,19 +1139,24 @@
               base += Number(x.amount) || 0;
             }
           });
-          var net = res - base;
-          var cls = net >= 0 ? 'text-emerald-300' : 'text-rose-300';
+          return { peerId: peerId, prof: prof, items: items, dep: dep, res: res, net: res - base };
+        }).sort(function (a, b) { return b.net - a.net; });
 
+        listEl.innerHTML = friendRows.map(function (r, idx) {
+          var cls = r.net >= 0 ? 'text-emerald-300' : 'text-rose-300';
           return (
-            '<button type="button" data-friend-stats="' + escapeHtml(peerId) + '" class="friend-stat-row flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-zinc-800/50">' +
-              '<div class="min-w-0">' +
-                '<div class="flex items-center gap-2">' +
-                  '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(prof.display_name || 'Freund') + '</span>' +
-                  '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">' + escapeHtml(prof.friend_code || '') + '</span>' +
+            '<button type="button" data-friend-stats="' + escapeHtml(r.peerId) + '" class="friend-stat-row flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-zinc-800/50">' +
+              '<div class="flex min-w-0 items-center gap-3">' +
+                '<span class="w-5 text-xs font-semibold text-zinc-500">' + (idx + 1) + '.</span>' +
+                '<div class="min-w-0">' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(r.prof.display_name || 'Freund') + '</span>' +
+                    '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">' + escapeHtml(r.prof.friend_code || '') + '</span>' +
+                  '</div>' +
+                  '<p class="mt-0.5 text-[11px] text-zinc-500">Einzahlungen: ' + formatEur(r.dep) + ' · Auszahlungen: ' + formatEur(r.res) + ' · ' + r.items.length + ' Einträge</p>' +
                 '</div>' +
-                '<p class="mt-0.5 text-[11px] text-zinc-500">Einzahlungen: ' + formatEur(dep) + ' · Auszahlungen: ' + formatEur(res) + ' · ' + items.length + ' Einträge</p>' +
               '</div>' +
-              '<span class="shrink-0 text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(net) + '</span>' +
+              '<span class="shrink-0 text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(r.net) + '</span>' +
             '</button>'
           );
         }).join('');
@@ -1108,7 +1194,7 @@
         openStatsModal(prof.display_name || 'Freund', 'Freund · ' + (prof.friend_code || ''), items);
       });
 
-      // --- MODAL (reused for own players & friends) ---
+      // --- MODAL ---
       function openStatsModal(title, badgeText, list) {
         var dep = 0, res = 0, base = 0, byLoc = {};
         list.forEach(function (x) {
@@ -1167,7 +1253,7 @@
       document.getElementById('closePlayerModalFooterBtn').addEventListener('click', closePlayerModal);
       playerStatsModal.addEventListener('click', function (e) { if (e.target === playerStatsModal) closePlayerModal(); });
 
-      // --- REST OF APP (Tabs, Single/Split, Feed, Overview, Settings) ---
+      // --- NAVIGATION & TABS ---
       function openConfirm(title, desc, onConfirm) {
         document.getElementById('confirmModalTitle').textContent = title;
         document.getElementById('confirmModalDesc').textContent = desc;
@@ -1198,17 +1284,21 @@
           sec.classList.toggle('hidden', !isTarget);
           if (isTarget) { void sec.offsetWidth; sec.classList.add(slideClass); }
         });
+        var navActiveTab = tab === 'friends-manage' ? 'friends' : tab;
         document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
-          btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === tab);
+          btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === navActiveTab);
         });
         if (tab === 'feed') renderFeed();
         if (tab === 'overview') renderOverview();
-        if (tab === 'friends') renderFriendsTab();
+        if (tab === 'friends' || tab === 'friends-manage') renderFriendsTab();
         if (tab === 'settings') renderSettings();
       }
       document.querySelectorAll('[data-tab]').forEach(function (btn) {
         btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
       });
+      document.getElementById('openFriendsManageBtn').addEventListener('click', function () { switchTab('friends-manage'); });
+      document.getElementById('openFriendsManageBtnMobile').addEventListener('click', function () { switchTab('friends-manage'); });
+      document.getElementById('backToFriendsOverviewBtn').addEventListener('click', function () { switchTab('friends'); });
 
       document.getElementById('goToSettingsPlayersBtn').addEventListener('click', function () { switchTab('settings'); });
       document.getElementById('goToSettingsLocationsBtn').addEventListener('click', function () { switchTab('settings'); });
@@ -1365,29 +1455,98 @@
           return true;
         });
         var container = document.getElementById('feedList');
-        if (!list.length) { container.innerHTML = '<div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Einträge vorhanden.</div>'; return; }
+        if (!list.length) {
+          container.innerHTML = '<div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Einträge vorhanden.</div>';
+          return;
+        }
         var groups = [], groupMap = {};
         list.forEach(function (item) {
           if (item.splitGroupId) {
-            if (!groupMap[item.splitGroupId]) { groupMap[item.splitGroupId] = { isSplit: true, id: item.splitGroupId, items: [] }; groups.push(groupMap[item.splitGroupId]); }
+            if (!groupMap[item.splitGroupId]) {
+              groupMap[item.splitGroupId] = { isSplit: true, id: item.splitGroupId, items: [] };
+              groups.push(groupMap[item.splitGroupId]);
+            }
             groupMap[item.splitGroupId].items.push(item);
-          } else { groups.push({ isSplit: false, item: item }); }
+          } else {
+            groups.push({ isSplit: false, item: item });
+          }
         });
+
         container.innerHTML = groups.map(function (grp, idx) {
           var delay = Math.min(idx * 40, 400);
           if (!grp.isSplit) {
             var item = grp.item, resHtml = '';
             if (item.result !== null && item.result !== undefined) {
               var diff = Number(item.result) - Number(item.amount);
-              resHtml = '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(item.result) + '</span><span class="text-xs font-semibold tabular-nums ' + (diff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(diff) + ')</span>';
+              resHtml = '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(item.result) + '</span>' +
+                '<span class="text-xs font-semibold tabular-nums ' + (diff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(diff) + ')</span>';
             }
-            return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span><span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(item.location) + '</span><span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span></div><div class="mt-1 flex flex-wrap items-center gap-3"><span class="text-xs font-semibold tabular-nums text-sky-400">-' + formatEur(item.amount) + '</span>' + resHtml + (item.note ? '<span class="text-xs text-zinc-400">' + escapeHtml(item.note) + '</span>' : '') + '</div></div><button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button></div>';
+            return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
+              '<div class="min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span>' +
+                  '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(item.location) + '</span>' +
+                  '<span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span>' +
+                '</div>' +
+                '<div class="mt-1 flex flex-wrap items-center gap-3">' +
+                  '<span class="text-xs font-semibold tabular-nums text-sky-400">-' + formatEur(item.amount) + '</span>' +
+                  resHtml +
+                  (item.note ? '<span class="text-xs text-zinc-400">' + escapeHtml(item.note) + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+            '</div>';
           }
-          var first = grp.items[0], totalAmt = grp.items.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+
+          var first = grp.items[0];
+          var totalAmt = grp.items.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
           var hasRes = grp.items.some(function (x) { return x.result !== null && x.result !== undefined; });
           var totalRes = grp.items.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
           var totalDiff = totalRes - totalAmt;
-          return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim space-y-2.5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><span class="rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">Split</span><span class="text-sm font-semibold text-zinc-100">' + grp.items.map(function (x) { return escapeHtml(x.player); }).join(' · ') + '</span><span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(first.location) + '</span><span class="text-[11px] text-zinc-500">' + formatDateTime(first.timestamp) + '</span></div><div class="mt-1 flex flex-wrap items-center gap-3"><span class="text-xs font-semibold tabular-nums text-sky-400">Gesamt: -' + formatEur(totalAmt) + '</span>' + (hasRes ? '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(totalRes) + '</span><span class="text-xs font-semibold tabular-nums ' + (totalDiff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(totalDiff) + ')</span>' : '') + '</div></div><button type="button" data-del-group="' + escapeHtml(grp.id) + '" class="del-group shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button></div></div>';
+          var cleanNote = (first.note || '').replace(/\s*\(Split\)\s*$/i, '').trim();
+
+          var sharesHtml = grp.items.map(function (x) {
+            var amt = Number(x.amount) || 0;
+            var pct = totalAmt > 0 ? Math.round((amt / totalAmt) * 100) : 0;
+            var itemResHtml = '';
+            if (x.result !== null && x.result !== undefined) {
+              var iDiff = Number(x.result) - amt;
+              itemResHtml = '<span class="ml-2 tabular-nums ' + (iDiff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">→ ' + formatEur(x.result) + ' (' + formatSignedEur(iDiff) + ')</span>';
+            }
+            return '<div class="flex items-center justify-between gap-2 rounded-xl border border-zinc-800/80 bg-[#0a0a0c]/90 px-3 py-2 text-xs">' +
+              '<div class="flex min-w-0 items-center gap-2">' +
+                '<span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400/80"></span>' +
+                '<span class="truncate font-medium text-zinc-200">' + escapeHtml(x.player) + '</span>' +
+                '<span class="rounded bg-zinc-900 px-1.5 py-0.5 text-[10px] tabular-nums text-zinc-500">' + pct + '%</span>' +
+              '</div>' +
+              '<div class="shrink-0 tabular-nums">' +
+                '<span class="font-medium text-sky-400">-' + formatEur(amt) + '</span>' +
+                itemResHtml +
+              '</div>' +
+            '</div>';
+          }).join('');
+
+          return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim space-y-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
+            '<div class="flex items-start justify-between gap-3">' +
+              '<div class="min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">Split · ' + grp.items.length + '</span>' +
+                  '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(first.location) + '</span>' +
+                  (cleanNote ? '<span class="text-xs font-medium text-zinc-300">' + escapeHtml(cleanNote) + '</span>' : '') +
+                  '<span class="text-[11px] text-zinc-500">' + formatDateTime(first.timestamp) + '</span>' +
+                '</div>' +
+                '<div class="mt-1.5 flex flex-wrap items-center gap-3">' +
+                  '<span class="text-xs font-semibold tabular-nums text-sky-400">Topf: -' + formatEur(totalAmt) + '</span>' +
+                  (hasRes
+                    ? '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(totalRes) + '</span>' +
+                      '<span class="text-xs font-semibold tabular-nums ' + (totalDiff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(totalDiff) + ')</span>'
+                    : '<span class="text-[11px] text-zinc-500">Noch offen</span>') +
+                '</div>' +
+              '</div>' +
+              '<button type="button" data-del-group="' + escapeHtml(grp.id) + '" class="del-group shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">' + sharesHtml + '</div>' +
+          '</div>';
         }).join('');
       }
 
