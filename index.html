@@ -137,12 +137,12 @@
 </head>
 <body class="min-h-screen text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Main App Wrapper -->
-  <div class="mx-auto flex min-h-screen max-w-2xl flex-col pb-24 md:pb-10">
+  <!-- Main App Wrapper (Full Width for Header) -->
+  <div class="flex min-h-screen flex-col pb-24 md:pb-10">
 
-    <!-- Sticky Header -->
-    <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-[#0a0a0c]/85 px-4 py-3 backdrop-blur-xl md:px-6">
-      <div class="flex items-center justify-between gap-3">
+    <!-- Sticky Header (Full Viewport Width) -->
+    <header class="sticky top-0 z-30 w-full border-b border-zinc-800/90 bg-[#0a0a0c]/85 px-4 py-3 backdrop-blur-xl md:px-8">
+      <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
         <!-- Brand -->
         <div class="flex items-center gap-2.5">
           <div class="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
@@ -170,12 +170,12 @@
       </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="flex-1 px-4 pt-5 md:px-6">
+    <!-- Main Content (Wider on Laptop/Desktop, 100% on Mobile) -->
+    <main class="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 md:px-8 md:pt-7">
 
       <!-- TAB 1: EINTRAGEN (Default Start Screen) -->
       <section id="tab-add" class="tab-panel">
-        <form id="entryForm" class="space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5" novalidate autocomplete="off">
+        <form id="entryForm" class="space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6" novalidate autocomplete="off">
 
           <!-- Spieler (Chips) -->
           <div class="space-y-2">
