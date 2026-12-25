@@ -140,12 +140,52 @@
 </head>
 <body class="min-h-screen text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Main App Wrapper (Full Width for Header) -->
-  <div class="flex min-h-screen flex-col pb-24 md:pb-10">
+  <!-- Desktop Left Sidebar (visible from md breakpoint) -->
+  <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-zinc-800/90 bg-[#0a0a0c]/90 px-4 py-6 backdrop-blur-xl md:flex">
+    <!-- Top: Large Brand Icon + Name -->
+    <div class="flex items-center gap-3 px-1">
+      <img src="./icon.jpeg" alt="Trackkit Logo" class="h-12 w-12 shrink-0 rounded-2xl border border-zinc-800 object-cover shadow-lg" />
+      <div class="min-w-0">
+        <h1 class="truncate text-base font-semibold tracking-tight text-zinc-100">Trackkit</h1>
+        <p class="truncate text-xs text-zinc-500">Gambling-Tracker</p>
+      </div>
+    </div>
 
-    <!-- Sticky Header (Full Viewport Width) -->
-    <header class="sticky top-0 z-30 w-full border-b border-zinc-800/90 bg-[#0a0a0c]/85 px-4 py-3 backdrop-blur-xl md:px-8">
-      <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
+    <!-- Middle: 4 Navigation Tabs -->
+    <nav class="mt-8 flex flex-col gap-1.5" aria-label="Hauptnavigation">
+      <button type="button" data-tab="add" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        <span>Eintragen</span>
+      </button>
+      <button type="button" data-tab="feed" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
+        <span>Verlauf</span>
+      </button>
+      <button type="button" data-tab="overview" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span>Übersicht</span>
+      </button>
+      <button type="button" data-tab="settings" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Verwalten</span>
+      </button>
+    </nav>
+
+    <!-- Bottom: Ready Status Badge -->
+    <div class="mt-auto pt-4">
+      <div class="flex items-center gap-2.5 rounded-xl border border-zinc-800 bg-[#111115]/90 px-3.5 py-2.5">
+        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+        <span class="text-xs font-medium text-zinc-400">Bereit</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main App Wrapper (Offset right on Desktop for Sidebar) -->
+  <div class="flex min-h-screen flex-col pb-24 md:pb-12 md:pl-64">
+
+    <!-- Mobile Top Header (hidden on Desktop) -->
+    <header class="sticky top-0 z-30 w-full border-b border-zinc-800/90 bg-[#0a0a0c]/85 px-4 py-3 backdrop-blur-xl md:hidden">
+      <div class="flex items-center justify-between gap-3">
         <!-- Brand -->
         <div class="flex items-center gap-2.5">
           <img src="./icon.jpeg" alt="Trackkit Logo" class="h-8 w-8 rounded-xl border border-zinc-800 object-cover" />
@@ -155,14 +195,6 @@
           </div>
         </div>
 
-        <!-- Desktop Navigation -->
-        <nav class="hidden items-center gap-1 rounded-xl border border-zinc-800 bg-[#111115]/90 p-1 md:flex" aria-label="Hauptnavigation">
-          <button type="button" data-tab="add" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100">Eintragen</button>
-          <button type="button" data-tab="feed" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100">Verlauf</button>
-          <button type="button" data-tab="overview" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100">Übersicht</button>
-          <button type="button" data-tab="settings" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100">Verwalten</button>
-        </nav>
-
         <!-- Local Storage Status Badge -->
         <div class="flex items-center gap-2 rounded-full border border-zinc-800 bg-[#111115]/90 px-2.5 py-1">
           <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
@@ -171,12 +203,12 @@
       </div>
     </header>
 
-    <!-- Main Content (Wider on Laptop/Desktop, 100% on Mobile) -->
-    <main class="mx-auto w-full max-w-4xl flex-1 px-4 pt-5 md:px-8 md:pt-7">
+    <!-- Main Content (Spacious & Centered on Desktop, 100% on Mobile) -->
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 md:px-10 md:pt-8 lg:px-12">
 
       <!-- TAB 1: EINTRAGEN (Default Start Screen) -->
       <section id="tab-add" class="tab-panel">
-        <form id="entryForm" class="space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6" novalidate autocomplete="off">
+        <form id="entryForm" class="space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6 md:p-8" novalidate autocomplete="off">
 
           <!-- Spieler (Chips) -->
           <div class="space-y-2">
@@ -529,7 +561,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 translate-y-2 rounded-full border border-emerald-500/40 bg-[#111115] px-4 py-2 text-xs font-medium text-emerald-300 opacity-0 shadow-xl transition-all duration-200"></div>
+  <div id="toast" class="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 translate-y-2 rounded-full border border-emerald-500/40 bg-[#111115] px-4 py-2 text-xs font-medium text-emerald-300 opacity-0 shadow-xl transition-all duration-200 md:left-[calc(50%+8rem)] md:top-6"></div>
 
   <script>
     document.addEventListener('DOMContentLoaded', function () {
