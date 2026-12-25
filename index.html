@@ -584,10 +584,10 @@
       function animateNumber(el, targetVal, signed) {
         if (!el) return;
         var start = performance.now();
-        var duration = 450;
+        var duration = 1200; // edlere 1,2 Sekunden
         function tick(now) {
           var p = Math.min((now - start) / duration, 1);
-          var eased = 1 - Math.pow(1 - p, 3);
+          var eased = 1 - Math.pow(1 - p, 4); // etwas sanfteres Abbremsen am Ende
           var current = targetVal * eased;
           el.textContent = signed ? formatSignedEur(current) : formatEur(current);
           if (p < 1) requestAnimationFrame(tick);
