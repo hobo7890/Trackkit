@@ -407,10 +407,11 @@
 
           <!-- 5. Spiel & Gesamt-Ergebnis -->
           <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
-            <div class="space-y-2">
+            <div class="relative space-y-2" id="splitNoteAutocompleteWrap">
               <label for="splitNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
               <input id="splitNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra…"
                 class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
+              <div id="splitGameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
             </div>
             <div class="space-y-2">
               <label for="splitTotalResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Ergebnis (optional)</label>
@@ -1209,35 +1210,117 @@
           return;
         }
 
-        container.innerHTML = list.map(function (item, idx) {
-          var resHtml = '';
-          if (item.result !== null && item.result !== undefined) {
-            var diff = Number(item.result) - Number(item.amount);
-            var cls = diff >= 0 ? 'text-emerald-300' : 'text-rose-300';
-            resHtml = '<span class="text-xs font-semibold tabular-nums ' + cls + '">Ergebnis: ' + formatEur(item.result) + ' (' + formatSignedEur(diff) + ')</span>';
+        // Einzel- und Split-Gruppen (anhand splitGroupId) zusammenfassen
+        var groups = [];
+        var groupMap = {};
+        list.forEach(function (item) {
+          if (item.splitGroupId) {
+            if (!groupMap[item.splitGroupId]) {
+              groupMap[item.splitGroupId] = { isSplit: true, id: item.splitGroupId, items: [] };
+              groups.push(groupMap[item.splitGroupId]);
+            }
+            groupMap[item.splitGroupId].items.push(item);
+          } else {
+            groups.push({ isSplit: false, item: item });
           }
+        });
+
+        container.innerHTML = groups.map(function (grp, idx) {
           var delay = Math.min(idx * 40, 400);
+
+          if (!grp.isSplit) {
+            var item = grp.item;
+            var resHtml = '';
+            if (item.result !== null && item.result !== undefined) {
+              var diff = Number(item.result) - Number(item.amount);
+              var cls = diff >= 0 ? 'text-emerald-300' : 'text-rose-300';
+              resHtml = '<span class="text-xs font-semibold tabular-nums ' + cls + '">Ergebnis: ' + formatEur(item.result) + ' (' + formatSignedEur(diff) + ')</span>';
+            }
+            return (
+              '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
+                '<div class="min-w-0">' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span>' +
+                    '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(item.location) + '</span>' +
+                    '<span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span>' +
+                  '</div>' +
+                  '<div class="mt-1 flex flex-wrap items-center gap-3">' +
+                    '<span class="text-xs font-semibold tabular-nums text-emerald-300">-' + formatEur(item.amount) + '</span>' +
+                    resHtml +
+                    (item.note ? '<span class="text-xs text-zinc-400">' + escapeHtml(item.note) + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+              '</div>'
+            );
+          }
+
+          // Gruppierte Split-Karte
+          var first = grp.items[0];
+          var totalAmt = grp.items.reduce(function (acc, x) { return acc + (Number(x.amount) || 0); }, 0);
+          var hasRes = grp.items.some(function (x) { return x.result !== null && x.result !== undefined; });
+          var totalRes = grp.items.reduce(function (acc, x) { return acc + (Number(x.result) || 0); }, 0);
+          var totalDiff = totalRes - totalAmt;
+          var totalCls = totalDiff >= 0 ? 'text-emerald-300' : 'text-rose-300';
+          var cleanNote = String(first.note || '').replace(/\s*\(Split\)$/i, '').trim();
+          var names = grp.items.map(function (x) { return escapeHtml(x.player); }).join(' · ');
+
+          var membersHtml = grp.items.map(function (x) {
+            var mRes = '';
+            if (x.result !== null && x.result !== undefined) {
+              var mDiff = Number(x.result) - Number(x.amount);
+              var mCls = mDiff >= 0 ? 'text-emerald-300' : 'text-rose-300';
+              mRes = '<span class="' + mCls + '">' + formatEur(x.result) + ' (' + formatSignedEur(mDiff) + ')</span>';
+            }
+            return (
+              '<div class="flex items-center justify-between text-[11px] text-zinc-400">' +
+                '<span class="font-medium text-zinc-300">' + escapeHtml(x.player) + '</span>' +
+                '<div class="flex items-center gap-3 tabular-nums">' +
+                  '<span class="text-sky-400">-' + formatEur(x.amount) + '</span>' +
+                  mRes +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+
           return (
-            '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
-              '<div class="min-w-0">' +
-                '<div class="flex flex-wrap items-center gap-2">' +
-                  '<span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span>' +
-                  '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(item.location) + '</span>' +
-                  '<span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span>' +
+            '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim space-y-2.5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
+              '<div class="flex items-start justify-between gap-3">' +
+                '<div class="min-w-0">' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<span class="rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">Split</span>' +
+                    '<span class="text-sm font-semibold text-zinc-100">' + names + '</span>' +
+                    '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(first.location) + '</span>' +
+                    '<span class="text-[11px] text-zinc-500">' + formatDateTime(first.timestamp) + '</span>' +
+                  '</div>' +
+                  '<div class="mt-1 flex flex-wrap items-center gap-3">' +
+                    '<span class="text-xs font-semibold tabular-nums text-sky-400">Gesamt: -' + formatEur(totalAmt) + '</span>' +
+                    (hasRes ? '<span class="text-xs font-semibold tabular-nums ' + totalCls + '">Ergebnis: ' + formatEur(totalRes) + ' (' + formatSignedEur(totalDiff) + ')</span>' : '') +
+                    (cleanNote && cleanNote.toLowerCase() !== 'split' ? '<span class="text-xs text-zinc-400">' + escapeHtml(cleanNote) + '</span>' : '') +
+                  '</div>' +
                 '</div>' +
-                '<div class="mt-1 flex flex-wrap items-center gap-3">' +
-                  '<span class="text-xs font-semibold tabular-nums text-emerald-300">-' + formatEur(item.amount) + '</span>' +
-                  resHtml +
-                  (item.note ? '<span class="text-xs text-zinc-400">' + escapeHtml(item.note) + '</span>' : '') +
-                '</div>' +
+                '<button type="button" data-del-group="' + escapeHtml(grp.id) + '" class="del-group shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
               '</div>' +
-              '<button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+              '<div class="space-y-1 border-t border-zinc-800/80 pt-2">' + membersHtml + '</div>' +
             '</div>'
           );
         }).join('');
       }
 
       document.getElementById('feedList').addEventListener('click', function (e) {
+        var grpBtn = e.target.closest('.del-group');
+        if (grpBtn) {
+          var gid = grpBtn.getAttribute('data-del-group');
+          openConfirm('Split-Gruppe löschen?', 'Alle zusammengehörigen Einträge dieser Split-Session werden entfernt.', function () {
+            entries = entries.filter(function (x) { return x.splitGroupId !== gid; });
+            safeWrite(STORAGE_KEY_ENTRIES, entries);
+            renderFeed();
+            if (!document.getElementById('tab-overview').classList.contains('hidden')) {
+              renderOverview();
+            }
+          });
+          return;
+        }
         var btn = e.target.closest('.del-entry');
         if (!btn) return;
         var id = btn.getAttribute('data-del');
@@ -1727,8 +1810,38 @@
       var splitSecondaryLocationChipsEl = document.getElementById('splitSecondaryLocationChips');
       var splitMoreLocationsOpen = false;
       var splitNoteInput = document.getElementById('splitNote');
+      var splitGameSuggestionsBox = document.getElementById('splitGameSuggestionsBox');
       var splitTotalResultInput = document.getElementById('splitTotalResult');
       var splitResultZeroBtn = document.getElementById('splitResultZeroBtn');
+
+      function renderSplitGameSuggestions() {
+        var q = (splitNoteInput.value || '').trim().toLowerCase();
+        var list = getAllGames().filter(function (g) {
+          return !q || g.toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 6);
+        if (!list.length) {
+          splitGameSuggestionsBox.classList.add('hidden');
+          return;
+        }
+        splitGameSuggestionsBox.innerHTML = list.map(function (g) {
+          return '<button type="button" data-game="' + escapeHtml(g) + '" class="split-game-sug block w-full px-3.5 py-2 text-left text-xs text-zinc-200 hover:bg-zinc-800/80">' + escapeHtml(g) + '</button>';
+        }).join('');
+        splitGameSuggestionsBox.classList.remove('hidden');
+      }
+
+      splitNoteInput.addEventListener('focus', renderSplitGameSuggestions);
+      splitNoteInput.addEventListener('input', renderSplitGameSuggestions);
+      splitGameSuggestionsBox.addEventListener('click', function (e) {
+        var btn = e.target.closest('.split-game-sug');
+        if (!btn) return;
+        splitNoteInput.value = btn.getAttribute('data-game');
+        splitGameSuggestionsBox.classList.add('hidden');
+      });
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('#splitNoteAutocompleteWrap')) {
+          splitGameSuggestionsBox.classList.add('hidden');
+        }
+      });
 
       var splitSelectedPlayers = [];
       var splitShares = {};
@@ -1956,6 +2069,12 @@
         var note = noteBase ? noteBase + ' (Split)' : 'Split';
         var ts = new Date().toISOString();
         var sum = splitSelectedPlayers.reduce(function (acc, p) { return acc + (splitShares[p] || 0); }, 0) || 1;
+        var splitGroupId = 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
+        if (noteBase && games.indexOf(noteBase) === -1) {
+          games.unshift(noteBase);
+          safeWrite(STORAGE_KEY_GAMES, games);
+        }
 
         var allocatedAmt = 0;
         var allocatedRes = 0;
@@ -1974,6 +2093,7 @@
 
           entries.unshift({
             id: 'e_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+            splitGroupId: splitGroupId,
             player: p,
             type: 'deposit',
             amount: pAmt,
