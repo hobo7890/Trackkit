@@ -67,6 +67,30 @@
     body.privacy-blur svg text[style*="tabular-nums"] {
       filter: blur(4px);
     }
+    /* Metallischer Glanz für Platz 1, 2 & 3 */
+    .rank-gold {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28) 0%, rgba(245, 158, 11, 0.14) 45%, rgba(254, 243, 199, 0.12) 100%);
+      box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.25);
+    }
+    .rank-gold:hover {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.34) 0%, rgba(245, 158, 11, 0.18) 45%, rgba(254, 243, 199, 0.16) 100%);
+    }
+
+    .rank-silver {
+      background: linear-gradient(135deg, rgba(226, 232, 240, 0.24) 0%, rgba(148, 163, 184, 0.12) 45%, rgba(241, 245, 249, 0.16) 100%);
+      box-shadow: inset 0 1px 0 rgba(241, 245, 249, 0.22);
+    }
+    .rank-silver:hover {
+      background: linear-gradient(135deg, rgba(226, 232, 240, 0.30) 0%, rgba(148, 163, 184, 0.16) 45%, rgba(241, 245, 249, 0.20) 100%);
+    }
+
+    .rank-bronze {
+      background: linear-gradient(135deg, rgba(194, 120, 74, 0.20) 0%, rgba(124, 58, 22, 0.10) 45%, rgba(253, 186, 116, 0.08) 100%);
+      box-shadow: inset 0 1px 0 rgba(253, 186, 116, 0.16);
+    }
+    .rank-bronze:hover {
+      background: linear-gradient(135deg, rgba(194, 120, 74, 0.26) 0%, rgba(124, 58, 22, 0.14) 45%, rgba(253, 186, 116, 0.12) 100%);
+    }
     button {
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
                   background-color 0.18s ease,
@@ -165,6 +189,15 @@
             <span id="friendRequestBadgeDesktop" class="hidden rounded-full border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">0</span>
           </button>
           <button type="button" id="openFriendsManageBtn" title="Freund hinzufügen / Code verwalten" aria-label="Freund hinzufügen" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/90 text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
+        </div>
+        <div class="flex w-full items-center gap-1">
+          <button type="button" data-tab="groups" class="nav-btn flex flex-1 items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="19" cy="11" r="2.5"/></svg>
+            <span>Gruppen</span>
+          </button>
+          <button type="button" id="openGroupsManageBtn" title="Gruppe erstellen / Leute einladen" aria-label="Gruppe erstellen" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/90 text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
           </button>
         </div>
@@ -533,6 +566,94 @@
           </div>
         </section>
 
+        <!-- TAB 4C: GRUPPEN (AUSWAHL) -->
+        <section id="tab-groups" class="tab-panel hidden space-y-5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-semibold text-zinc-100">Gruppen</h2>
+              <p class="text-[11px] text-zinc-500">Wähle eine Gruppe aus, um Stats, Graph & Rangliste zu öffnen</p>
+            </div>
+            <button type="button" id="openGroupsManageBtnMobile" class="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              <span>Neue Gruppe</span>
+            </button>
+          </div>
+          <div id="groupsSelectionList" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+        </section>
+
+        <!-- TAB 4D: GRUPPE ERSTELLEN & EINLADEN -->
+        <section id="tab-groups-manage" class="tab-panel hidden space-y-5">
+          <div class="flex items-center gap-3">
+            <button type="button" id="backToGroupsOverviewBtn" class="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/95 text-zinc-300 hover:border-zinc-600 hover:text-zinc-100" aria-label="Zurück zu Gruppen">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <div>
+              <h2 class="text-base font-semibold text-zinc-100">Gruppe erstellen</h2>
+              <p class="text-[11px] text-zinc-500">Gib der Gruppe einen Namen & wähle Freunde zum Einladen</p>
+            </div>
+          </div>
+
+          <form id="createGroupForm" class="space-y-4 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <div class="space-y-1.5">
+              <label for="newGroupNameInput" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gruppenname</label>
+              <input id="newGroupNameInput" type="text" placeholder="z.B. Freitag-Runde, Casino-Trip…" required class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+            </div>
+            <div class="space-y-2">
+              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Freunde einladen</label>
+              <div id="createGroupFriendsChips" class="flex flex-wrap gap-2"></div>
+            </div>
+            <button type="submit" id="createGroupSubmitBtn" class="w-full rounded-xl border border-emerald-500 bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400">Gruppe erstellen</button>
+          </form>
+        </section>
+
+        <!-- TAB 4E: GRUPPEN-DETAILANSICHT -->
+        <section id="tab-group-detail" class="tab-panel hidden space-y-5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <button type="button" id="backFromGroupDetailBtn" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/95 text-zinc-300 hover:border-zinc-600 hover:text-zinc-100" aria-label="Zurück">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <div class="min-w-0">
+                <h2 id="groupDetailTitle" class="truncate text-base font-semibold text-zinc-100">Gruppe</h2>
+                <p id="groupDetailSubtitle" class="text-[11px] text-zinc-500">0 Mitglieder</p>
+              </div>
+            </div>
+            <button type="button" id="deleteGroupBtn" class="hidden shrink-0 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-1.5 text-[11px] font-medium text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Gruppe löschen</button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
+              <p id="statSingleGroupDeposit" class="mt-2 text-2xl font-semibold tracking-tight text-sky-400 tabular-nums">0,00 €</p>
+              <p id="statSingleGroupCount" class="mt-1 text-[11px] text-zinc-500">0 Einträge</p>
+            </div>
+            <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Auszahlungen</p>
+              <p id="statSingleGroupResults" class="mt-2 text-2xl font-semibold tracking-tight text-amber-400 tabular-nums">0,00 €</p>
+              <p class="mt-1 text-[11px] text-zinc-500">Summe der Auszahlungen</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</p>
+                <p class="text-[11px] text-zinc-500">Kumuliert aus allen Gruppenmitgliedern</p>
+              </div>
+              <span id="singleGroupChartBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
+            </div>
+            <div id="singleGroupTrendChart" class="w-full"></div>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 backdrop-blur-sm">
+            <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
+              <h2 class="text-sm font-medium text-zinc-100">Gruppen-Rangliste</h2>
+              <span id="singleGroupMembersBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">0 Mitglieder</span>
+            </div>
+            <div id="singleGroupLeaderboard" class="divide-y divide-zinc-800/80"></div>
+          </div>
+        </section>
+
         <!-- TAB 5: VERWALTEN -->
         <section id="tab-settings" class="tab-panel hidden space-y-5">
           <div id="localImportBanner" class="hidden rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5">
@@ -764,8 +885,7 @@
       var LS_GAMES = 'sessionlog_games_v1';
       var LS_ENTRIES = 'sessionlog_entries_v1';
 
-      var TAB_ORDER = ['add', 'feed', 'overview', 'friends', 'friends-manage', 'settings', 'preferences'];
-      var MAX_PRIMARY_LOCATIONS = 3;
+      var TAB_ORDER = ['add', 'feed', 'overview', 'friends', 'friends-manage', 'groups', 'groups-manage', 'group-detail', 'settings', 'preferences'];      var MAX_PRIMARY_LOCATIONS = 3;
       var DEFAULT_GAMES = ['Blackjack', 'Roulette', 'Book of Ra', 'Book of Dead', 'Eye of Horus', 'Gates of Olympus', 'Sweet Bonanza'];
 
       var currentUser = null;
@@ -1033,6 +1153,7 @@
         if (activeTab === 'feed') renderFeed();
         if (activeTab === 'overview') renderOverview();
         checkLocalImportBanner();
+        await loadGroups();
       }
 
       function checkLocalImportBanner() {
@@ -1235,21 +1356,74 @@
               base += Number(x.amount) || 0;
             }
           });
-          return { peerId: peerId, prof: prof, items: items, dep: dep, res: res, net: res - base };
-        }).sort(function (a, b) { return b.net - a.net; });
+          return { peerId: peerId, isMe: false, prof: prof, items: items, dep: dep, res: res, net: res - base };
+        });
+
+        // Dich selbst mit deinen eigenen Einträgen in die Rangliste aufnehmen
+        if (currentUser) {
+          var myDep = 0, myRes = 0, myBase = 0;
+          entries.forEach(function (x) {
+            myDep += Number(x.amount) || 0;
+            if (x.result !== null && x.result !== undefined) {
+              myRes += Number(x.result) || 0;
+              myBase += Number(x.amount) || 0;
+            }
+          });
+          friendRows.push({
+            peerId: '__ME__',
+            isMe: true,
+            prof: {
+              id: currentUser.id,
+              display_name: (myProfile && myProfile.display_name) || 'Du',
+              friend_code: (myProfile && myProfile.friend_code) || ''
+            },
+            items: entries,
+            dep: myDep,
+            res: myRes,
+            net: myRes - myBase
+          });
+        }
+
+        // Nach Netto Profit/Verlust sortieren
+        friendRows.sort(function (a, b) { return b.net - a.net; });
+
+        var depLabel = currentLang === 'en' ? 'Deposits' : 'Einzahlungen';
+        var resLabel = currentLang === 'en' ? 'Payouts' : 'Auszahlungen';
+        var entLabel = currentLang === 'en' ? 'entries' : 'Einträge';
 
         listEl.innerHTML = friendRows.map(function (r, idx) {
           var cls = r.net >= 0 ? 'text-emerald-300' : 'text-rose-300';
+
+          // Dezente Gold / Silber / Bronze Hinterlegung für Platz 1–3
+          var rankBg = 'hover:bg-zinc-800/50';
+          var rankNumCls = 'text-zinc-500';
+          if (idx === 0) {
+            rankBg = 'rank-gold';
+            rankNumCls = 'text-amber-300';
+          } else if (idx === 1) {
+            rankBg = 'rank-silver';
+            rankNumCls = 'text-slate-100';
+          } else if (idx === 2) {
+            rankBg = 'rank-bronze';
+            rankNumCls = 'text-orange-400/90';
+          }
+
+          // Grüner Punkt für dich selbst
+          var meDot = r.isMe
+            ? '<span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" title="' + (currentLang === 'en' ? 'You' : 'Du') + '"></span>'
+            : '';
+
           return (
-            '<button type="button" data-friend-stats="' + escapeHtml(r.peerId) + '" class="friend-stat-row flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-zinc-800/50">' +
+            '<button type="button" data-friend-stats="' + escapeHtml(r.peerId) + '" class="friend-stat-row flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors ' + rankBg + '">' +
               '<div class="flex min-w-0 items-center gap-3">' +
-                '<span class="w-5 text-xs font-semibold text-zinc-500">' + (idx + 1) + '.</span>' +
+                '<span class="w-5 text-xs font-semibold ' + rankNumCls + '">' + (idx + 1) + '.</span>' +
                 '<div class="min-w-0">' +
                   '<div class="flex items-center gap-2">' +
+                    meDot +
                     '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(r.prof.display_name || 'Freund') + '</span>' +
-                    '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">' + escapeHtml(r.prof.friend_code || '') + '</span>' +
+                    '<span class="rounded-md border border-zinc-800/80 bg-[#0a0a0c]/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">' + escapeHtml(r.prof.friend_code || '') + '</span>' +
                   '</div>' +
-                  '<p class="mt-0.5 text-[11px] text-zinc-500">Einzahlungen: ' + formatEur(r.dep) + ' · Auszahlungen: ' + formatEur(r.res) + ' · ' + r.items.length + ' Einträge</p>' +
+                  '<p class="mt-0.5 text-[11px] text-zinc-500">' + depLabel + ': ' + formatEur(r.dep) + ' · ' + resLabel + ': ' + formatEur(r.res) + ' · ' + r.items.length + ' ' + entLabel + '</p>' +
                 '</div>' +
               '</div>' +
               '<span class="shrink-0 text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(r.net) + '</span>' +
@@ -1285,9 +1459,15 @@
         var row = e.target.closest('.friend-stat-row');
         if (!row) return;
         var peerId = row.getAttribute('data-friend-stats');
+        if (peerId === '__ME__') {
+          var myName = (myProfile && myProfile.display_name) || (currentLang === 'en' ? 'You' : 'Du');
+          var myCode = (myProfile && myProfile.friend_code) || '';
+          openStatsModal(myName, (currentLang === 'en' ? 'You' : 'Du') + (myCode ? ' · ' + myCode : ''), entries);
+          return;
+        }
         var prof = friendProfilesMap[peerId] || { display_name: 'Freund' };
         var items = friendEntries.filter(function (x) { return x.userId === peerId; });
-        openStatsModal(prof.display_name || 'Freund', 'Freund · ' + (prof.friend_code || ''), items);
+        openStatsModal(prof.display_name || 'Freund', (currentLang === 'en' ? 'Friend' : 'Freund') + ' · ' + (prof.friend_code || ''), items);
       });
 
       // --- MODAL ---
@@ -1399,6 +1579,17 @@
         if (tab === 'overview') renderOverview();
         if (tab === 'friends' || tab === 'friends-manage') renderFriendsTab();
         if (tab === 'settings') renderSettings();
+        var isGroupsManage = tab === 'groups-manage';
+        var isGroupDetail = tab === 'group-detail';
+        // im forEach-Loop für .nav-btn:
+        btn.classList.toggle('active-emerald', btnTab === (isGroupDetail ? 'groups' : tab));
+        // direkt danach:
+        var grpPlusBtn = document.getElementById('openGroupsManageBtn');
+        if (grpPlusBtn) grpPlusBtn.classList.toggle('active-emerald', isGroupsManage);
+
+        if (tab === 'groups') renderGroupsList();
+        if (tab === 'groups-manage') renderCreateGroupFriends();
+        if (tab === 'group-detail' && activeGroupId) renderGroupDetail(activeGroupId);
       }
       document.querySelectorAll('[data-tab]').forEach(function (btn) {
         btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
@@ -2059,7 +2250,177 @@
         resetSplitEqual(); renderSplitSliders(); showToast('Split gespeichert');
       });
 
-      // --- SPRACH-UMSCHALTER (DE / EN) - VOLLAUSBAU ---
+      // --- GRUPPEN-FUNKTION ---
+      var userGroups = [];
+      var groupMembersMap = {}; // { groupId: [user_id, ...] }
+      var activeGroupId = null;
+      var selectedInviteFriendIds = [];
+
+      async function loadGroups() {
+        if (!currentUser) return;
+        var gRes = await sb.from('groups').select('*').order('created_at', { ascending: false });
+        userGroups = gRes.data || [];
+        var mRes = await sb.from('group_members').select('*');
+        groupMembersMap = {};
+        (mRes.data || []).forEach(function (m) {
+          if (!groupMembersMap[m.group_id]) groupMembersMap[m.group_id] = [];
+          groupMembersMap[m.group_id].push(m.user_id);
+        });
+      }
+
+      document.getElementById('openGroupsManageBtn').addEventListener('click', function () { switchTab('groups-manage'); });
+      document.getElementById('openGroupsManageBtnMobile').addEventListener('click', function () { switchTab('groups-manage'); });
+      document.getElementById('backToGroupsOverviewBtn').addEventListener('click', function () { switchTab('groups'); });
+      document.getElementById('backFromGroupDetailBtn').addEventListener('click', function () { switchTab('groups'); });
+
+      function renderCreateGroupFriends() {
+        var uid = currentUser ? currentUser.id : '';
+        var accepted = friendships.filter(function (f) { return f.status === 'accepted'; });
+        var container = document.getElementById('createGroupFriendsChips');
+        if (!accepted.length) {
+          container.innerHTML = '<p class="text-xs text-zinc-500">Noch keine bestätigten Freunde zum Einladen vorhanden.</p>';
+          return;
+        }
+        container.innerHTML = accepted.map(function (f) {
+          var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
+          var prof = friendProfilesMap[peerId] || { display_name: 'Freund' };
+          var active = selectedInviteFriendIds.indexOf(peerId) !== -1;
+          return '<button type="button" data-invite-id="' + escapeHtml(peerId) + '" class="invite-friend-chip rounded-full border px-3.5 py-1.5 text-xs font-semibold ' +
+            (active ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600') + '">' +
+            escapeHtml(prof.display_name || 'Freund') + '</button>';
+        }).join('');
+      }
+
+      document.getElementById('createGroupFriendsChips').addEventListener('click', function (e) {
+        var btn = e.target.closest('.invite-friend-chip');
+        if (!btn) return;
+        var id = btn.getAttribute('data-invite-id');
+        var idx = selectedInviteFriendIds.indexOf(id);
+        if (idx === -1) selectedInviteFriendIds.push(id); else selectedInviteFriendIds.splice(idx, 1);
+        renderCreateGroupFriends();
+      });
+
+      document.getElementById('createGroupForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!currentUser) return;
+        var nameInp = document.getElementById('newGroupNameInput');
+        var gName = (nameInp.value || '').trim();
+        if (!gName) return;
+
+        var gIns = await sb.from('groups').insert({ name: gName, owner_id: currentUser.id }).select().single();
+        if (gIns.error || !gIns.data) { showToast('Fehler beim Erstellen'); return; }
+        var gid = gIns.data.id;
+
+        var membersToAdd = [{ group_id: gid, user_id: currentUser.id, role: 'owner' }];
+        selectedInviteFriendIds.forEach(function (fid) {
+          membersToAdd.push({ group_id: gid, user_id: fid, role: 'member' });
+        });
+        await sb.from('group_members').insert(membersToAdd);
+
+        nameInp.value = '';
+        selectedInviteFriendIds = [];
+        await loadGroups();
+        activeGroupId = gid;
+        switchTab('group-detail');
+        showToast('Gruppe erstellt');
+      });
+
+      async function renderGroupsList() {
+        await loadGroups();
+        var container = document.getElementById('groupsSelectionList');
+        if (!userGroups.length) {
+          container.innerHTML = '<div class="col-span-full rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Gruppen vorhanden. Klicke auf das <strong>+</strong> neben Gruppen, um eine zu erstellen.</div>';
+          return;
+        }
+        container.innerHTML = userGroups.map(function (g) {
+          var mCount = (groupMembersMap[g.id] || []).length;
+          return '<button type="button" data-open-group="' + escapeHtml(g.id) + '" class="open-group-card flex flex-col items-start justify-between gap-2 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 text-left transition-colors hover:border-emerald-500/50 hover:bg-zinc-900/90">' +
+            '<div class="flex w-full items-center justify-between gap-2">' +
+              '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(g.name) + '</span>' +
+              '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
+            '</div>' +
+            '<span class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">' + mCount + (mCount === 1 ? ' Mitglied' : ' Mitglieder') + '</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      document.getElementById('groupsSelectionList').addEventListener('click', function (e) {
+        var card = e.target.closest('.open-group-card');
+        if (!card) return;
+        activeGroupId = card.getAttribute('data-open-group');
+        switchTab('group-detail');
+      });
+
+      function renderGroupDetail(gid) {
+        var g = userGroups.find(function (x) { return x.id === gid; });
+        if (!g) { switchTab('groups'); return; }
+        var memberIds = groupMembersMap[gid] || [];
+        document.getElementById('groupDetailTitle').textContent = g.name;
+        document.getElementById('groupDetailSubtitle').textContent = memberIds.length + (memberIds.length === 1 ? ' Mitglied' : ' Mitglieder');
+        document.getElementById('singleGroupMembersBadge').textContent = memberIds.length + (memberIds.length === 1 ? ' Mitglied' : ' Mitglieder');
+
+        var delBtn = document.getElementById('deleteGroupBtn');
+        delBtn.classList.toggle('hidden', !currentUser || g.owner_id !== currentUser.id);
+
+        var allCombined = entries.concat(friendEntries).filter(function (x) {
+          return memberIds.indexOf(x.userId) !== -1;
+        });
+
+        var gDep = 0, gRes = 0;
+        allCombined.forEach(function (x) {
+          gDep += Number(x.amount) || 0;
+          if (x.result !== null && x.result !== undefined) gRes += Number(x.result) || 0;
+        });
+        animateNumber(document.getElementById('statSingleGroupDeposit'), gDep, false);
+        document.getElementById('statSingleGroupCount').textContent = allCombined.length + (allCombined.length === 1 ? ' Eintrag' : ' Einträge');
+        animateNumber(document.getElementById('statSingleGroupResults'), gRes, false);
+        renderTrendSvg('singleGroupTrendChart', 'singleGroupChartBadge', allCombined);
+
+        var rows = memberIds.map(function (mid) {
+          var isMe = currentUser && mid === currentUser.id;
+          var prof = isMe
+            ? { display_name: (myProfile && myProfile.display_name) || 'Du', friend_code: (myProfile && myProfile.friend_code) || '' }
+            : (friendProfilesMap[mid] || { display_name: 'Mitglied', friend_code: '' });
+          var items = allCombined.filter(function (x) { return x.userId === mid; });
+          var dep = 0, res = 0, base = 0;
+          items.forEach(function (x) {
+            dep += Number(x.amount) || 0;
+            if (x.result !== null && x.result !== undefined) { res += Number(x.result) || 0; base += Number(x.amount) || 0; }
+          });
+          return { userId: mid, isMe: isMe, prof: prof, items: items, dep: dep, res: res, net: res - base };
+        }).sort(function (a, b) { return b.net - a.net; });
+
+        document.getElementById('singleGroupLeaderboard').innerHTML = rows.map(function (r, idx) {
+          var cls = r.net >= 0 ? 'text-emerald-300' : 'text-rose-300';
+          var rankBg = 'hover:bg-zinc-800/50', rankNumCls = 'text-zinc-500';
+          if (idx === 0) { rankBg = 'rank-gold'; rankNumCls = 'text-amber-300'; }
+          else if (idx === 1) { rankBg = 'rank-silver'; rankNumCls = 'text-slate-100'; }
+          else if (idx === 2) { rankBg = 'rank-bronze'; rankNumCls = 'text-orange-400/90'; }
+          var meDot = r.isMe ? '<span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"></span>' : '';
+          return '<div class="flex w-full items-center justify-between gap-3 px-4 py-3.5 transition-colors ' + rankBg + '">' +
+            '<div class="flex min-w-0 items-center gap-3">' +
+              '<span class="w-5 text-xs font-semibold ' + rankNumCls + '">' + (idx + 1) + '.</span>' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-2">' + meDot + '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(r.prof.display_name) + '</span></div>' +
+                '<p class="mt-0.5 text-[11px] text-zinc-500">Einzahlungen: ' + formatEur(r.dep) + ' · Auszahlungen: ' + formatEur(r.res) + ' · ' + r.items.length + ' Einträge</p>' +
+              '</div>' +
+            '</div>' +
+            '<span class="shrink-0 text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(r.net) + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      document.getElementById('deleteGroupBtn').addEventListener('click', function () {
+        if (!activeGroupId) return;
+        openConfirm('Gruppe löschen?', 'Die Gruppe wird dauerhaft entfernt. Eure Einträge bleiben erhalten.', async function () {
+          await sb.from('groups').delete().eq('id', activeGroupId).eq('owner_id', currentUser.id);
+          activeGroupId = null;
+          await loadGroups();
+          switchTab('groups');
+          showToast('Gruppe gelöscht');
+        });
+      });
+
       var LS_LANG = 'trackkit_lang_v1';
       var currentLang = safeReadLS(LS_LANG, 'de') === 'en' ? 'en' : 'de';
 
