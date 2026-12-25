@@ -193,9 +193,12 @@
           </button>
         </div>
         <div class="flex w-full items-center gap-1">
-          <button type="button" data-tab="groups" class="nav-btn flex flex-1 items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="19" cy="11" r="2.5"/></svg>
-            <span>Gruppen</span>
+          <button type="button" data-tab="groups" class="nav-btn flex flex-1 items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+            <span class="flex items-center gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+              <span>Gruppen</span>
+            </span>
+            <span id="groupInviteBadgeDesktop" class="hidden rounded-full border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">0</span>
           </button>
           <button type="button" id="openGroupsManageBtn" title="Gruppe erstellen / Leute einladen" aria-label="Gruppe erstellen" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/90 text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
@@ -578,6 +581,11 @@
               <span>Neue Gruppe</span>
             </button>
           </div>
+          <!-- Offene Gruppen-Einladungen -->
+          <div id="groupInvitesCard" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <h2 class="text-sm font-medium text-zinc-100">Gruppen-Einladungen</h2>
+            <div id="groupInvitesList" class="mt-3 divide-y divide-zinc-800/80"></div>
+          </div>
           <div id="groupsSelectionList" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
         </section>
 
@@ -618,7 +626,13 @@
                 <p id="groupDetailSubtitle" class="text-[11px] text-zinc-500">0 Mitglieder</p>
               </div>
             </div>
-            <button type="button" id="deleteGroupBtn" class="hidden shrink-0 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-1.5 text-[11px] font-medium text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Gruppe löschen</button>
+            <div class="flex shrink-0 items-center gap-2">
+              <button type="button" id="toggleGroupInviteBtn" class="hidden flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-1.5 text-[11px] font-medium text-zinc-400 hover:border-sky-500/50 hover:text-sky-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                <span>Mitglied</span>
+              </button>
+              <button type="button" id="deleteGroupBtn" class="hidden shrink-0 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-1.5 text-[11px] font-medium text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Gruppe löschen</button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -868,6 +882,45 @@
     </div>
   </div>
 
+  <!-- Group Invite Modal -->
+  <div id="groupInviteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-semibold text-zinc-100">Mitglied einladen</h3>
+          <p class="mt-0.5 text-[11px] text-zinc-500">Wähle einen Freund oder teile den Link.</p>
+        </div>
+        <button type="button" id="closeGroupInviteModalBtn" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#0a0a0c] text-zinc-400 hover:border-zinc-700 hover:text-zinc-100" aria-label="Schließen">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Freunde-Liste -->
+      <div class="mt-4">
+        <p class="mb-2 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Deine Freunde</p>
+        <div id="groupDetailInviteChips" class="max-h-48 space-y-2 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Einladungslink -->
+      <div class="mt-4 border-t border-zinc-800/80 pt-4">
+        <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Einladungslink</p>
+        <p class="mt-0.5 text-[11px] text-zinc-500">Auch für Leute, mit denen du nicht befreundet bist.</p>
+        <div class="mt-2.5 flex items-center gap-2">
+          <input id="groupInviteLinkInput" type="text" readonly value=""
+            class="flex-1 truncate rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 font-mono text-[11px] text-emerald-300 outline-none" />
+          <button type="button" id="copyGroupInviteLinkBtn"
+            class="shrink-0 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">
+            Kopieren
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-4 flex justify-end">
+        <button type="button" id="closeGroupInviteModalFooterBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Fertig</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 translate-y-2 rounded-full border border-emerald-500/40 bg-[#111115] px-4 py-2 text-xs font-medium text-emerald-300 opacity-0 shadow-xl transition-all duration-200 md:left-[calc(50%+8rem)] md:top-6"></div>
 
@@ -885,7 +938,8 @@
       var LS_GAMES = 'sessionlog_games_v1';
       var LS_ENTRIES = 'sessionlog_entries_v1';
 
-      var TAB_ORDER = ['add', 'feed', 'overview', 'friends', 'friends-manage', 'groups', 'groups-manage', 'group-detail', 'settings', 'preferences'];      var MAX_PRIMARY_LOCATIONS = 3;
+      var TAB_ORDER = ['add', 'feed', 'overview', 'friends', 'friends-manage', 'groups', 'groups-manage', 'group-detail', 'settings', 'preferences'];
+      var MAX_PRIMARY_LOCATIONS = 3;
       var DEFAULT_GAMES = ['Blackjack', 'Roulette', 'Book of Ra', 'Book of Dead', 'Eye of Horus', 'Gates of Olympus', 'Sweet Bonanza'];
 
       var currentUser = null;
@@ -1173,6 +1227,25 @@
         authScreen.classList.add('hidden');
         appShell.classList.remove('hidden');
         await loadAllData();
+        // Prüfen, ob ein Gruppen-Einladungslink (?join=CODE) geöffnet wurde
+        var urlParams = new URLSearchParams(window.location.search);
+        var joinCode = urlParams.get('join');
+        if (joinCode) {
+          try {
+            var joinRes = await sb.rpc('join_group_by_invite_code', { target_code: joinCode });
+            if (joinRes.error) throw joinRes.error;
+            window.history.replaceState({}, document.title, window.location.pathname);
+            await loadGroups();
+            if (joinRes.data) {
+              activeGroupId = joinRes.data;
+              switchTab('group-detail');
+            }
+            showToast('Gruppe beigetreten!');
+          } catch (joinErr) {
+            showToast('Link ungültig oder abgelaufen');
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        }
       }
 
       sb.auth.onAuthStateChange(async function (event, session) {
@@ -1561,32 +1634,28 @@
           if (isTarget) { void sec.offsetWidth; sec.classList.add(slideClass); }
         });
         var isFriendsManage = tab === 'friends-manage';
+        var isGroupsManage = tab === 'groups-manage';
+        var isGroupDetail = tab === 'group-detail';
+
         document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
           var btnTab = btn.getAttribute('data-tab');
-          // Auf Desktop: bei friends-manage leuchtet nur das Plus, nicht der Freunde-Button
           if (btn.classList.contains('nav-btn')) {
-            btn.classList.toggle('active-emerald', btnTab === tab);
+            btn.classList.toggle('active-emerald', btnTab === (isGroupDetail ? 'groups' : tab));
           } else {
-            // Auf Mobile (kein eigenes Plus in der Bottom-Bar): Freunde bleibt aktiv
-            btn.classList.toggle('active-emerald', btnTab === (isFriendsManage ? 'friends' : tab));
+            btn.classList.toggle('active-emerald', btnTab === (isFriendsManage ? 'friends' : (isGroupDetail || isGroupsManage ? 'groups' : tab)));
           }
         });
+
         var plusBtn = document.getElementById('openFriendsManageBtn');
-        if (plusBtn) {
-          plusBtn.classList.toggle('active-emerald', isFriendsManage);
-        }
+        if (plusBtn) plusBtn.classList.toggle('active-emerald', isFriendsManage);
+
+        var grpPlusBtn = document.getElementById('openGroupsManageBtn');
+        if (grpPlusBtn) grpPlusBtn.classList.toggle('active-emerald', isGroupsManage);
+
         if (tab === 'feed') renderFeed();
         if (tab === 'overview') renderOverview();
         if (tab === 'friends' || tab === 'friends-manage') renderFriendsTab();
         if (tab === 'settings') renderSettings();
-        var isGroupsManage = tab === 'groups-manage';
-        var isGroupDetail = tab === 'group-detail';
-        // im forEach-Loop für .nav-btn:
-        btn.classList.toggle('active-emerald', btnTab === (isGroupDetail ? 'groups' : tab));
-        // direkt danach:
-        var grpPlusBtn = document.getElementById('openGroupsManageBtn');
-        if (grpPlusBtn) grpPlusBtn.classList.toggle('active-emerald', isGroupsManage);
-
         if (tab === 'groups') renderGroupsList();
         if (tab === 'groups-manage') renderCreateGroupFriends();
         if (tab === 'group-detail' && activeGroupId) renderGroupDetail(activeGroupId);
@@ -2252,20 +2321,41 @@
 
       // --- GRUPPEN-FUNKTION ---
       var userGroups = [];
-      var groupMembersMap = {}; // { groupId: [user_id, ...] }
+      var groupMembersMap = {};        // { groupId: [user_id, ...] } nur 'accepted'
+      var groupPendingInvitesMap = {}; // { groupId: [user_id, ...] } nur 'pending'
+      var myPendingGroupInvites = [];  // offene Einladungen an mich
       var activeGroupId = null;
       var selectedInviteFriendIds = [];
 
       async function loadGroups() {
         if (!currentUser) return;
+        var uid = currentUser.id;
         var gRes = await sb.from('groups').select('*').order('created_at', { ascending: false });
         userGroups = gRes.data || [];
         var mRes = await sb.from('group_members').select('*');
         groupMembersMap = {};
+        groupPendingInvitesMap = {};
+        myPendingGroupInvites = [];
         (mRes.data || []).forEach(function (m) {
-          if (!groupMembersMap[m.group_id]) groupMembersMap[m.group_id] = [];
-          groupMembersMap[m.group_id].push(m.user_id);
+          var st = m.status || 'accepted';
+          if (st === 'pending') {
+            if (!groupPendingInvitesMap[m.group_id]) groupPendingInvitesMap[m.group_id] = [];
+            groupPendingInvitesMap[m.group_id].push(m.user_id);
+            if (m.user_id === uid) myPendingGroupInvites.push(m);
+          } else {
+            if (!groupMembersMap[m.group_id]) groupMembersMap[m.group_id] = [];
+            groupMembersMap[m.group_id].push(m.user_id);
+          }
         });
+        var grpBadgeDesk = document.getElementById('groupInviteBadgeDesktop');
+        if (grpBadgeDesk) {
+          if (myPendingGroupInvites.length > 0) {
+            grpBadgeDesk.textContent = String(myPendingGroupInvites.length);
+            grpBadgeDesk.classList.remove('hidden');
+          } else {
+            grpBadgeDesk.classList.add('hidden');
+          }
+        }
       }
 
       document.getElementById('openGroupsManageBtn').addEventListener('click', function () { switchTab('groups-manage'); });
@@ -2308,14 +2398,22 @@
         if (!gName) return;
 
         var gIns = await sb.from('groups').insert({ name: gName, owner_id: currentUser.id }).select().single();
-        if (gIns.error || !gIns.data) { showToast('Fehler beim Erstellen'); return; }
+        if (gIns.error || !gIns.data) {
+          console.error('groups insert error:', gIns.error);
+          showToast('Fehler bei Gruppe: ' + (gIns.error ? gIns.error.message : 'unbekannt'));
+          return;
+        }
         var gid = gIns.data.id;
 
-        var membersToAdd = [{ group_id: gid, user_id: currentUser.id, role: 'owner' }];
+        var membersToAdd = [{ group_id: gid, user_id: currentUser.id, role: 'owner', status: 'accepted' }];
         selectedInviteFriendIds.forEach(function (fid) {
-          membersToAdd.push({ group_id: gid, user_id: fid, role: 'member' });
+          membersToAdd.push({ group_id: gid, user_id: fid, role: 'member', status: 'pending' });
         });
-        await sb.from('group_members').insert(membersToAdd);
+        var gmIns = await sb.from('group_members').insert(membersToAdd);
+        if (gmIns.error) {
+          console.error('group_members insert error:', gmIns.error);
+          showToast('Mitglieder-Fehler: ' + gmIns.error.message);
+        }
 
         nameInp.value = '';
         selectedInviteFriendIds = [];
@@ -2327,12 +2425,43 @@
 
       async function renderGroupsList() {
         await loadGroups();
+        var uid = currentUser ? currentUser.id : '';
+
+        // Offene Einladungen anzeigen
+        var invCard = document.getElementById('groupInvitesCard');
+        var invList = document.getElementById('groupInvitesList');
+        if (invCard && invList) {
+          if (myPendingGroupInvites.length > 0) {
+            invCard.classList.remove('hidden');
+            invList.innerHTML = myPendingGroupInvites.map(function (inv) {
+              var g = userGroups.find(function (x) { return x.id === inv.group_id; });
+              var gName = g ? g.name : 'Gruppe';
+              return '<div class="flex items-center justify-between gap-3 py-2.5 text-xs">' +
+                '<div><span class="font-semibold text-zinc-100">' + escapeHtml(gName) + '</span> <span class="ml-1 text-emerald-400">· Einladung</span></div>' +
+                '<div class="flex gap-2">' +
+                  '<button type="button" data-accept-group="' + escapeHtml(inv.id) + '" class="accept-group rounded-lg border border-emerald-500 bg-emerald-500/20 px-3 py-1 font-semibold text-emerald-300 hover:bg-emerald-500/30">Annehmen</button>' +
+                  '<button type="button" data-decline-group="' + escapeHtml(inv.id) + '" class="decline-group rounded-lg border border-zinc-700 bg-[#0a0a0c] px-3 py-1 text-zinc-400 hover:text-rose-300">Ablehnen</button>' +
+                '</div>' +
+              '</div>';
+            }).join('');
+          } else {
+            invCard.classList.add('hidden');
+          }
+        }
+
+        // Nur Gruppen anzeigen, denen man bereits beigetreten ist (oder die man besitzt)
+        var joinedGroups = userGroups.filter(function (g) {
+          var isOwner = g.owner_id === uid;
+          var isAcceptedMember = (groupMembersMap[g.id] || []).indexOf(uid) !== -1;
+          return isOwner || isAcceptedMember;
+        });
+
         var container = document.getElementById('groupsSelectionList');
-        if (!userGroups.length) {
+        if (!joinedGroups.length) {
           container.innerHTML = '<div class="col-span-full rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Gruppen vorhanden. Klicke auf das <strong>+</strong> neben Gruppen, um eine zu erstellen.</div>';
           return;
         }
-        container.innerHTML = userGroups.map(function (g) {
+        container.innerHTML = joinedGroups.map(function (g) {
           var mCount = (groupMembersMap[g.id] || []).length;
           return '<button type="button" data-open-group="' + escapeHtml(g.id) + '" class="open-group-card flex flex-col items-start justify-between gap-2 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 text-left transition-colors hover:border-emerald-500/50 hover:bg-zinc-900/90">' +
             '<div class="flex w-full items-center justify-between gap-2">' +
@@ -2342,6 +2471,25 @@
             '<span class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">' + mCount + (mCount === 1 ? ' Mitglied' : ' Mitglieder') + '</span>' +
           '</button>';
         }).join('');
+      }
+
+      var groupInvitesListEl = document.getElementById('groupInvitesList');
+      if (groupInvitesListEl) {
+        groupInvitesListEl.addEventListener('click', async function (e) {
+          var acc = e.target.closest('.accept-group');
+          if (acc) {
+            await sb.from('group_members').update({ status: 'accepted' }).eq('id', acc.getAttribute('data-accept-group'));
+            await renderGroupsList();
+            showToast('Gruppen-Einladung angenommen');
+            return;
+          }
+          var dec = e.target.closest('.decline-group');
+          if (dec) {
+            await sb.from('group_members').delete().eq('id', dec.getAttribute('data-decline-group'));
+            await renderGroupsList();
+            showToast('Einladung abgelehnt');
+          }
+        });
       }
 
       document.getElementById('groupsSelectionList').addEventListener('click', function (e) {
@@ -2360,7 +2508,10 @@
         document.getElementById('singleGroupMembersBadge').textContent = memberIds.length + (memberIds.length === 1 ? ' Mitglied' : ' Mitglieder');
 
         var delBtn = document.getElementById('deleteGroupBtn');
-        delBtn.classList.toggle('hidden', !currentUser || g.owner_id !== currentUser.id);
+        var invBtn = document.getElementById('toggleGroupInviteBtn');
+        var isOwnerTop = currentUser && g.owner_id === currentUser.id;
+        delBtn.classList.toggle('hidden', !isOwnerTop);
+        if (invBtn) invBtn.classList.toggle('hidden', !isOwnerTop);
 
         var allCombined = entries.concat(friendEntries).filter(function (x) {
           return memberIds.indexOf(x.userId) !== -1;
@@ -2408,7 +2559,130 @@
             '<span class="shrink-0 text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(r.net) + '</span>' +
           '</div>';
         }).join('');
+
+        // Freunde für das Einlade-Pop-up vorbereiten
+        renderGroupInviteModalList();
       }
+
+      var groupInviteModal = document.getElementById('groupInviteModal');
+      var groupInviteLinkInput = document.getElementById('groupInviteLinkInput');
+      var copyGroupInviteLinkBtn = document.getElementById('copyGroupInviteLinkBtn');
+
+      function buildGroupInviteUrl(group) {
+        if (!group || !group.invite_code) return '';
+        var base = window.location.origin + window.location.pathname;
+        return base + '?join=' + encodeURIComponent(group.invite_code);
+      }
+
+      function renderGroupInviteModalList() {
+        var inviteChips = document.getElementById('groupDetailInviteChips');
+        if (!inviteChips || !activeGroupId || !currentUser) return;
+        var memberIds = groupMembersMap[activeGroupId] || [];
+        var pendingIds = groupPendingInvitesMap[activeGroupId] || [];
+        var uid = currentUser.id;
+
+        // Einladungslink aktualisieren
+        var activeGroup = userGroups.find(function (x) { return x.id === activeGroupId; });
+        if (groupInviteLinkInput) {
+          groupInviteLinkInput.value = buildGroupInviteUrl(activeGroup) || 'Link wird geladen…';
+        }
+
+        var availableFriends = friendships.filter(function (f) {
+          if (f.status !== 'accepted') return false;
+          var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
+          return memberIds.indexOf(peerId) === -1 && pendingIds.indexOf(peerId) === -1;
+        });
+
+        if (!availableFriends.length) {
+          inviteChips.innerHTML = '<p class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-center text-xs text-zinc-500">Alle deine Freunde sind bereits in dieser Gruppe oder wurden bereits eingeladen.</p>';
+          return;
+        }
+
+        inviteChips.innerHTML = availableFriends.map(function (f) {
+          var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
+          var prof = friendProfilesMap[peerId] || { display_name: 'Freund', friend_code: '' };
+          return (
+            '<button type="button" data-add-member="' + escapeHtml(peerId) + '" class="add-member-chip flex w-full items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left text-xs font-semibold text-zinc-200 transition-colors hover:border-emerald-500/60 hover:bg-emerald-500/15 hover:text-emerald-300">' +
+              '<span class="truncate">' + escapeHtml(prof.display_name || 'Freund') + '</span>' +
+              '<span class="shrink-0 font-mono text-[10px] font-normal text-zinc-500">' + escapeHtml(prof.friend_code || '') + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function openGroupInviteModal() {
+        if (!groupInviteModal) return;
+        renderGroupInviteModalList();
+        groupInviteModal.classList.remove('hidden');
+        groupInviteModal.classList.add('flex');
+      }
+
+      function closeGroupInviteModal() {
+        if (!groupInviteModal) return;
+        groupInviteModal.classList.add('hidden');
+        groupInviteModal.classList.remove('flex');
+      }
+
+      var toggleGroupInviteBtn = document.getElementById('toggleGroupInviteBtn');
+      if (toggleGroupInviteBtn) toggleGroupInviteBtn.addEventListener('click', openGroupInviteModal);
+
+      var closeInviteTop = document.getElementById('closeGroupInviteModalBtn');
+      if (closeInviteTop) closeInviteTop.addEventListener('click', closeGroupInviteModal);
+
+      var closeInviteFoot = document.getElementById('closeGroupInviteModalFooterBtn');
+      if (closeInviteFoot) closeInviteFoot.addEventListener('click', closeGroupInviteModal);
+
+      if (groupInviteModal) {
+        groupInviteModal.addEventListener('click', function (e) {
+          if (e.target === groupInviteModal) closeGroupInviteModal();
+        });
+      }
+
+      if (copyGroupInviteLinkBtn) {
+        copyGroupInviteLinkBtn.addEventListener('click', async function () {
+          var link = groupInviteLinkInput ? groupInviteLinkInput.value.trim() : '';
+          if (!link || link.indexOf('?join=') === -1) {
+            showToast('Kein Link verfügbar');
+            return;
+          }
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(link);
+              showToast('Einladungslink kopiert');
+              return;
+            }
+          } catch (err) {}
+          try {
+            if (groupInviteLinkInput) {
+              groupInviteLinkInput.select();
+              document.execCommand('copy');
+              showToast('Einladungslink kopiert');
+            }
+          } catch (err2) {
+            showToast('Bitte Link manuell kopieren');
+          }
+        });
+      }
+
+      document.getElementById('groupDetailInviteChips').addEventListener('click', async function (e) {
+        var btn = e.target.closest('.add-member-chip');
+        if (!btn || !activeGroupId) return;
+        var fid = btn.getAttribute('data-add-member');
+        var res = await sb.from('group_members').insert({
+          group_id: activeGroupId,
+          user_id: fid,
+          role: 'member',
+          status: 'pending'
+        });
+        if (res.error) {
+          console.error('add member error:', res.error);
+          showToast('Fehler beim Einladen: ' + res.error.message);
+          return;
+        }
+        await loadGroups();
+        renderGroupDetail(activeGroupId);
+        showToast('Einladung gesendet');
+      });
 
       document.getElementById('deleteGroupBtn').addEventListener('click', function () {
         if (!activeGroupId) return;
@@ -2430,8 +2704,8 @@
           pref_subtitle: 'Darstellung, Konto & persönliche Präferenzen',
           pref_lang_title: 'Sprache',
           pref_lang_desc: 'Wähle die Sprache für die Benutzeroberfläche.',
-          pref_currency_title: 'Währung',                                          // <-- NEU
-          pref_currency_desc: 'Wähle das Währungssymbol für alle Beträge und Graphen.', // <-- NEU
+          pref_currency_title: 'Währung',
+          pref_currency_desc: 'Wähle das Währungssymbol für alle Beträge und Graphen.',
           pref_privacy_title: 'Privatsphäre-Modus',
           pref_privacy_desc: 'Beträge unkenntlich machen',
           nav_add: 'Eintragen',
@@ -2451,8 +2725,8 @@
           pref_subtitle: 'Appearance, account & personal preferences',
           pref_lang_title: 'Language',
           pref_lang_desc: 'Choose the display language for the interface.',
-          pref_currency_title: 'Currency',                                         // <-- NEU
-          pref_currency_desc: 'Choose the currency symbol for all amounts and charts.', // <-- NEU
+          pref_currency_title: 'Currency',
+          pref_currency_desc: 'Choose the currency symbol for all amounts and charts.',
           pref_privacy_title: 'Privacy Mode',
           pref_privacy_desc: 'Blur all amounts (hover to reveal)',
           nav_add: 'Log Entry',
