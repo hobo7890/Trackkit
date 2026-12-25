@@ -54,6 +54,19 @@
       background-color: rgba(239, 68, 68, 0.2) !important;
       color: #f87171 !important;
     }
+    /* Privatsphäre-Modus (Blur für Beträge) */
+    body.privacy-blur .tabular-nums {
+      filter: blur(6px);
+      transition: filter 0.2s ease;
+      user-select: none;
+    }
+    body.privacy-blur .tabular-nums:hover {
+      filter: blur(0);
+    }
+    /* Auch Y-Achsen-Labels in den Trend-Graphen leicht weichzeichnen */
+    body.privacy-blur svg text[style*="tabular-nums"] {
+      filter: blur(4px);
+    }
     button {
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
                   background-color 0.18s ease,
@@ -615,6 +628,18 @@
                 <button type="button" data-currency-btn="GBP" class="currency-btn rounded-full border border-transparent px-3.5 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">£ GBP</button>
                 <button type="button" data-currency-btn="CHF" class="currency-btn rounded-full border border-transparent px-3.5 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">CHF</button>
               </div>
+            </div>
+          </div>
+          <!-- Privatsphäre-Modus -->
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 data-i18n="pref_privacy_title" class="text-sm font-medium text-zinc-100">Privatsphäre-Modus</h3>
+                <p data-i18n="pref_privacy_desc" class="mt-0.5 text-xs text-zinc-500">Alle Beträge unscharf anzeigen (beim Drüberfahren sichtbar).</p>
+              </div>
+              <button type="button" id="privacyBlurToggle" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-4 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">
+                Aus
+              </button>
             </div>
           </div>
         </section>
@@ -1355,10 +1380,21 @@
           sec.classList.toggle('hidden', !isTarget);
           if (isTarget) { void sec.offsetWidth; sec.classList.add(slideClass); }
         });
-        var navActiveTab = tab === 'friends-manage' ? 'friends' : tab;
+        var isFriendsManage = tab === 'friends-manage';
         document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
-          btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === navActiveTab);
+          var btnTab = btn.getAttribute('data-tab');
+          // Auf Desktop: bei friends-manage leuchtet nur das Plus, nicht der Freunde-Button
+          if (btn.classList.contains('nav-btn')) {
+            btn.classList.toggle('active-emerald', btnTab === tab);
+          } else {
+            // Auf Mobile (kein eigenes Plus in der Bottom-Bar): Freunde bleibt aktiv
+            btn.classList.toggle('active-emerald', btnTab === (isFriendsManage ? 'friends' : tab));
+          }
         });
+        var plusBtn = document.getElementById('openFriendsManageBtn');
+        if (plusBtn) {
+          plusBtn.classList.toggle('active-emerald', isFriendsManage);
+        }
         if (tab === 'feed') renderFeed();
         if (tab === 'overview') renderOverview();
         if (tab === 'friends' || tab === 'friends-manage') renderFriendsTab();
@@ -1660,8 +1696,13 @@
           (last >= 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-rose-500/40 bg-rose-500/15 text-rose-300');
 
         function shortAxisEur(v) {
+          var sym = getCurrencySymbol();
           var rounded = Math.round(v);
-          return (rounded > 0 ? '+' : '') + rounded.toLocaleString('de-DE') + ' €';
+          var sign = rounded > 0 ? '+' : (rounded < 0 ? '-' : '');
+          var num = Math.abs(rounded).toLocaleString(currentLang === 'en' ? 'en-US' : 'de-DE');
+          return (currentCurrency === 'USD' || currentCurrency === 'GBP')
+            ? sign + sym + num
+            : sign + num + ' ' + sym;
         }
         function shortDate(iso) {
           try {
@@ -1730,7 +1771,7 @@
             '<text x="' + (padLeft - 8) + '" y="' + (maxY + 3.5).toFixed(1) + '" text-anchor="end" fill="#71717a" font-size="10" style="font-variant-numeric:tabular-nums">' + shortAxisEur(rawMax) + '</text>';
         }
         yLabelsHtml += '<line x1="' + padLeft + '" y1="' + zeroY.toFixed(1) + '" x2="' + (w - padRight) + '" y2="' + zeroY.toFixed(1) + '" stroke="#3f3f46" stroke-dasharray="4 4" stroke-width="1" />' +
-          '<text x="' + (padLeft - 8) + '" y="' + (zeroY + 3.5).toFixed(1) + '" text-anchor="end" fill="#a1a1aa" font-size="10" font-weight="600" style="font-variant-numeric:tabular-nums">0 €</text>';
+          '<text x="' + (padLeft - 8) + '" y="' + (zeroY + 3.5).toFixed(1) + '" text-anchor="end" fill="#a1a1aa" font-size="10" font-weight="600" style="font-variant-numeric:tabular-nums">' + shortAxisEur(0) + '</text>';
         if (Math.abs(minY - zeroY) > 16) {
           yLabelsHtml += '<line x1="' + padLeft + '" y1="' + minY.toFixed(1) + '" x2="' + (w - padRight) + '" y2="' + minY.toFixed(1) + '" stroke="#27272a" stroke-opacity="0.55" stroke-dasharray="3 4" stroke-width="1" />' +
             '<text x="' + (padLeft - 8) + '" y="' + (minY + 3.5).toFixed(1) + '" text-anchor="end" fill="#71717a" font-size="10" style="font-variant-numeric:tabular-nums">' + shortAxisEur(rawMin) + '</text>';
@@ -2030,6 +2071,8 @@
           pref_lang_desc: 'Wähle die Sprache für die Benutzeroberfläche.',
           pref_currency_title: 'Währung',                                          // <-- NEU
           pref_currency_desc: 'Wähle das Währungssymbol für alle Beträge und Graphen.', // <-- NEU
+          pref_privacy_title: 'Privatsphäre-Modus',
+          pref_privacy_desc: 'Beträge unkenntlich machen',
           nav_add: 'Eintragen',
           nav_feed: 'Verlauf',
           nav_overview: 'Übersicht',
@@ -2049,6 +2092,8 @@
           pref_lang_desc: 'Choose the display language for the interface.',
           pref_currency_title: 'Currency',                                         // <-- NEU
           pref_currency_desc: 'Choose the currency symbol for all amounts and charts.', // <-- NEU
+          pref_privacy_title: 'Privacy Mode',
+          pref_privacy_desc: 'Blur all amounts (hover to reveal)',
           nav_add: 'Log Entry',
           nav_feed: 'History',
           nav_overview: 'Overview',
@@ -2303,7 +2348,36 @@
         });
       });
 
-      
+      // --- PRIVATSPHÄRE-MODUS (BLUR) ---
+      var LS_PRIVACY = 'trackkit_privacy_blur_v1';
+      var privacyBlurEnabled = Boolean(safeReadLS(LS_PRIVACY, false));
+
+      function applyPrivacyBlur() {
+        document.body.classList.toggle('privacy-blur', privacyBlurEnabled);
+        var btn = document.getElementById('privacyBlurToggle');
+        if (btn) {
+          btn.classList.toggle('active-emerald', privacyBlurEnabled);
+          btn.textContent = privacyBlurEnabled
+            ? (currentLang === 'en' ? 'On' : 'An')
+            : (currentLang === 'en' ? 'Off' : 'Aus');
+        }
+      }
+
+      var privacyBtnEl = document.getElementById('privacyBlurToggle');
+      if (privacyBtnEl) {
+        privacyBtnEl.addEventListener('click', function () {
+          privacyBlurEnabled = !privacyBlurEnabled;
+          try { localStorage.setItem(LS_PRIVACY, JSON.stringify(privacyBlurEnabled)); } catch (e) {}
+          applyPrivacyBlur();
+          showToast(
+            privacyBlurEnabled
+              ? (currentLang === 'en' ? 'Privacy mode enabled' : 'Privatsphäre-Modus aktiviert')
+              : (currentLang === 'en' ? 'Privacy mode disabled' : 'Privatsphäre-Modus deaktiviert')
+          );
+        });
+      }
+
+      applyPrivacyBlur();
       applyCurrency();
       applyLanguage();
     });
