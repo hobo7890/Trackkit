@@ -602,6 +602,21 @@
               </div>
             </div>
           </div>
+          <!-- Währung -->
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 data-i18n="pref_currency_title" class="text-sm font-medium text-zinc-100">Währung</h3>
+                <p data-i18n="pref_currency_desc" class="mt-0.5 text-xs text-zinc-500">Wähle das Währungssymbol für alle Beträge und Graphen.</p>
+              </div>
+              <div class="inline-flex flex-wrap rounded-full border border-zinc-800 bg-[#0a0a0c] p-1">
+                <button type="button" data-currency-btn="EUR" class="currency-btn active-emerald rounded-full border border-transparent px-3.5 py-1.5 text-xs font-semibold text-zinc-300">€ EUR</button>
+                <button type="button" data-currency-btn="USD" class="currency-btn rounded-full border border-transparent px-3.5 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">$ USD</button>
+                <button type="button" data-currency-btn="GBP" class="currency-btn rounded-full border border-transparent px-3.5 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">£ GBP</button>
+                <button type="button" data-currency-btn="CHF" class="currency-btn rounded-full border border-transparent px-3.5 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">CHF</button>
+              </div>
+            </div>
+          </div>
         </section>
 
       </main>
@@ -757,8 +772,31 @@
         } catch (err) { return fallback; }
       }
       function roundCents(val) { return Math.round(Number(val) * 100) / 100; }
-      function formatEur(val) { return (Number(val) || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
-      function formatSignedEur(val) { var num = Number(val) || 0; return (num > 0 ? '+' : '') + formatEur(num); }
+      var LS_CURRENCY = 'trackkit_currency_v1';
+      var CURRENCY_SYMBOLS = { EUR: '€', USD: '$', GBP: '£', CHF: 'CHF' };
+      var currentCurrency = safeReadLS(LS_CURRENCY, 'EUR');
+      if (!CURRENCY_SYMBOLS[currentCurrency]) currentCurrency = 'EUR';
+
+      function getCurrencySymbol() {
+        return CURRENCY_SYMBOLS[currentCurrency] || '€';
+      }
+
+      function formatEur(val) {
+        var sym = getCurrencySymbol();
+        var num = (Number(val) || 0).toLocaleString(currentLang === 'en' ? 'en-US' : 'de-DE', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return currentCurrency === 'USD' || currentCurrency === 'GBP'
+          ? sym + num
+          : num + ' ' + sym;
+      }
+
+      function formatSignedEur(val) {
+        var num = Number(val) || 0;
+        var sign = num > 0 ? '+' : (num < 0 ? '-' : '');
+        return sign + formatEur(Math.abs(num));
+      }
       function animateNumber(el, targetVal, signed) {
         if (!el) return;
         var start = performance.now(), duration = 900;
@@ -1990,6 +2028,8 @@
           pref_subtitle: 'Darstellung, Konto & persönliche Präferenzen',
           pref_lang_title: 'Sprache',
           pref_lang_desc: 'Wähle die Sprache für die Benutzeroberfläche.',
+          pref_currency_title: 'Währung',                                          // <-- NEU
+          pref_currency_desc: 'Wähle das Währungssymbol für alle Beträge und Graphen.', // <-- NEU
           nav_add: 'Eintragen',
           nav_feed: 'Verlauf',
           nav_overview: 'Übersicht',
@@ -2007,6 +2047,8 @@
           pref_subtitle: 'Appearance, account & personal preferences',
           pref_lang_title: 'Language',
           pref_lang_desc: 'Choose the display language for the interface.',
+          pref_currency_title: 'Currency',                                         // <-- NEU
+          pref_currency_desc: 'Choose the currency symbol for all amounts and charts.', // <-- NEU
           nav_add: 'Log Entry',
           nav_feed: 'History',
           nav_overview: 'Overview',
@@ -2212,6 +2254,57 @@
       if (langBtnDeEl) langBtnDeEl.addEventListener('click', function () { setLanguage('de'); });
       if (langBtnEnEl) langBtnEnEl.addEventListener('click', function () { setLanguage('en'); });
 
+      function applyCurrency() {
+        var sym = getCurrencySymbol();
+
+        // Aktiven Button markieren
+        document.querySelectorAll('.currency-btn').forEach(function (btn) {
+          btn.classList.toggle('active-emerald', btn.getAttribute('data-currency-btn') === currentCurrency);
+        });
+
+        // Alle €-Symbole in Eingabefeldern & Presets aktualisieren
+        document.querySelectorAll('.quick-amt').forEach(function (btn) {
+          var preset = btn.getAttribute('data-preset');
+          if (preset) btn.textContent = preset + ' ' + sym;
+        });
+        document.querySelectorAll('.split-quick-amt').forEach(function (btn) {
+          var preset = btn.getAttribute('data-split-preset');
+          if (preset) btn.textContent = preset + ' ' + sym;
+        });
+
+        var zeroBtn = document.getElementById('resultZeroBtn');
+        var splitZeroBtn = document.getElementById('splitResultZeroBtn');
+        if (zeroBtn) zeroBtn.textContent = '0 ' + sym;
+        if (splitZeroBtn) splitZeroBtn.textContent = '0 ' + sym;
+
+        // Kleine €-Spans neben den Input-Feldern
+        document.querySelectorAll('span').forEach(function (sp) {
+          var txt = sp.textContent.trim();
+          if (txt === '€' || txt === '$' || txt === '£' || txt === 'CHF') {
+            if (sp.classList.contains('pointer-events-none')) {
+              sp.textContent = sym;
+            }
+          }
+        });
+
+        // Ansichten neu rendern, damit alle Beträge & Graphen aktualisiert werden
+        if (typeof renderFeed === 'function') renderFeed();
+        if (typeof renderOverview === 'function') renderOverview();
+        if (typeof renderFriendsTab === 'function') renderFriendsTab();
+        if (typeof renderSplitSliders === 'function') renderSplitSliders();
+      }
+
+      document.querySelectorAll('.currency-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentCurrency = btn.getAttribute('data-currency-btn');
+          try { localStorage.setItem(LS_CURRENCY, JSON.stringify(currentCurrency)); } catch (e) {}
+          applyCurrency();
+          showToast((currentLang === 'en' ? 'Currency set to ' : 'Währung auf ') + currentCurrency);
+        });
+      });
+
+      
+      applyCurrency();
       applyLanguage();
     });
   </script>
