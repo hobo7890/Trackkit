@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SessionLog · Casino Tracker</title>
+  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0a0a0c;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Unified Active State: Emerald Green */
+    .active-emerald {
+      border-color: #10b981 !important;
+      background-color: rgba(16, 185, 129, 0.2) !important;
+      color: #6ee7b7 !important;
+    }
+
+    /* Red Active State (ONLY for the 0 € result button) */
+    .active-red {
+      border-color: #ef4444 !important;
+      background-color: rgba(239, 68, 68, 0.2) !important;
+      color: #f87171 !important;
+    }
+
+    /* Minimalist dark scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+
+    /* Hide number input arrows */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+
+    /* Smooth tab transition */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-fade {
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    /* Safe area bottom padding for iOS */
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0a0a0c] text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Main App Wrapper -->
+  <div class="mx-auto flex min-h-screen max-w-2xl flex-col pb-24 md:pb-10">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-[#0a0a0c]/90 px-4 py-3 backdrop-blur-xl md:px-6">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="M9 9h.01"/><path d="M15 9h.01"/><path d="M9 15h.01"/><path d="M15 15h.01"/><path d="M12 12h.01"/></svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-semibold tracking-tight text-zinc-100">SessionLog</h1>
+            <p class="text-[11px] text-zinc-500">Gruppen-Tracker</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden items-center gap-1 rounded-xl border border-zinc-800 bg-[#111115] p-1 md:flex" aria-label="Hauptnavigation">
+          <button type="button" data-tab="add" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100">Eintragen</button>
+          <button type="button" data-tab="feed" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100">Verlauf</button>
+          <button type="button" data-tab="overview" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100">Übersicht</button>
+          <button type="button" data-tab="settings" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100">Verwalten</button>
+        </nav>
+
+        <!-- Local Storage Status Badge -->
+        <div class="flex items-center gap-2 rounded-full border border-zinc-800 bg-[#111115] px-2.5 py-1">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          <span class="text-[11px] font-medium text-zinc-400">Bereit</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pt-5 md:px-6">
+
+      <!-- TAB 1: EINTRAGEN (Default Start Screen) -->
+      <section id="tab-add" class="tab-panel tab-fade">
+        <form id="entryForm" class="space-y-5 rounded-2xl border border-zinc-800 bg-[#111115] p-4 sm:p-5" novalidate autocomplete="off">
+
+          <!-- Spieler (Chips) -->
+          <div class="space-y-2">
+            <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spieler</label>
+            <div id="playerChips" class="flex flex-wrap gap-2"></div>
+            <input type="hidden" id="entryPlayer" />
+          </div>
+
+          <!-- Buchungsart (ONLY Einzahlung, full width, always active green) -->
+          <div class="space-y-2">
+            <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Buchungsart</label>
+            <div class="grid grid-cols-1">
+              <button type="button" data-type="deposit" class="type-btn active-emerald w-full rounded-xl border py-2.5 text-xs font-semibold transition-all">
+                Einzahlung
+              </button>
+            </div>
+            <input type="hidden" id="entryType" value="deposit" />
+          </div>
+
+          <!-- Betrag (2 large presets + compact custom input) -->
+          <div class="space-y-2">
+            <label for="entryAmount" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Betrag (€)</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-preset="25" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 transition-all hover:border-zinc-600 active:scale-[0.98]">
+                25 €
+              </button>
+              <button type="button" data-preset="50" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 transition-all hover:border-zinc-600 active:scale-[0.98]">
+                50 €
+              </button>
+            </div>
+            <div class="relative">
+              <input id="entryAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="Eigener Betrag (€)"
+                class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500" />
+              <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500">€</span>
+            </div>
+          </div>
+
+          <!-- Ort / Plattform (bwin & Tipico large + Mehr toggle) -->
+          <div class="space-y-2">
+            <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ort / Plattform</label>
+            <div id="primaryLocationBtns" class="grid grid-cols-2 gap-2.5"></div>
+            <button type="button" id="toggleMoreLocationsBtn"
+              class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 transition-all hover:border-zinc-600 hover:text-zinc-200">
+              <span id="toggleMoreLocationsLabel">Mehr</span>
+              <svg id="toggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+
+            <!-- Collapsible Secondary Locations -->
+            <div id="secondaryLocationsBox" class="hidden space-y-2.5 pt-1">
+              <div id="secondaryLocationChips" class="flex flex-wrap gap-2"></div>
+              <div id="inlineLocBox" class="hidden flex gap-2 pt-1">
+                <input id="inlineLocInput" type="text" placeholder="Neuer Ort (z. B. Holland Casino)…"
+                  class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+                <button type="button" id="inlineLocSaveBtn" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/30">
+                  OK
+                </button>
+              </div>
+            </div>
+            <input type="hidden" id="entryLocation" />
+          </div>
+
+          <!-- Notiz / Spiel with Custom Dark-Mode Autocomplete / Typeahead -->
+          <div class="relative space-y-2" id="noteAutocompleteWrap">
+            <label for="entryNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Notiz / Spiel (optional)</label>
+            <input id="entryNote" type="text" autocomplete="off" placeholder="z. B. Blackjack, Book of Ra, Slots…"
+              class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500" />
+            <!-- Custom Autocomplete Dropdown -->
+            <div id="gameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
+          </div>
+
+          <!-- Ergebnis der Einzahlung (50/50 equal-width grid) -->
+          <div class="space-y-2">
+            <label for="entryResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ergebnis der Einzahlung (optional)</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="relative">
+                <input id="entryResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z. B. 120"
+                  class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500" />
+                <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500">€</span>
+              </div>
+              <button type="button" id="resultZeroBtn"
+                class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-sm font-semibold text-zinc-300 transition-all hover:border-zinc-600 active:scale-[0.98]">
+                0 €
+              </button>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" id="submitEntryBtn"
+            class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 transition-all hover:bg-emerald-500/30 active:scale-[0.99]">
+            Speichern
+          </button>
+        </form>
+      </section>
+
+      <!-- TAB 2: VERLAUF (Chronological Feed - Deposits Only) -->
+      <section id="tab-feed" class="tab-panel tab-fade hidden space-y-4">
+        <div class="grid grid-cols-2 gap-2.5">
+          <select id="feedPlayerFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115] px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+            <option value="all">Alle Spieler</option>
+          </select>
+          <select id="feedLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115] px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+            <option value="all">Alle Orte</option>
+          </select>
+        </div>
+        <div id="feedList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: ÜBERSICHT (Summary, Trend Chart & Leaderboard) -->
+      <section id="tab-overview" class="tab-panel tab-fade hidden space-y-5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <select id="statsTimeFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115] px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+            <option value="all">Alle</option>
+            <option value="month">Dieser Monat</option>
+            <option value="today">Heute</option>
+          </select>
+          <select id="statsLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115] px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+            <option value="all">Alle Orte</option>
+          </select>
+        </div>
+
+        <!-- Summary KPI Cards -->
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
+            <p id="statGroupDeposit" class="mt-2 text-2xl font-semibold tracking-tight text-emerald-300 tabular-nums">0,00 €</p>
+            <p id="statGroupCount" class="mt-1 text-[11px] text-zinc-500">0 Einträge</p>
+          </div>
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Ergebnisse</p>
+            <p id="statGroupResults" class="mt-2 text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">0,00 €</p>
+            <p class="mt-1 text-[11px] text-zinc-500">Summe der Ergebnisse</p>
+          </div>
+        </div>
+
+        <!-- Net Profit / Loss Banner -->
+        <div id="statResultsBanner" class="hidden rounded-2xl border border-zinc-800 bg-[#111115] p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto Profit / Verlust</p>
+              <p id="statResultsNet" class="mt-1 text-lg font-semibold tabular-nums text-zinc-100">0,00 €</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Basis (Einzahlungen mit Ergebnis)</p>
+              <p id="statResultsBase" class="mt-1 text-sm font-medium tabular-nums text-zinc-400">0,00 €</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Minimalist Split Green/Red SVG Trend Line Card -->
+        <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</p>
+              <p class="text-[11px] text-zinc-500">Kumuliert aus Einzahlungen mit Ergebnis</p>
+            </div>
+            <span id="groupChartBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
+          </div>
+          <div id="groupTrendChart" class="w-full"></div>
+        </div>
+
+        <!-- Clickable Leaderboard -->
+        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]">
+          <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
+            <h2 class="text-sm font-medium text-zinc-100">Rangliste</h2>
+            <span class="text-[11px] text-zinc-500">Tippen für Details</span>
+          </div>
+          <div id="leaderboardList" class="divide-y divide-zinc-800/80"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: VERWALTEN (Players, Locations, Games Autocomplete & Reset) -->
+      <section id="tab-settings" class="tab-panel tab-fade hidden space-y-5">
+        <!-- Players -->
+        <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4 sm:p-5">
+          <h2 class="text-sm font-medium text-zinc-100">Spieler verwalten</h2>
+          <p class="mt-0.5 text-xs text-zinc-500">Füge neue Freunde hinzu oder entferne Namen.</p>
+          <form id="addPlayerForm" class="mt-4 flex gap-2">
+            <input id="newPlayerInput" type="text" placeholder="Neuer Spielername…" required
+              class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/30">
+              Hinzufügen
+            </button>
+          </form>
+          <ul id="settingsPlayersList" class="mt-4 divide-y divide-zinc-800/80"></ul>
+        </div>
+
+        <!-- Locations -->
+        <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4 sm:p-5">
+          <h2 class="text-sm font-medium text-zinc-100">Casino-Orte & Plattformen</h2>
+          <p class="mt-0.5 text-xs text-zinc-500">bwin und Tipico stehen vorne; weitere Orte erscheinen unter „Mehr“.</p>
+          <form id="addLocationForm" class="mt-4 flex gap-2">
+            <input id="newLocationInput" type="text" placeholder="z. B. Casino Baden-Baden…" required
+              class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/30">
+              Hinzufügen
+            </button>
+          </form>
+          <ul id="settingsLocationsList" class="mt-4 divide-y divide-zinc-800/80"></ul>
+        </div>
+
+        <!-- Games (Autocomplete) -->
+        <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4 sm:p-5">
+          <h2 class="text-sm font-medium text-zinc-100">Spiele (Autocomplete)</h2>
+          <p class="mt-0.5 text-xs text-zinc-500">Basis-Liste für die Vorschläge unter „Notiz / Spiel“. Bereits eingetragene Spiele aus dem Verlauf werden automatisch ergänzt.</p>
+          <form id="addGameForm" class="mt-4 flex gap-2">
+            <input id="newGameInput" type="text" placeholder="z. B. Gates of Olympus…" required
+              class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/30">
+              Hinzufügen
+            </button>
+          </form>
+          <ul id="settingsGamesList" class="mt-4 max-h-64 divide-y divide-zinc-800/80 overflow-y-auto pr-1"></ul>
+        </div>
+
+        <!-- Reset All Data -->
+        <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4 sm:p-5">
+          <h2 class="text-sm font-medium text-zinc-100">Daten zurücksetzen</h2>
+          <p class="mt-0.5 text-xs text-zinc-500">Löscht alle Einträge und setzt Spieler, Orte sowie Spiele auf die Standardwerte zurück.</p>
+          <button type="button" id="resetAllBtn" class="mt-4 rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 transition-colors hover:border-rose-500/50 hover:text-rose-300">
+            Alle Daten zurücksetzen
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-800 bg-[#0a0a0c]/95 px-2 pb-safe backdrop-blur-xl md:hidden" aria-label="Mobile Navigation">
+    <div class="mx-auto grid max-w-md grid-cols-4 gap-1 py-2">
+      <button type="button" data-tab="add" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        <span>Eintragen</span>
+      </button>
+      <button type="button" data-tab="feed" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
+        <span>Verlauf</span>
+      </button>
+      <button type="button" data-tab="overview" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span>Übersicht</span>
+      </button>
+      <button type="button" data-tab="settings" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Verwalten</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Custom Confirm Modal (no alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-xs rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl">
+      <h3 id="confirmModalTitle" class="text-sm font-semibold text-zinc-100">Eintrag löschen?</h3>
+      <p id="confirmModalDesc" class="mt-1.5 text-xs text-zinc-400">Dieser Eintrag wird dauerhaft aus dem Verlauf entfernt.</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" id="confirmCancelBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Abbrechen</button>
+        <button type="button" id="confirmDeleteBtn" class="rounded-xl border border-rose-500/40 bg-rose-500/20 px-3.5 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/30">Löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Player Detail Modal -->
+  <div id="playerStatsModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="playerModalName">
+    <div id="playerStatsCard" class="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-zinc-800 bg-[#111115] shadow-2xl sm:rounded-2xl">
+      <!-- Modal Header -->
+      <div class="flex shrink-0 items-center justify-between border-b border-zinc-800 px-5 py-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h3 id="playerModalName" class="truncate text-base font-semibold text-zinc-100">Spieler</h3>
+            <span class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300">Statistik</span>
+          </div>
+          <p id="playerModalSubtitle" class="mt-0.5 text-[11px] text-zinc-500">Alle · Alle Orte</p>
+        </div>
+        <button type="button" id="closePlayerModalBtn" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#0a0a0c] text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-100" aria-label="Schließen">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="flex-1 space-y-5 overflow-y-auto p-5">
+        <!-- KPI Summary Grid -->
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3">
+            <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
+            <p id="pStatDeposit" class="mt-1.5 text-base font-semibold tabular-nums text-zinc-100">0,00 €</p>
+          </div>
+          <div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3">
+            <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Ergebnisse</p>
+            <p id="pStatResults" class="mt-1.5 text-base font-semibold tabular-nums text-zinc-100">0,00 €</p>
+          </div>
+          <div class="col-span-2 rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 sm:col-span-1">
+            <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Netto Profit / Verlust</p>
+            <p id="pStatNet" class="mt-1.5 text-base font-semibold tabular-nums text-emerald-300">0,00 €</p>
+          </div>
+          <div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3">
+            <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Anzahl Einträge</p>
+            <p id="pStatCount" class="mt-1.5 text-base font-semibold tabular-nums text-zinc-100">0</p>
+          </div>
+          <div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 sm:col-span-2">
+            <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Ø Einzahlung</p>
+            <p id="pStatAvg" class="mt-1.5 text-base font-semibold tabular-nums text-zinc-100">0,00 €</p>
+          </div>
+        </div>
+
+        <!-- Player Split Green/Red SVG Trend Line -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</h4>
+            <span id="playerChartBadge" class="text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
+          </div>
+          <div id="playerTrendChart" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3"></div>
+        </div>
+
+        <!-- Breakdown by Ort / Plattform -->
+        <div class="space-y-2">
+          <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Nach Ort / Plattform</h4>
+          <div id="playerLocationBreakdown" class="divide-y divide-zinc-800/80 overflow-hidden rounded-xl border border-zinc-800 bg-[#0a0a0c]"></div>
+        </div>
+
+        <!-- Recent Entries for Player -->
+        <div class="space-y-2">
+          <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Letzte Einträge</h4>
+          <div id="playerRecentEntries" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="shrink-0 border-t border-zinc-800 bg-[#111115] px-5 py-3 pb-safe">
+        <button type="button" id="closePlayerModalFooterBtn" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800">
+          Schließen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 translate-y-2 rounded-full border border-emerald-500/40 bg-[#111115] px-4 py-2 text-xs font-medium text-emerald-300 opacity-0 shadow-xl transition-all duration-200"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      // --- Storage Keys ---
+      var STORAGE_KEY_PLAYERS = 'sessionlog_players_v1';
+      var STORAGE_KEY_LOCATIONS = 'sessionlog_locations_v1';
+      var STORAGE_KEY_GAMES = 'sessionlog_games_v1';
+      var STORAGE_KEY_ENTRIES = 'sessionlog_entries_v1';
+
+      // --- Defaults ---
+      var DEFAULT_PLAYERS = ['Collin', 'Jason', 'Leon', 'Nick', 'Luis'];
+      var PRIMARY_LOCATIONS = ['bwin', 'Tipico'];
+      var DEFAULT_LOCATIONS = [
+        'bwin',
+        'Tipico',
+        'Online',
+        "King's Resort",
+        'Casino 2000',
+        'Spielbank',
+        'Niederlande'
+      ];
+      var DEFAULT_GAMES = [
+        'Blackjack',
+        'Roulette',
+        'Poker Cash',
+        'Book of Ra',
+        'Book of Dead',
+        'Eye of Horus',
+        'Gates of Olympus',
+        'Sweet Bonanza',
+        'Big Bass Bonanza',
+        'Crazy Time',
+        'Lightning Roulette',
+        'Slots'
+      ];
+
+      // --- Seed Data (shows split green/red curve immediately on first load) ---
+      function buildSeedEntries() {
+        var now = Date.now();
+        var h = 3600 * 1000;
+        var d = 24 * h;
+        return [
+          {
+            id: 'seed_1',
+            player: 'Luis',
+            type: 'deposit',
+            amount: 25,
+            location: 'bwin',
+            note: 'Blackjack',
+            result: 95,
+            timestamp: new Date(now - 7 * d).toISOString()
+          },
+          {
+            id: 'seed_2',
+            player: 'Jason',
+            type: 'deposit',
+            amount: 50,
+            location: 'Tipico',
+            note: 'Book of Dead',
+            result: 110,
+            timestamp: new Date(now - 6 * d).toISOString()
+          },
+          {
+            id: 'seed_3',
+            player: 'Collin',
+            type: 'deposit',
+            amount: 50,
+            location: 'bwin',
+            note: 'Roulette',
+            result: 0,
+            timestamp: new Date(now - 5 * d).toISOString()
+          },
+          {
+            id: 'seed_4',
+            player: 'Leon',
+            type: 'deposit',
+            amount: 50,
+            location: "King's Resort",
+            note: 'Poker Cash',
+            result: 0,
+            timestamp: new Date(now - 4 * d).toISOString()
+          },
+          {
+            id: 'seed_5',
+            player: 'Nick',
+            type: 'deposit',
+            amount: 50,
+            location: 'Tipico',
+            note: 'Slots',
+            result: 0,
+            timestamp: new Date(now - 3 * d).toISOString()
+          },
+          {
+            id: 'seed_6',
+            player: 'Luis',
+            type: 'deposit',
+            amount: 25,
+            location: 'bwin',
+            note: 'Crazy Time',
+            result: 0,
+            timestamp: new Date(now - 2 * d).toISOString()
+          },
+          {
+            id: 'seed_7',
+            player: 'Jason',
+            type: 'deposit',
+            amount: 25,
+            location: 'Tipico',
+            note: 'Blackjack',
+            result: 65,
+            timestamp: new Date(now - 1 * d).toISOString()
+          },
+          {
+            id: 'seed_8',
+            player: 'Collin',
+            type: 'deposit',
+            amount: 25,
+            location: 'bwin',
+            note: 'Book of Ra',
+            result: 0,
+            timestamp: new Date(now - 6 * h).toISOString()
+          }
+        ];
+      }
+
+      // --- Safe localStorage helpers ---
+      function safeLoad(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeSave(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Ignore quota or privacy-mode errors
+        }
+      }
+
+      // --- App State ---
+      var players = safeLoad(STORAGE_KEY_PLAYERS, DEFAULT_PLAYERS.slice());
+      if (players.length === 0) players = DEFAULT_PLAYERS.slice();
+
+      var locations = safeLoad(STORAGE_KEY_LOCATIONS, DEFAULT_LOCATIONS.slice());
+      if (locations.length === 0) locations = DEFAULT_LOCATIONS.slice();
+
+      var games = safeLoad(STORAGE_KEY_GAMES, DEFAULT_GAMES.slice());
+      if (!Array.isArray(games)) games = DEFAULT_GAMES.slice();
+
+      var storedEntries = safeLoad(STORAGE_KEY_ENTRIES, null);
+      var entries = [];
+      if (storedEntries === null) {
+        entries = buildSeedEntries();
+        safeSave(STORAGE_KEY_ENTRIES, entries);
+      } else {
+        entries = storedEntries.filter(function (e) {
+          return e && e.type === 'deposit';
+        });
+      }
+
+      var selectedPlayer = players[0];
+      var selectedPresetAmount = '25'; // Default 25 €
+      var isResultZeroSelected = false;
+      var selectedLocation = locations.indexOf('bwin') !== -1 ? 'bwin' : locations[0];
+      var isMoreOpen = false;
+      var confirmAction = null;
+      var toastTimer = null;
+
+      // --- Utility Helpers ---
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatEuro(val) {
+        var num = Number(val) || 0;
+        try {
+          return new Intl.NumberFormat('de-DE', {
+            style: 'currency',
+            currency: 'EUR',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }).format(num);
+        } catch (err) {
+          return num.toFixed(2).replace('.', ',') + ' €';
+        }
+      }
+
+      function showToast(message, isError) {
+        var toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        if (isError) {
+          toast.className = 'pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 rounded-full border border-rose-500/40 bg-[#111115] px-4 py-2 text-xs font-medium text-rose-300 shadow-xl transition-all duration-200';
+        } else {
+          toast.className = 'pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 rounded-full border border-emerald-500/40 bg-[#111115] px-4 py-2 text-xs font-medium text-emerald-300 shadow-xl transition-all duration-200';
+        }
+        requestAnimationFrame(function () {
+          toast.classList.remove('opacity-0', 'translate-y-2');
+          toast.classList.add('opacity-100', 'translate-y-0');
+        });
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2300);
+      }
+
+      function filterByTimeframe(list, timeframe) {
+        if (timeframe === 'all') return list;
+        var now = new Date();
+        return list.filter(function (e) {
+          var d = new Date(e.timestamp);
+          if (isNaN(d.getTime())) return true;
+          if (timeframe === 'today') {
+            return (
+              d.getFullYear() === now.getFullYear() &&
+              d.getMonth() === now.getMonth() &&
+              d.getDate() === now.getDate()
+            );
+          }
+          if (timeframe === 'month') {
+            return (
+              d.getFullYear() === now.getFullYear() &&
+              d.getMonth() === now.getMonth()
+            );
+          }
+          return true;
+        });
+      }
+
+      // --- Autocomplete Pool (saved games list + unique notes from history) ---
+      function getAutocompleteGamesPool() {
+        var seen = {};
+        var pool = [];
+        games.forEach(function (g) {
+          var clean = String(g || '').trim();
+          var key = clean.toLowerCase();
+          if (clean && !seen[key]) {
+            seen[key] = true;
+            pool.push(clean);
+          }
+        });
+        entries.forEach(function (e) {
+          var clean = String(e && e.note ? e.note : '').trim();
+          var key = clean.toLowerCase();
+          if (clean && !seen[key]) {
+            seen[key] = true;
+            pool.push(clean);
+          }
+        });
+        return pool;
+      }
+
+      function hideGameSuggestions() {
+        var box = document.getElementById('gameSuggestionsBox');
+        if (box) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+        }
+      }
+
+      function renderGameSuggestions(query) {
+        var box = document.getElementById('gameSuggestionsBox');
+        if (!box) return;
+        var q = String(query || '').trim().toLowerCase();
+        if (!q) {
+          hideGameSuggestions();
+          return;
+        }
+
+        var pool = getAutocompleteGamesPool();
+        // Prioritize prefix matches, then substring matches
+        var starts = [];
+        var contains = [];
+        pool.forEach(function (item) {
+          var low = item.toLowerCase();
+          if (low === q) return; // exact match already typed
+          if (low.indexOf(q) === 0) {
+            starts.push(item);
+          } else if (low.indexOf(q) !== -1) {
+            contains.push(item);
+          }
+        });
+
+        var matches = starts.concat(contains).slice(0, 6);
+        if (matches.length === 0) {
+          hideGameSuggestions();
+          return;
+        }
+
+        box.innerHTML = matches.map(function (name) {
+          return (
+            '<button type="button" data-suggest-game="' + escapeHtml(name) + '" ' +
+              'class="game-suggestion-item flex w-full items-center justify-between border-b border-zinc-800/80 px-3.5 py-2.5 text-left text-xs font-medium text-zinc-200 transition-colors last:border-b-0 hover:bg-emerald-500/15 hover:text-emerald-300">' +
+              '<span>' + escapeHtml(name) + '</span>' +
+              '<span class="text-[10px] text-zinc-500">Übernehmen</span>' +
+            '</button>'
+          );
+        }).join('');
+        box.classList.remove('hidden');
+      }
+
+      // --- Split Green/Red SVG Trend Line Renderer ---
+      function buildNetTrendSvg(entriesList, gradientId) {
+        var withResults = entriesList.filter(function (e) {
+          return e.result !== null && e.result !== undefined && e.result !== '' && !isNaN(Number(e.result));
+        }).sort(function (a, b) {
+          return new Date(a.timestamp) - new Date(b.timestamp);
+        });
+
+        if (withResults.length === 0) {
+          return {
+            hasData: false,
+            finalNet: 0,
+            html: '<div class="flex h-24 items-center justify-center rounded-lg border border-dashed border-zinc-800/80 px-4 text-center text-[11px] text-zinc-500">Noch keine Einzahlungen mit Ergebnis erfasst.</div>'
+          };
+        }
+
+        var points = [{ value: 0, label: 'Start' }];
+        var cum = 0;
+        withResults.forEach(function (e) {
+          var net = Number(e.result) - (Number(e.amount) || 0);
+          cum += net;
+          var d = new Date(e.timestamp);
+          var lbl = isNaN(d.getTime()) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+          points.push({ value: cum, label: lbl });
+        });
+
+        var finalNet = cum;
+        var isPositive = finalNet >= 0;
+        var dotColor = isPositive ? '#6ee7b7' : '#f87171';
+
+        var values = points.map(function (p) { return p.value; });
+        var minVal = Math.min.apply(null, values);
+        var maxVal = Math.max.apply(null, values);
+        if (minVal === maxVal) {
+          minVal -= 10;
+          maxVal += 10;
+        }
+        var pad = (maxVal - minVal) * 0.14;
+        minVal -= pad;
+        maxVal += pad;
+
+        var width = 320;
+        var height = 104;
+        var padX = 8;
+        var padY = 12;
+        var innerW = width - padX * 2;
+        var innerH = height - padY * 2;
+
+        function mapX(i) {
+          return padX + (points.length === 1 ? innerW / 2 : (i / (points.length - 1)) * innerW);
+        }
+        function mapY(v) {
+          return padY + (1 - (v - minVal) / (maxVal - minVal)) * innerH;
+        }
+
+        var zeroY = mapY(0);
+        var zeroStopPct = Math.max(0, Math.min(100, ((zeroY - padY) / innerH) * 100)).toFixed(2) + '%';
+
+        var coords = points.map(function (p, i) {
+          return { x: mapX(i), y: mapY(p.value) };
+        });
+
+        var linePath = coords.map(function (c, i) {
+          return (i === 0 ? 'M ' : 'L ') + c.x.toFixed(1) + ' ' + c.y.toFixed(1);
+        }).join(' ');
+
+        var areaPath = linePath +
+          ' L ' + coords[coords.length - 1].x.toFixed(1) + ' ' + zeroY.toFixed(1) +
+          ' L ' + coords[0].x.toFixed(1) + ' ' + zeroY.toFixed(1) + ' Z';
+
+        var last = coords[coords.length - 1];
+        var lastDate = points[points.length - 1].label || 'Heute';
+        var realMin = Math.min.apply(null, values);
+        var realMax = Math.max.apply(null, values);
+        var strokeGradId = gradientId + '-stroke';
+        var fillGradId = gradientId + '-fill';
+
+        var singleHint = withResults.length === 1
+          ? '<p class="mt-1.5 text-[10px] text-zinc-500">1 Eintrag mit Ergebnis erfasst – weitere zeigen den Trend.</p>'
+          : '';
+
+        var svgHtml =
+          '<div class="w-full">' +
+            '<svg viewBox="0 0 ' + width + ' ' + height + '" class="h-28 w-full overflow-visible" preserveAspectRatio="none">' +
+              '<defs>' +
+                '<linearGradient id="' + strokeGradId + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + padY + '" x2="0" y2="' + (height - padY) + '">' +
+                  '<stop offset="0%" stop-color="#10b981" />' +
+                  '<stop offset="' + zeroStopPct + '" stop-color="#10b981" />' +
+                  '<stop offset="' + zeroStopPct + '" stop-color="#ef4444" />' +
+                  '<stop offset="100%" stop-color="#ef4444" />' +
+                '</linearGradient>' +
+                '<linearGradient id="' + fillGradId + '" gradientUnits="userSpaceOnUse" x1="0" y1="' + padY + '" x2="0" y2="' + (height - padY) + '">' +
+                  '<stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />' +
+                  '<stop offset="' + zeroStopPct + '" stop-color="#10b981" stop-opacity="0.06" />' +
+                  '<stop offset="' + zeroStopPct + '" stop-color="#ef4444" stop-opacity="0.06" />' +
+                  '<stop offset="100%" stop-color="#ef4444" stop-opacity="0.28" />' +
+                '</linearGradient>' +
+              '</defs>' +
+              '<line x1="' + padX + '" y1="' + zeroY.toFixed(1) + '" x2="' + (width - padX) + '" y2="' + zeroY.toFixed(1) + '" stroke="#3f3f46" stroke-width="1" stroke-dasharray="3 3" />' +
+              '<text x="' + (width - padX) + '" y="' + (zeroY - 3).toFixed(1) + '" text-anchor="end" fill="#71717a" font-size="9" font-family="Inter, sans-serif">0 €</text>' +
+              '<path d="' + areaPath + '" fill="url(#' + fillGradId + ')" />' +
+              '<path d="' + linePath + '" fill="none" stroke="url(#' + strokeGradId + ')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />' +
+              '<circle cx="' + last.x.toFixed(1) + '" cy="' + last.y.toFixed(1) + '" r="3.5" fill="' + dotColor + '" stroke="#0a0a0c" stroke-width="1.5" />' +
+            '</svg>' +
+            '<div class="mt-2 flex items-center justify-between text-[10px] text-zinc-500 tabular-nums">' +
+              '<span>Min ' + formatEuro(realMin) + '</span>' +
+              '<span>Start · ' + escapeHtml(lastDate) + '</span>' +
+              '<span>Max ' + formatEuro(realMax) + '</span>' +
+            '</div>' +
+            singleHint +
+          '</div>';
+
+        return {
+          hasData: true,
+          finalNet: finalNet,
+          html: svgHtml
+        };
+      }
+
+      // --- Navigation ---
+      function switchTab(tab) {
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var i = 0; i < panels.length; i++) {
+          panels[i].classList.add('hidden');
+        }
+        var target = document.getElementById('tab-' + tab);
+        if (target) target.classList.remove('hidden');
+
+        var navBtns = document.querySelectorAll('.nav-btn, .mobile-nav-btn');
+        for (var j = 0; j < navBtns.length; j++) {
+          var isActive = navBtns[j].getAttribute('data-tab') === tab;
+          navBtns[j].classList.toggle('active-emerald', isActive);
+        }
+
+        hideGameSuggestions();
+        if (tab === 'feed') renderFeed();
+        if (tab === 'overview') renderOverview();
+        if (tab === 'settings') renderSettings();
+      }
+
+      // --- Render Entry Screen ---
+      function renderPlayers() {
+        if (players.indexOf(selectedPlayer) === -1) {
+          selectedPlayer = players[0] || '';
+        }
+        document.getElementById('entryPlayer').value = selectedPlayer;
+        document.getElementById('playerChips').innerHTML = players.map(function (p) {
+          var active = p === selectedPlayer ? ' active-emerald' : '';
+          return '<button type="button" data-player="' + escapeHtml(p) + '" class="player-chip rounded-full border border-zinc-800 bg-[#0a0a0c] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition-all hover:border-zinc-600' + active + '">' + escapeHtml(p) + '</button>';
+        }).join('');
+      }
+
+      function renderAmounts() {
+        var customInput = document.getElementById('entryAmount');
+        var btns = document.querySelectorAll('.quick-amt');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active-emerald', selectedPresetAmount === btns[i].getAttribute('data-preset'));
+        }
+        var hasCustom = !selectedPresetAmount && customInput.value.trim() !== '';
+        customInput.classList.toggle('active-emerald', hasCustom);
+      }
+
+      function renderNoteInputState() {
+        var noteInput = document.getElementById('entryNote');
+        if (noteInput) {
+          noteInput.classList.toggle('active-emerald', noteInput.value.trim() !== '');
+        }
+      }
+
+      function renderResult() {
+        var resultInput = document.getElementById('entryResult');
+        var zeroBtn = document.getElementById('resultZeroBtn');
+        zeroBtn.classList.toggle('active-red', isResultZeroSelected);
+        var hasCustomResult = !isResultZeroSelected && resultInput.value.trim() !== '';
+        resultInput.classList.toggle('active-emerald', hasCustomResult);
+      }
+
+      function renderLocations() {
+        if (locations.indexOf(selectedLocation) === -1) {
+          selectedLocation = locations[0] || '';
+        }
+        document.getElementById('entryLocation').value = selectedLocation;
+
+        var primaryLocs = PRIMARY_LOCATIONS.filter(function (loc) {
+          return locations.indexOf(loc) !== -1;
+        });
+        var secondaryLocs = locations.filter(function (loc) {
+          return primaryLocs.indexOf(loc) === -1;
+        });
+
+        var isSecondarySelected = secondaryLocs.indexOf(selectedLocation) !== -1;
+        if (isSecondarySelected) {
+          isMoreOpen = true;
+        }
+
+        document.getElementById('primaryLocationBtns').innerHTML = primaryLocs.map(function (loc) {
+          var active = loc === selectedLocation ? ' active-emerald' : '';
+          return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-sm font-semibold text-zinc-200 transition-all hover:border-zinc-600 active:scale-[0.98]' + active + '">' + escapeHtml(loc) + '</button>';
+        }).join('');
+
+        document.getElementById('secondaryLocationChips').innerHTML = secondaryLocs.map(function (loc) {
+          var active = loc === selectedLocation ? ' active-emerald' : '';
+          return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-3 py-1.5 text-xs font-medium text-zinc-300 transition-all hover:border-zinc-600' + active + '">' + escapeHtml(loc) + '</button>';
+        }).join('') +
+        '<button type="button" id="openInlineLocBtn" class="rounded-full border border-dashed border-zinc-700 bg-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:border-emerald-500/60 hover:text-emerald-300">+ Neuer Ort</button>';
+
+        var drawer = document.getElementById('secondaryLocationsBox');
+        var moreBtn = document.getElementById('toggleMoreLocationsBtn');
+        var moreLabel = document.getElementById('toggleMoreLocationsLabel');
+        var moreChevron = document.getElementById('toggleMoreLocationsChevron');
+
+        drawer.classList.toggle('hidden', !isMoreOpen);
+        moreChevron.classList.toggle('rotate-180', isMoreOpen);
+        moreLabel.textContent = isSecondarySelected ? 'Mehr (' + selectedLocation + ')' : 'Mehr';
+        moreBtn.classList.toggle('active-emerald', isSecondarySelected);
+      }
+
+      // --- Filter Dropdowns ---
+      function populateFilters() {
+        function fill(id, allLabel, items) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          var prev = el.value;
+          el.innerHTML = '<option value="all">' + escapeHtml(allLabel) + '</option>' +
+            items.map(function (item) {
+              return '<option value="' + escapeHtml(item) + '">' + escapeHtml(item) + '</option>';
+            }).join('');
+          el.value = items.indexOf(prev) !== -1 ? prev : 'all';
+        }
+        fill('feedPlayerFilter', 'Alle Spieler', players);
+        fill('feedLocationFilter', 'Alle Orte', locations);
+        fill('statsLocationFilter', 'Alle Orte', locations);
+      }
+
+      // --- Render Feed (Deposits Only) ---
+      function renderFeed() {
+        var playerFilter = document.getElementById('feedPlayerFilter').value;
+        var locFilter = document.getElementById('feedLocationFilter').value;
+
+        var filtered = entries.slice();
+        if (playerFilter !== 'all') {
+          filtered = filtered.filter(function (e) { return e.player === playerFilter; });
+        }
+        if (locFilter !== 'all') {
+          filtered = filtered.filter(function (e) { return e.location === locFilter; });
+        }
+        filtered.sort(function (a, b) {
+          return new Date(b.timestamp) - new Date(a.timestamp);
+        });
+
+        var container = document.getElementById('feedList');
+        if (filtered.length === 0) {
+          container.innerHTML = '<div class="rounded-2xl border border-dashed border-zinc-800 bg-[#111115]/60 p-10 text-center"><p class="text-sm font-medium text-zinc-300">Keine Einträge vorhanden</p><p class="mt-1 text-xs text-zinc-500">Trage unter „Eintragen“ deine erste Einzahlung ein.</p></div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (e) {
+          var d = new Date(e.timestamp);
+          var dateStr = isNaN(d.getTime()) ? '' : d.toLocaleString('de-DE', {
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          }) + ' Uhr';
+
+          var noteHtml = e.note ? ' · <span class="text-zinc-300">' + escapeHtml(e.note) + '</span>' : '';
+          var resultHtml = '';
+          if (e.result !== null && e.result !== undefined && e.result !== '') {
+            var resVal = Number(e.result);
+            if (!isNaN(resVal)) {
+              var resClass = resVal === 0 ? 'text-red-400' : 'text-emerald-300';
+              resultHtml = '<p class="mt-1 text-[11px] font-medium tabular-nums ' + resClass + '">Ergebnis: ' + formatEuro(resVal) + '</p>';
+            }
+          }
+
+          return (
+            '<div class="flex items-start justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115] p-4">' +
+              '<div class="min-w-0 flex-1">' +
+                '<div class="flex flex-wrap items-center gap-2">' +
+                  '<span class="text-sm font-semibold text-zinc-100">' + escapeHtml(e.player) + '</span>' +
+                  '<span class="rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300">Einzahlung</span>' +
+                '</div>' +
+                '<p class="mt-1 truncate text-xs text-zinc-400">' + escapeHtml(e.location) + noteHtml + '</p>' +
+                resultHtml +
+                '<p class="mt-1 text-[11px] text-zinc-500">' + escapeHtml(dateStr) + '</p>' +
+              '</div>' +
+              '<div class="flex shrink-0 flex-col items-end gap-2">' +
+                '<span class="text-sm font-semibold tabular-nums text-zinc-100">' + formatEuro(e.amount) + '</span>' +
+                '<button type="button" data-delete-id="' + escapeHtml(e.id) + '" class="delete-entry-btn rounded-lg p-1 text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-400" title="Löschen">' +
+                  '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // --- Render Overview & Leaderboard ---
+      function renderOverview() {
+        var timeframe = document.getElementById('statsTimeFilter').value;
+        var locFilter = document.getElementById('statsLocationFilter').value;
+
+        var filtered = filterByTimeframe(entries, timeframe);
+        if (locFilter !== 'all') {
+          filtered = filtered.filter(function (e) { return e.location === locFilter; });
+        }
+
+        var totalDeposit = 0;
+        var totalResults = 0;
+        var resultsBaseDeposit = 0;
+        var hasAnyResult = false;
+        var byPlayer = {};
+
+        players.forEach(function (p) {
+          byPlayer[p] = { name: p, deposit: 0, count: 0 };
+        });
+
+        filtered.forEach(function (e) {
+          var amt = Number(e.amount) || 0;
+          if (!byPlayer[e.player]) {
+            byPlayer[e.player] = { name: e.player, deposit: 0, count: 0 };
+          }
+          byPlayer[e.player].count += 1;
+          totalDeposit += amt;
+          byPlayer[e.player].deposit += amt;
+
+          if (e.result !== null && e.result !== undefined && e.result !== '') {
+            var resVal = Number(e.result);
+            if (!isNaN(resVal)) {
+              hasAnyResult = true;
+              totalResults += resVal;
+              resultsBaseDeposit += amt;
+            }
+          }
+        });
+
+        document.getElementById('statGroupDeposit').textContent = formatEuro(totalDeposit);
+        document.getElementById('statGroupResults').textContent = formatEuro(totalResults);
+        document.getElementById('statGroupCount').textContent = filtered.length + (filtered.length === 1 ? ' Eintrag' : ' Einträge');
+
+        var banner = document.getElementById('statResultsBanner');
+        banner.classList.toggle('hidden', !hasAnyResult);
+        if (hasAnyResult) {
+          var netVal = totalResults - resultsBaseDeposit;
+          document.getElementById('statResultsBase').textContent = formatEuro(resultsBaseDeposit);
+          var netEl = document.getElementById('statResultsNet');
+          netEl.textContent = (netVal > 0 ? '+' : '') + formatEuro(netVal);
+          netEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (netVal < 0 ? 'text-red-400' : (netVal > 0 ? 'text-emerald-300' : 'text-zinc-100'));
+        }
+
+        // Group Trend Chart
+        var groupChart = buildNetTrendSvg(filtered, 'grad-group-net');
+        document.getElementById('groupTrendChart').innerHTML = groupChart.html;
+        var gBadge = document.getElementById('groupChartBadge');
+        if (!groupChart.hasData) {
+          gBadge.textContent = '–';
+          gBadge.className = 'rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400';
+        } else {
+          var gPositive = groupChart.finalNet >= 0;
+          gBadge.textContent = (groupChart.finalNet > 0 ? '+' : '') + formatEuro(groupChart.finalNet);
+          gBadge.className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ' +
+            (gPositive ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300' : 'border-red-500/30 bg-red-500/15 text-red-400');
+        }
+
+        // Leaderboard with relative comparison bars
+        var leaderboard = Object.keys(byPlayer).map(function (k) {
+          return byPlayer[k];
+        }).sort(function (a, b) {
+          return b.deposit - a.deposit;
+        });
+
+        var maxDeposit = leaderboard.length > 0 ? leaderboard[0].deposit : 0;
+
+        document.getElementById('leaderboardList').innerHTML = leaderboard.map(function (p, idx) {
+          var barPct = maxDeposit > 0 ? Math.max(0, Math.min(100, (p.deposit / maxDeposit) * 100)) : 0;
+          return (
+            '<button type="button" data-player-stats="' + escapeHtml(p.name) + '" class="player-stats-row block w-full px-4 py-3.5 text-left transition-colors hover:bg-zinc-800/60 active:bg-zinc-800">' +
+              '<div class="flex items-center justify-between gap-3">' +
+                '<div class="flex min-w-0 items-center gap-3">' +
+                  '<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-zinc-800 bg-[#0a0a0c] text-[11px] font-medium text-zinc-400">' + (idx + 1) + '</span>' +
+                  '<div class="min-w-0">' +
+                    '<p class="truncate text-sm font-medium text-zinc-100">' + escapeHtml(p.name) + '</p>' +
+                    '<p class="text-[11px] text-zinc-500">' + p.count + (p.count === 1 ? ' Einzahlung' : ' Einzahlungen') + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="flex shrink-0 items-center gap-2.5 text-right">' +
+                  '<p class="text-sm font-semibold tabular-nums text-zinc-100">' + formatEuro(p.deposit) + '</p>' +
+                  '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-600 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
+                '</div>' +
+              '</div>' +
+              '<div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800/90">' +
+                '<div class="h-full rounded-full bg-emerald-500/75 transition-all duration-300" style="width: ' + barPct.toFixed(1) + '%"></div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      // --- Player Detail Modal Logic ---
+      function openPlayerStatsModal(playerName) {
+        var timeSelect = document.getElementById('statsTimeFilter');
+        var locSelect = document.getElementById('statsLocationFilter');
+        var timeframe = timeSelect.value;
+        var locFilter = locSelect.value;
+
+        var timeframeLabel = timeSelect.options[timeSelect.selectedIndex] ? timeSelect.options[timeSelect.selectedIndex].text : 'Alle';
+        var locLabel = locFilter === 'all' ? 'Alle Orte' : locFilter;
+
+        var filtered = filterByTimeframe(entries, timeframe).filter(function (e) {
+          if (e.player !== playerName) return false;
+          if (locFilter !== 'all' && e.location !== locFilter) return false;
+          return true;
+        }).sort(function (a, b) {
+          return new Date(b.timestamp) - new Date(a.timestamp);
+        });
+
+        var totalDeposit = 0;
+        var totalResults = 0;
+        var resultsBaseDeposit = 0;
+        var hasAnyResult = false;
+        var byLocation = {};
+
+        filtered.forEach(function (e) {
+          var amt = Number(e.amount) || 0;
+          totalDeposit += amt;
+
+          if (!byLocation[e.location]) {
+            byLocation[e.location] = { location: e.location, count: 0, deposit: 0, results: 0, base: 0, hasResult: false };
+          }
+          byLocation[e.location].count += 1;
+          byLocation[e.location].deposit += amt;
+
+          if (e.result !== null && e.result !== undefined && e.result !== '') {
+            var resVal = Number(e.result);
+            if (!isNaN(resVal)) {
+              hasAnyResult = true;
+              totalResults += resVal;
+              resultsBaseDeposit += amt;
+              byLocation[e.location].hasResult = true;
+              byLocation[e.location].results += resVal;
+              byLocation[e.location].base += amt;
+            }
+          }
+        });
+
+        var count = filtered.length;
+        var avgDeposit = count > 0 ? totalDeposit / count : 0;
+        var netVal = hasAnyResult ? (totalResults - resultsBaseDeposit) : 0;
+
+        document.getElementById('playerModalName').textContent = playerName;
+        document.getElementById('playerModalSubtitle').textContent = timeframeLabel + ' · ' + locLabel;
+        document.getElementById('pStatDeposit').textContent = formatEuro(totalDeposit);
+        document.getElementById('pStatResults').textContent = hasAnyResult ? formatEuro(totalResults) : '–';
+        document.getElementById('pStatCount').textContent = String(count);
+        document.getElementById('pStatAvg').textContent = formatEuro(avgDeposit);
+
+        var netEl = document.getElementById('pStatNet');
+        if (!hasAnyResult) {
+          netEl.textContent = '–';
+          netEl.className = 'mt-1.5 text-base font-semibold tabular-nums text-zinc-400';
+        } else {
+          netEl.textContent = (netVal > 0 ? '+' : '') + formatEuro(netVal);
+          netEl.className = 'mt-1.5 text-base font-semibold tabular-nums ' + (netVal < 0 ? 'text-red-400' : 'text-emerald-300');
+        }
+
+        // Player Trend Chart
+        var pChart = buildNetTrendSvg(filtered, 'grad-player-net');
+        document.getElementById('playerTrendChart').innerHTML = pChart.html;
+        var pBadge = document.getElementById('playerChartBadge');
+        if (!pChart.hasData) {
+          pBadge.textContent = '–';
+          pBadge.className = 'text-[11px] font-semibold tabular-nums text-zinc-500';
+        } else {
+          var pPos = pChart.finalNet >= 0;
+          pBadge.textContent = (pChart.finalNet > 0 ? '+' : '') + formatEuro(pChart.finalNet);
+          pBadge.className = 'text-[11px] font-semibold tabular-nums ' + (pPos ? 'text-emerald-300' : 'text-red-400');
+        }
+
+        // Breakdown by Ort / Plattform
+        var locStats = Object.keys(byLocation).map(function (k) { return byLocation[k]; }).sort(function (a, b) {
+          return b.deposit - a.deposit;
+        });
+
+        var breakdownEl = document.getElementById('playerLocationBreakdown');
+        if (locStats.length === 0) {
+          breakdownEl.innerHTML = '<div class="px-3.5 py-4 text-center text-xs text-zinc-500">Keine Daten für diesen Filter</div>';
+        } else {
+          breakdownEl.innerHTML = locStats.map(function (item) {
+            var sharePct = totalDeposit > 0 ? Math.max(0, Math.min(100, (item.deposit / totalDeposit) * 100)) : 0;
+            var locNetHtml = '<span class="text-[11px] text-zinc-500">Kein Ergebnis</span>';
+            if (item.hasResult) {
+              var lNet = item.results - item.base;
+              var lClass = lNet < 0 ? 'text-red-400' : 'text-emerald-300';
+              locNetHtml = '<span class="text-[11px] font-medium tabular-nums ' + lClass + '">Netto: ' + (lNet > 0 ? '+' : '') + formatEuro(lNet) + '</span>';
+            }
+            return (
+              '<div class="px-3.5 py-2.5">' +
+                '<div class="flex items-center justify-between gap-3">' +
+                  '<div class="min-w-0">' +
+                    '<p class="truncate text-xs font-medium text-zinc-200">' + escapeHtml(item.location) + '</p>' +
+                    '<p class="text-[11px] text-zinc-500">' + item.count + (item.count === 1 ? ' Einzahlung' : ' Einzahlungen') + ' · ' + Math.round(sharePct) + ' %</p>' +
+                  '</div>' +
+                  '<div class="shrink-0 text-right">' +
+                    '<p class="text-xs font-semibold tabular-nums text-zinc-100">' + formatEuro(item.deposit) + '</p>' +
+                    locNetHtml +
+                  '</div>' +
+                '</div>' +
+                '<div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800/90">' +
+                  '<div class="h-full rounded-full bg-emerald-500/75 transition-all duration-300" style="width: ' + sharePct.toFixed(1) + '%"></div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        // Recent Entries
+        var recentEl = document.getElementById('playerRecentEntries');
+        if (filtered.length === 0) {
+          recentEl.innerHTML = '<div class="rounded-xl border border-dashed border-zinc-800 bg-[#0a0a0c] px-4 py-5 text-center text-xs text-zinc-500">Noch keine Einzahlungen erfasst.</div>';
+        } else {
+          recentEl.innerHTML = filtered.slice(0, 15).map(function (e) {
+            var d = new Date(e.timestamp);
+            var dateStr = isNaN(d.getTime()) ? '' : d.toLocaleString('de-DE', {
+              day: '2-digit',
+              month: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit'
+            }) + ' Uhr';
+            var noteHtml = e.note ? ' · <span class="text-zinc-300">' + escapeHtml(e.note) + '</span>' : '';
+            var resultHtml = '';
+            if (e.result !== null && e.result !== undefined && e.result !== '') {
+              var resVal = Number(e.result);
+              if (!isNaN(resVal)) {
+                var rClass = resVal === 0 ? 'text-red-400' : 'text-emerald-300';
+                resultHtml = '<p class="text-[11px] font-medium tabular-nums ' + rClass + '">Ergebnis: ' + formatEuro(resVal) + '</p>';
+              }
+            }
+            return (
+              '<div class="flex items-start justify-between gap-3 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5">' +
+                '<div class="min-w-0 flex-1">' +
+                  '<p class="truncate text-xs font-medium text-zinc-200">' + escapeHtml(e.location) + noteHtml + '</p>' +
+                  '<p class="mt-0.5 text-[11px] text-zinc-500">' + escapeHtml(dateStr) + '</p>' +
+                '</div>' +
+                '<div class="shrink-0 text-right">' +
+                  '<p class="text-xs font-semibold tabular-nums text-zinc-100">' + formatEuro(e.amount) + '</p>' +
+                  resultHtml +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        var modal = document.getElementById('playerStatsModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closePlayerStatsModal() {
+        var modal = document.getElementById('playerStatsModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // --- Render Settings ---
+      function renderSettings() {
+        document.getElementById('settingsPlayersList').innerHTML = players.map(function (p) {
+          return (
+            '<li class="flex items-center justify-between py-2.5">' +
+              '<span class="text-sm text-zinc-200">' + escapeHtml(p) + '</span>' +
+              '<button type="button" data-remove-player="' + escapeHtml(p) + '" class="remove-player-btn rounded-lg px-2.5 py-1 text-xs text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-400">Entfernen</button>' +
+            '</li>'
+          );
+        }).join('');
+
+        document.getElementById('settingsLocationsList').innerHTML = locations.map(function (loc) {
+          return (
+            '<li class="flex items-center justify-between py-2.5">' +
+              '<span class="text-sm text-zinc-200">' + escapeHtml(loc) + '</span>' +
+              '<button type="button" data-remove-loc="' + escapeHtml(loc) + '" class="remove-loc-btn rounded-lg px-2.5 py-1 text-xs text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-400">Entfernen</button>' +
+            '</li>'
+          );
+        }).join('');
+
+        var gamesListEl = document.getElementById('settingsGamesList');
+        if (games.length === 0) {
+          gamesListEl.innerHTML = '<li class="py-3 text-center text-xs text-zinc-500">Keine Basis-Spiele hinterlegt.</li>';
+        } else {
+          gamesListEl.innerHTML = games.map(function (g) {
+            return (
+              '<li class="flex items-center justify-between py-2.5">' +
+                '<span class="text-sm text-zinc-200">' + escapeHtml(g) + '</span>' +
+                '<button type="button" data-remove-game="' + escapeHtml(g) + '" class="remove-game-btn rounded-lg px-2.5 py-1 text-xs text-zinc-500 transition-colors hover:bg-rose-500/15 hover:text-rose-400">Entfernen</button>' +
+              '</li>'
+            );
+          }).join('');
+        }
+      }
+
+      function renderAll() {
+        renderPlayers();
+        renderAmounts();
+        renderNoteInputState();
+        renderResult();
+        renderLocations();
+        populateFilters();
+        renderFeed();
+        renderOverview();
+        renderSettings();
+      }
+
+      // --- Confirm Modal helpers ---
+      function openConfirmModal(title, desc, action) {
+        confirmAction = action;
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalDesc').textContent = desc;
+        var modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        confirmAction = null;
+        var modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // --- Event Binding (Clean Delegation) ---
+      function bindEvents() {
+        document.addEventListener('click', function (e) {
+          var target = e.target;
+
+          // Close autocomplete when clicking outside
+          if (!target.closest('#noteAutocompleteWrap')) {
+            hideGameSuggestions();
+          }
+
+          // Navigation tabs
+          var navBtn = target.closest('.nav-btn, .mobile-nav-btn');
+          if (navBtn) {
+            switchTab(navBtn.getAttribute('data-tab'));
+            return;
+          }
+
+          // Player chips
+          var playerChip = target.closest('.player-chip');
+          if (playerChip) {
+            selectedPlayer = playerChip.getAttribute('data-player');
+            renderPlayers();
+            return;
+          }
+
+          // Quick amount presets (25 € / 50 €)
+          var amtBtn = target.closest('.quick-amt');
+          if (amtBtn) {
+            selectedPresetAmount = amtBtn.getAttribute('data-preset');
+            document.getElementById('entryAmount').value = '';
+            renderAmounts();
+            return;
+          }
+
+          // Location buttons
+          var locBtn = target.closest('.loc-btn');
+          if (locBtn) {
+            selectedLocation = locBtn.getAttribute('data-loc');
+            renderLocations();
+            return;
+          }
+
+          // Autocomplete suggestion click
+          var sugBtn = target.closest('.game-suggestion-item');
+          if (sugBtn) {
+            var chosen = sugBtn.getAttribute('data-suggest-game');
+            var noteInput = document.getElementById('entryNote');
+            noteInput.value = chosen;
+            renderNoteInputState();
+            hideGameSuggestions();
+            noteInput.focus();
+            return;
+          }
+
+          // Open inline "+ Neuer Ort" input
+          if (target.closest('#openInlineLocBtn')) {
+            var inlineBox = document.getElementById('inlineLocBox');
+            inlineBox.classList.toggle('hidden');
+            if (!inlineBox.classList.contains('hidden')) {
+              document.getElementById('inlineLocInput').focus();
+            }
+            return;
+          }
+
+          // Save inline location
+          if (target.closest('#inlineLocSaveBtn')) {
+            var input = document.getElementById('inlineLocInput');
+            var val = input.value.trim();
+            if (!val) return;
+            if (locations.indexOf(val) === -1) {
+              locations.push(val);
+              safeSave(STORAGE_KEY_LOCATIONS, locations);
+            }
+            selectedLocation = val;
+            isMoreOpen = true;
+            input.value = '';
+            document.getElementById('inlineLocBox').classList.add('hidden');
+            renderAll();
+            showToast('Ort „' + val + '“ hinzugefügt');
+            return;
+          }
+
+          // Delete entry in Feed
+          var delBtn = target.closest('.delete-entry-btn');
+          if (delBtn) {
+            openConfirmModal(
+              'Eintrag löschen?',
+              'Dieser Eintrag wird dauerhaft aus dem Verlauf entfernt.',
+              { mode: 'delete', id: delBtn.getAttribute('data-delete-id') }
+            );
+            return;
+          }
+
+          // Open Player Stats Modal
+          var statsRow = target.closest('.player-stats-row');
+          if (statsRow) {
+            openPlayerStatsModal(statsRow.getAttribute('data-player-stats'));
+            return;
+          }
+
+          // Remove player in Settings
+          var remPlayerBtn = target.closest('.remove-player-btn');
+          if (remPlayerBtn) {
+            if (players.length <= 1) {
+              showToast('Mindestens ein Spieler muss bleiben.', true);
+              return;
+            }
+            var pName = remPlayerBtn.getAttribute('data-remove-player');
+            players = players.filter(function (x) { return x !== pName; });
+            safeSave(STORAGE_KEY_PLAYERS, players);
+            renderAll();
+            showToast(pName + ' entfernt');
+            return;
+          }
+
+          // Remove location in Settings
+          var remLocBtn = target.closest('.remove-loc-btn');
+          if (remLocBtn) {
+            if (locations.length <= 1) {
+              showToast('Mindestens ein Ort muss bleiben.', true);
+              return;
+            }
+            var lName = remLocBtn.getAttribute('data-remove-loc');
+            locations = locations.filter(function (x) { return x !== lName; });
+            safeSave(STORAGE_KEY_LOCATIONS, locations);
+            renderAll();
+            showToast(lName + ' entfernt');
+            return;
+          }
+
+          // Remove game in Settings
+          var remGameBtn = target.closest('.remove-game-btn');
+          if (remGameBtn) {
+            var gName = remGameBtn.getAttribute('data-remove-game');
+            games = games.filter(function (x) { return x !== gName; });
+            safeSave(STORAGE_KEY_GAMES, games);
+            renderSettings();
+            showToast(gName + ' entfernt');
+            return;
+          }
+        });
+
+        // Amount input
+        document.getElementById('entryAmount').addEventListener('input', function () {
+          selectedPresetAmount = null;
+          renderAmounts();
+        });
+
+        // Note / Game input with live autocomplete
+        var noteEl = document.getElementById('entryNote');
+        noteEl.addEventListener('input', function () {
+          renderNoteInputState();
+          renderGameSuggestions(noteEl.value);
+        });
+        noteEl.addEventListener('focus', function () {
+          if (noteEl.value.trim() !== '') {
+            renderGameSuggestions(noteEl.value);
+          }
+        });
+
+        // Result 0 € button (only red element)
+        document.getElementById('resultZeroBtn').addEventListener('click', function () {
+          isResultZeroSelected = !isResultZeroSelected;
+          if (isResultZeroSelected) {
+            document.getElementById('entryResult').value = '';
+          }
+          renderResult();
+        });
+
+        document.getElementById('entryResult').addEventListener('input', function () {
+          isResultZeroSelected = false;
+          renderResult();
+        });
+
+        document.getElementById('toggleMoreLocationsBtn').addEventListener('click', function () {
+          isMoreOpen = !isMoreOpen;
+          renderLocations();
+        });
+
+        // Entry form submit
+        document.getElementById('entryForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var customVal = document.getElementById('entryAmount').value.trim();
+          var amount = selectedPresetAmount ? parseFloat(selectedPresetAmount) : parseFloat(customVal);
+
+          if (!selectedPlayer) {
+            showToast('Bitte einen Spieler wählen.', true);
+            return;
+          }
+          if (!selectedLocation) {
+            showToast('Bitte einen Ort wählen.', true);
+            return;
+          }
+          if (isNaN(amount) || amount <= 0) {
+            showToast('Bitte 25 €, 50 € oder einen Betrag eingeben.', true);
+            return;
+          }
+
+          var note = document.getElementById('entryNote').value.trim();
+          var resultInputVal = document.getElementById('entryResult').value.trim();
+          var resultVal = null;
+          if (isResultZeroSelected) {
+            resultVal = 0;
+          } else if (resultInputVal !== '') {
+            var parsedRes = parseFloat(resultInputVal);
+            if (!isNaN(parsedRes) && parsedRes >= 0) {
+              resultVal = parsedRes;
+            }
+          }
+
+          entries.push({
+            id: 'entry_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            player: selectedPlayer,
+            type: 'deposit',
+            amount: amount,
+            location: selectedLocation,
+            note: note,
+            result: resultVal,
+            timestamp: new Date().toISOString()
+          });
+          safeSave(STORAGE_KEY_ENTRIES, entries);
+
+          // Keep player & location, reset amount to 25 €, clear note & result
+          selectedPresetAmount = '25';
+          isResultZeroSelected = false;
+          document.getElementById('entryAmount').value = '';
+          document.getElementById('entryNote').value = '';
+          document.getElementById('entryResult').value = '';
+          hideGameSuggestions();
+          renderAmounts();
+          renderNoteInputState();
+          renderResult();
+          renderFeed();
+          renderOverview();
+          showToast('Gespeichert');
+        });
+
+        // Add Player
+        document.getElementById('addPlayerForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var input = document.getElementById('newPlayerInput');
+          var name = input.value.trim();
+          if (!name) return;
+          if (players.indexOf(name) !== -1) {
+            showToast('Spieler existiert bereits.', true);
+            return;
+          }
+          players.push(name);
+          safeSave(STORAGE_KEY_PLAYERS, players);
+          input.value = '';
+          renderAll();
+          showToast(name + ' hinzugefügt');
+        });
+
+        // Add Location
+        document.getElementById('addLocationForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var input = document.getElementById('newLocationInput');
+          var loc = input.value.trim();
+          if (!loc) return;
+          if (locations.indexOf(loc) !== -1) {
+            showToast('Ort existiert bereits.', true);
+            return;
+          }
+          locations.push(loc);
+          safeSave(STORAGE_KEY_LOCATIONS, locations);
+          input.value = '';
+          renderAll();
+          showToast(loc + ' hinzugefügt');
+        });
+
+        // Add Game (Autocomplete)
+        document.getElementById('addGameForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var input = document.getElementById('newGameInput');
+          var game = input.value.trim();
+          if (!game) return;
+          var exists = games.some(function (g) {
+            return g.toLowerCase() === game.toLowerCase();
+          });
+          if (exists) {
+            showToast('Spiel existiert bereits.', true);
+            return;
+          }
+          games.push(game);
+          safeSave(STORAGE_KEY_GAMES, games);
+          input.value = '';
+          renderSettings();
+          showToast(game + ' hinzugefügt');
+        });
+
+        // Reset All Data
+        document.getElementById('resetAllBtn').addEventListener('click', function () {
+          openConfirmModal(
+            'Alle Daten zurücksetzen?',
+            'Alle gespeicherten Einträge werden gelöscht und Spieler, Orte sowie Spiele zurückgesetzt.',
+            { mode: 'reset' }
+          );
+        });
+
+        // Filters
+        document.getElementById('feedPlayerFilter').addEventListener('change', renderFeed);
+        document.getElementById('feedLocationFilter').addEventListener('change', renderFeed);
+        document.getElementById('statsTimeFilter').addEventListener('change', renderOverview);
+        document.getElementById('statsLocationFilter').addEventListener('change', renderOverview);
+
+        // Modals
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+        document.getElementById('closePlayerModalBtn').addEventListener('click', closePlayerStatsModal);
+        document.getElementById('closePlayerModalFooterBtn').addEventListener('click', closePlayerStatsModal);
+        document.getElementById('playerStatsModal').addEventListener('click', function (e) {
+          if (e.target === e.currentTarget) {
+            closePlayerStatsModal();
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            hideGameSuggestions();
+            closePlayerStatsModal();
+            closeConfirmModal();
+          }
+        });
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+          if (confirmAction && confirmAction.mode === 'delete') {
+            entries = entries.filter(function (e) { return e.id !== confirmAction.id; });
+            safeSave(STORAGE_KEY_ENTRIES, entries);
+            renderFeed();
+            renderOverview();
+            showToast('Eintrag gelöscht');
+          } else if (confirmAction && confirmAction.mode === 'reset') {
+            players = DEFAULT_PLAYERS.slice();
+            locations = DEFAULT_LOCATIONS.slice();
+            games = DEFAULT_GAMES.slice();
+            entries = [];
+            selectedPlayer = players[0];
+            selectedLocation = 'bwin';
+            selectedPresetAmount = '25';
+            isResultZeroSelected = false;
+            safeSave(STORAGE_KEY_PLAYERS, players);
+            safeSave(STORAGE_KEY_LOCATIONS, locations);
+            safeSave(STORAGE_KEY_GAMES, games);
+            safeSave(STORAGE_KEY_ENTRIES, entries);
+            renderAll();
+            showToast('Alle Daten zurückgesetzt');
+          }
+          closeConfirmModal();
+        });
+      }
+
+      // --- Bootstrap ---
+      bindEvents();
+      renderAll();
+      switchTab('add');
+    });
+  </script>
+</body>
+</html>
