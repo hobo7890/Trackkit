@@ -360,6 +360,12 @@
               <span id="splitPlayerCountBadge" class="text-[11px] font-medium text-emerald-400">0 gewählt</span>
             </div>
             <div id="splitPlayerChips" class="flex flex-wrap gap-2"></div>
+            <div id="splitNoPlayersHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
+              <span>Noch keine Spieler angelegt.</span>
+              <button type="button" id="splitGoToSettingsPlayersBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
+                Jetzt anlegen
+              </button>
+            </div>
           </div>
 
           <!-- 2. Gesamtbetrag -->
@@ -392,6 +398,12 @@
           <!-- 4. Anbieter (Standard + Mehr-Button) -->
           <div class="space-y-2 md:border-b md:border-zinc-800/70 md:py-6">
             <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anbieter</label>
+            <div id="splitNoLocationsHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
+              <span>Noch keine Anbieter angelegt.</span>
+              <button type="button" id="splitGoToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
+                Jetzt anlegen
+              </button>
+            </div>
             <div id="splitPrimaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
 
             <button type="button" id="splitToggleMoreLocationsBtn"
@@ -1271,7 +1283,8 @@
             if (x.result !== null && x.result !== undefined) {
               var mDiff = Number(x.result) - Number(x.amount);
               var mCls = mDiff >= 0 ? 'text-emerald-300' : 'text-rose-300';
-mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span class="' + mCls + '">(' + formatSignedEur(mDiff) + ')</span>';            }
+              mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span class="' + mCls + '">(' + formatSignedEur(mDiff) + ')</span>';
+            }
             return (
               '<div class="flex items-center justify-between text-[11px] text-zinc-400">' +
                 '<span class="font-medium text-zinc-300">' + escapeHtml(x.player) + '</span>' +
@@ -1295,7 +1308,8 @@ mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span cl
                   '</div>' +
                   '<div class="mt-1 flex flex-wrap items-center gap-3">' +
                     '<span class="text-xs font-semibold tabular-nums text-sky-400">Gesamt: -' + formatEur(totalAmt) + '</span>' +
-(hasRes ? '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(totalRes) + '</span><span class="text-xs font-semibold tabular-nums ' + totalCls + '">(' + formatSignedEur(totalDiff) + ')</span>' : '') +                    (cleanNote && cleanNote.toLowerCase() !== 'split' ? '<span class="text-xs text-zinc-400">' + escapeHtml(cleanNote) + '</span>' : '') +
+                    (hasRes ? '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(totalRes) + '</span><span class="text-xs font-semibold tabular-nums ' + totalCls + '">(' + formatSignedEur(totalDiff) + ')</span>' : '') +
+                    (cleanNote && cleanNote.toLowerCase() !== 'split' ? '<span class="text-xs text-zinc-400">' + escapeHtml(cleanNote) + '</span>' : '') +
                   '</div>' +
                 '</div>' +
                 '<button type="button" data-del-group="' + escapeHtml(grp.id) + '" class="del-group shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
@@ -1797,10 +1811,14 @@ mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span cl
       var modeSplitBtn = document.getElementById('modeSplitBtn');
       var splitForm = document.getElementById('splitForm');
       var splitPlayerChipsEl = document.getElementById('splitPlayerChips');
+      var splitNoPlayersHintEl = document.getElementById('splitNoPlayersHint');
+      var splitGoToSettingsPlayersBtn = document.getElementById('splitGoToSettingsPlayersBtn');
       var splitPlayerCountBadge = document.getElementById('splitPlayerCountBadge');
       var splitTotalAmountInput = document.getElementById('splitTotalAmount');
       var splitSlidersContainer = document.getElementById('splitSlidersContainer');
       var splitResetEqualBtn = document.getElementById('splitResetEqualBtn');
+      var splitNoLocationsHintEl = document.getElementById('splitNoLocationsHint');
+      var splitGoToSettingsLocationsBtn = document.getElementById('splitGoToSettingsLocationsBtn');
       var splitPrimaryLocationChipsEl = document.getElementById('splitPrimaryLocationChips');
       var splitToggleMoreLocationsBtn = document.getElementById('splitToggleMoreLocationsBtn');
       var splitToggleMoreLocationsLabel = document.getElementById('splitToggleMoreLocationsLabel');
@@ -1812,6 +1830,22 @@ mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span cl
       var splitGameSuggestionsBox = document.getElementById('splitGameSuggestionsBox');
       var splitTotalResultInput = document.getElementById('splitTotalResult');
       var splitResultZeroBtn = document.getElementById('splitResultZeroBtn');
+
+      splitGoToSettingsPlayersBtn.addEventListener('click', function () {
+        switchTab('settings');
+        setTimeout(function () {
+          var inp = document.getElementById('newPlayerInput');
+          if (inp) inp.focus();
+        }, 60);
+      });
+
+      splitGoToSettingsLocationsBtn.addEventListener('click', function () {
+        switchTab('settings');
+        setTimeout(function () {
+          var inp = document.getElementById('newLocationInput');
+          if (inp) inp.focus();
+        }, 60);
+      });
 
       function renderSplitGameSuggestions() {
         var q = (splitNoteInput.value || '').trim().toLowerCase();
@@ -1887,8 +1921,10 @@ mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span cl
 
         splitPlayerCountBadge.textContent = splitSelectedPlayers.length + ' gewählt';
         if (!players.length) {
-          splitPlayerChipsEl.innerHTML = '<span class="text-xs text-zinc-500">Noch keine Spieler angelegt.</span>';
+          splitPlayerChipsEl.innerHTML = '';
+          splitNoPlayersHintEl.classList.remove('hidden');
         } else {
+          splitNoPlayersHintEl.classList.add('hidden');
           splitPlayerChipsEl.innerHTML = players.map(function (p) {
             var active = splitSelectedPlayers.indexOf(p) !== -1
               ? 'active-emerald'
@@ -1898,10 +1934,12 @@ mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span cl
         }
 
         if (!locations.length) {
-          splitPrimaryLocationChipsEl.innerHTML = '<span class="text-xs text-zinc-500">Noch keine Anbieter angelegt.</span>';
+          splitPrimaryLocationChipsEl.innerHTML = '';
+          splitNoLocationsHintEl.classList.remove('hidden');
           splitToggleMoreLocationsBtn.classList.add('hidden');
           splitSecondaryLocationsBoxEl.classList.add('hidden');
         } else {
+          splitNoLocationsHintEl.classList.add('hidden');
           var activeSplitPrimaries = primaryLocations.filter(function (l) {
             return locations.indexOf(l) !== -1;
           }).slice(0, MAX_PRIMARY_LOCATIONS);
