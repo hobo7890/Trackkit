@@ -219,12 +219,21 @@
             </div>
           </div>
 
-          <!-- Ort / Plattform (bwin & Tipico large + Mehr toggle) -->
+          <!-- Ort / Plattform (0, 1, 2 or 3 centered primary defaults + Mehr toggle) -->
           <div class="space-y-2">
             <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ort / Plattform</label>
-            <div id="primaryLocationBtns" class="grid grid-cols-2 gap-2.5"></div>
+
+            <div id="noLocationsHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400">
+              <span>Noch keine Orte / Plattformen angelegt.</span>
+              <button type="button" id="goToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
+                Jetzt anlegen
+              </button>
+            </div>
+
+            <div id="primaryLocationBtns" class="hidden grid gap-2.5"></div>
+
             <button type="button" id="toggleMoreLocationsBtn"
-              class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200">
+              class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200">
               <span id="toggleMoreLocationsLabel">Mehr</span>
               <svg id="toggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </button>
@@ -370,8 +379,13 @@
 
         <!-- Locations -->
         <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
-          <h2 class="text-sm font-medium text-zinc-100">Casino-Orte & Plattformen</h2>
-          <p class="mt-0.5 text-xs text-zinc-500">bwin und Tipico stehen vorne; weitere Orte erscheinen unter „Mehr“.</p>
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-medium text-zinc-100">Casino-Orte & Plattformen</h2>
+              <p class="mt-0.5 text-xs text-zinc-500">Markiere bis zu 3 Orte als Standard – sie erscheinen zentriert direkt beim Eintragen.</p>
+            </div>
+            <span id="primaryCountBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-400">0 / 3 Standard</span>
+          </div>
           <form id="addLocationForm" class="mt-4 flex gap-2">
             <input id="newLocationInput" type="text" placeholder="z. B. Casino Baden-Baden…" required
               class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
@@ -399,7 +413,7 @@
         <!-- Reset All Data -->
         <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
           <h2 class="text-sm font-medium text-zinc-100">Daten zurücksetzen</h2>
-          <p class="mt-0.5 text-xs text-zinc-500">Löscht alle Einträge und setzt Orte sowie Spiele auf die Standardwerte zurück (Spielerliste bleibt leer).</p>
+          <p class="mt-0.5 text-xs text-zinc-500">Löscht alle Einträge, Spieler und Orte und setzt die Spiele auf die Standardliste zurück.</p>
           <button type="button" id="resetAllBtn" class="mt-4 rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">
             Alle Daten zurücksetzen
           </button>
@@ -521,23 +535,17 @@
       'use strict';
 
       var STORAGE_KEY_PLAYERS = 'sessionlog_players_v1';
-      var STORAGE_KEY_LOCATIONS = 'sessionlog_locations_v1';
+      var STORAGE_KEY_LOCATIONS = 'sessionlog_locations_v2';
+      var STORAGE_KEY_PRIMARY_LOCATIONS = 'sessionlog_primary_locations_v1';
       var STORAGE_KEY_GAMES = 'sessionlog_games_v1';
       var STORAGE_KEY_ENTRIES = 'sessionlog_entries_v1';
 
       var TAB_ORDER = ['add', 'feed', 'overview', 'settings'];
+      var MAX_PRIMARY_LOCATIONS = 3;
 
       var DEFAULT_PLAYERS = [];
-      var PRIMARY_LOCATIONS = ['bwin', 'Tipico'];
-      var DEFAULT_LOCATIONS = [
-        'bwin',
-        'Tipico',
-        'Online',
-        "King's Resort",
-        'Casino 2000',
-        'Spielbank',
-        'Niederlande'
-      ];
+      var DEFAULT_LOCATIONS = [];
+      var DEFAULT_PRIMARY_LOCATIONS = [];
       var DEFAULT_GAMES = [
         'Blackjack',
         'Roulette',
@@ -584,10 +592,10 @@
       function animateNumber(el, targetVal, signed) {
         if (!el) return;
         var start = performance.now();
-        var duration = 1200; // edlere 1,2 Sekunden
+        var duration = 1200;
         function tick(now) {
           var p = Math.min((now - start) / duration, 1);
-          var eased = 1 - Math.pow(1 - p, 4); // etwas sanfteres Abbremsen am Ende
+          var eased = 1 - Math.pow(1 - p, 4);
           var current = targetVal * eased;
           el.textContent = signed ? formatSignedEur(current) : formatEur(current);
           if (p < 1) requestAnimationFrame(tick);
@@ -615,13 +623,16 @@
 
       var players = safeRead(STORAGE_KEY_PLAYERS, DEFAULT_PLAYERS.slice());
       var locations = safeRead(STORAGE_KEY_LOCATIONS, DEFAULT_LOCATIONS.slice());
+      var primaryLocations = safeRead(STORAGE_KEY_PRIMARY_LOCATIONS, DEFAULT_PRIMARY_LOCATIONS.slice())
+        .filter(function (l) { return locations.indexOf(l) !== -1; })
+        .slice(0, MAX_PRIMARY_LOCATIONS);
       var games = safeRead(STORAGE_KEY_GAMES, DEFAULT_GAMES.slice());
       var entries = safeRead(STORAGE_KEY_ENTRIES, []);
 
       var activeTab = 'add';
       var selectedPlayer = players.length ? players[0] : '';
       var selectedAmount = null;
-      var selectedLocation = PRIMARY_LOCATIONS[0];
+      var selectedLocation = primaryLocations[0] || locations[0] || '';
       var moreLocationsOpen = false;
       var inlineLocOpen = false;
       var pendingConfirmCallback = null;
@@ -636,6 +647,8 @@
       var entryResultInput = document.getElementById('entryResult');
       var resultZeroBtn = document.getElementById('resultZeroBtn');
       var entryForm = document.getElementById('entryForm');
+      var noLocationsHintEl = document.getElementById('noLocationsHint');
+      var goToSettingsLocationsBtn = document.getElementById('goToSettingsLocationsBtn');
       var primaryLocationBtnsEl = document.getElementById('primaryLocationBtns');
       var secondaryLocationsBoxEl = document.getElementById('secondaryLocationsBox');
       var secondaryLocationChipsEl = document.getElementById('secondaryLocationChips');
@@ -704,7 +717,7 @@
           sec.classList.remove('tab-slide-right', 'tab-slide-left');
           sec.classList.toggle('hidden', !isTarget);
           if (isTarget) {
-            void sec.offsetWidth; // trigger reflow for smooth restart
+            void sec.offsetWidth;
             sec.classList.add(slideClass);
           }
         });
@@ -727,6 +740,14 @@
         switchTab('settings');
         setTimeout(function () {
           var inp = document.getElementById('newPlayerInput');
+          if (inp) inp.focus();
+        }, 60);
+      });
+
+      goToSettingsLocationsBtn.addEventListener('click', function () {
+        switchTab('settings');
+        setTimeout(function () {
+          var inp = document.getElementById('newLocationInput');
           if (inp) inp.focus();
         }, 60);
       });
@@ -757,20 +778,61 @@
         renderPlayerChips();
       });
 
+      // --- Locations (0, 1, 2 or 3 centered primary defaults) ---
       function renderLocationButtons() {
+        if (!locations.length) {
+          noLocationsHintEl.classList.remove('hidden');
+          primaryLocationBtnsEl.classList.add('hidden');
+          primaryLocationBtnsEl.innerHTML = '';
+          toggleMoreLocationsBtn.classList.add('hidden');
+          secondaryLocationsBoxEl.classList.add('hidden');
+          selectedLocation = '';
+          entryLocationInput.value = '';
+          return;
+        }
+
+        noLocationsHintEl.classList.add('hidden');
+
         if (!selectedLocation || locations.indexOf(selectedLocation) === -1) {
-          selectedLocation = locations[0] || 'bwin';
+          selectedLocation = primaryLocations[0] || locations[0] || '';
         }
         entryLocationInput.value = selectedLocation;
 
-        primaryLocationBtnsEl.innerHTML = PRIMARY_LOCATIONS.map(function (loc) {
-          var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-200 hover:border-zinc-600';
-          return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn rounded-xl border py-3 text-sm font-semibold ' + active + '">' + escapeHtml(loc) + '</button>';
-        }).join('');
+        var activePrimaries = primaryLocations.filter(function (l) {
+          return locations.indexOf(l) !== -1;
+        }).slice(0, MAX_PRIMARY_LOCATIONS);
+
+        if (activePrimaries.length > 0) {
+          primaryLocationBtnsEl.classList.remove('hidden');
+          var gridColsClass = 'grid-cols-1';
+          if (activePrimaries.length === 2) gridColsClass = 'grid-cols-2';
+          if (activePrimaries.length >= 3) gridColsClass = 'grid-cols-3';
+
+          primaryLocationBtnsEl.className = 'grid gap-2.5 ' + gridColsClass;
+          primaryLocationBtnsEl.innerHTML = activePrimaries.map(function (loc) {
+            var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-200 hover:border-zinc-600';
+            return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn truncate rounded-xl border px-2 py-3 text-center text-sm font-semibold ' + active + '">' + escapeHtml(loc) + '</button>';
+          }).join('');
+        } else {
+          primaryLocationBtnsEl.classList.add('hidden');
+          primaryLocationBtnsEl.innerHTML = '';
+        }
 
         var extraLocs = locations.filter(function (l) {
-          return PRIMARY_LOCATIONS.indexOf(l) === -1;
+          return activePrimaries.indexOf(l) === -1;
         });
+
+        // If there are NO primary defaults, show secondary chips directly so user can always pick cleanly
+        var shouldForceOpen = activePrimaries.length === 0;
+        if (shouldForceOpen) {
+          toggleMoreLocationsBtn.classList.add('hidden');
+          secondaryLocationsBoxEl.classList.remove('hidden');
+        } else {
+          toggleMoreLocationsBtn.classList.remove('hidden');
+          secondaryLocationsBoxEl.classList.toggle('hidden', !moreLocationsOpen);
+          toggleMoreLocationsChevron.style.transform = moreLocationsOpen ? 'rotate(180deg)' : '';
+          toggleMoreLocationsLabel.textContent = moreLocationsOpen ? 'Weniger' : 'Mehr';
+        }
 
         secondaryLocationChipsEl.innerHTML = extraLocs.map(function (loc) {
           var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
@@ -778,9 +840,10 @@
         }).join('') +
           '<button type="button" id="openInlineLocBtn" class="rounded-xl border border-dashed border-zinc-700 bg-[#0a0a0c] px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-emerald-500 hover:text-emerald-300">+ Ort</button>';
 
-        secondaryLocationsBoxEl.classList.toggle('hidden', !moreLocationsOpen);
-        toggleMoreLocationsChevron.style.transform = moreLocationsOpen ? 'rotate(180deg)' : '';
-        toggleMoreLocationsLabel.textContent = moreLocationsOpen ? 'Weniger' : 'Mehr';
+        secondaryLocationChipsEl.className = activePrimaries.length === 0
+          ? 'flex flex-wrap justify-center gap-2'
+          : 'flex flex-wrap gap-2';
+
         inlineLocBoxEl.classList.toggle('hidden', !inlineLocOpen);
       }
 
@@ -895,6 +958,11 @@
         e.preventDefault();
         if (!selectedPlayer) {
           showToast('Bitte zuerst einen Spieler anlegen');
+          switchTab('settings');
+          return;
+        }
+        if (!selectedLocation) {
+          showToast('Bitte zuerst einen Ort anlegen');
           switchTab('settings');
           return;
         }
@@ -1019,7 +1087,6 @@
         });
       });
 
-      // --- Self-Drawing SVG Trend Line ---
       // --- Self-Drawing SVG Trend Line with dynamic Green/Red split at 0 ---
       function renderTrendSvg(targetId, badgeId, items) {
         var container = document.getElementById(targetId);
@@ -1244,13 +1311,28 @@
           '</li>';
         }).join('') : '<li class="py-3 text-xs text-zinc-500">Noch keine Spieler angelegt.</li>';
 
-        document.getElementById('settingsLocationsList').innerHTML = locations.map(function (l) {
-          var isPrimary = PRIMARY_LOCATIONS.indexOf(l) !== -1;
-          return '<li class="flex items-center justify-between py-2.5 text-xs">' +
-            '<span class="font-medium text-zinc-200">' + escapeHtml(l) + '</span>' +
-            (isPrimary ? '<span class="text-[10px] text-zinc-500">Standard</span>' : '<button type="button" data-rm-loc="' + escapeHtml(l) + '" class="rm-loc text-zinc-500 hover:text-rose-300">Entfernen</button>') +
+        var countBadge = document.getElementById('primaryCountBadge');
+        if (countBadge) {
+          countBadge.textContent = primaryLocations.length + ' / ' + MAX_PRIMARY_LOCATIONS + ' Standard';
+          countBadge.className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums ' +
+            (primaryLocations.length > 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-400');
+        }
+
+        document.getElementById('settingsLocationsList').innerHTML = locations.length ? locations.map(function (l) {
+          var isPrimary = primaryLocations.indexOf(l) !== -1;
+          var starBtnClass = isPrimary
+            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+            : 'border-zinc-800 bg-[#0a0a0c] text-zinc-400 hover:border-zinc-600 hover:text-zinc-200';
+          return '<li class="flex items-center justify-between gap-2 py-2.5 text-xs">' +
+            '<span class="truncate font-medium text-zinc-200">' + escapeHtml(l) + '</span>' +
+            '<div class="flex shrink-0 items-center gap-2">' +
+              '<button type="button" data-toggle-primary="' + escapeHtml(l) + '" class="toggle-primary rounded-lg border px-2.5 py-1 text-[11px] font-medium ' + starBtnClass + '">' +
+                (isPrimary ? '★ Standard' : '☆ Als Standard') +
+              '</button>' +
+              '<button type="button" data-rm-loc="' + escapeHtml(l) + '" class="rm-loc text-zinc-500 hover:text-rose-300">Entfernen</button>' +
+            '</div>' +
           '</li>';
-        }).join('');
+        }).join('') : '<li class="py-3 text-xs text-zinc-500">Noch keine Orte / Plattformen angelegt.</li>';
 
         document.getElementById('settingsGamesList').innerHTML = games.map(function (g) {
           return '<li class="flex items-center justify-between py-2 text-xs">' +
@@ -1297,6 +1379,7 @@
         if (locations.indexOf(loc) === -1) {
           locations.push(loc);
           safeWrite(STORAGE_KEY_LOCATIONS, locations);
+          if (!selectedLocation) selectedLocation = loc;
         }
         inp.value = '';
         renderLocationButtons();
@@ -1306,11 +1389,35 @@
       });
 
       document.getElementById('settingsLocationsList').addEventListener('click', function (e) {
+        var toggleBtn = e.target.closest('.toggle-primary');
+        if (toggleBtn) {
+          var targetLoc = toggleBtn.getAttribute('data-toggle-primary');
+          var idx = primaryLocations.indexOf(targetLoc);
+          if (idx !== -1) {
+            primaryLocations.splice(idx, 1);
+            showToast('Standard entfernt');
+          } else {
+            if (primaryLocations.length >= MAX_PRIMARY_LOCATIONS) {
+              showToast('Maximal 3 Standard-Orte möglich');
+              return;
+            }
+            primaryLocations.push(targetLoc);
+            showToast('Als Standard festgelegt');
+          }
+          safeWrite(STORAGE_KEY_PRIMARY_LOCATIONS, primaryLocations);
+          renderLocationButtons();
+          renderSettings();
+          return;
+        }
+
         var btn = e.target.closest('.rm-loc');
         if (!btn) return;
         var loc = btn.getAttribute('data-rm-loc');
         locations = locations.filter(function (l) { return l !== loc; });
+        primaryLocations = primaryLocations.filter(function (l) { return l !== loc; });
         safeWrite(STORAGE_KEY_LOCATIONS, locations);
+        safeWrite(STORAGE_KEY_PRIMARY_LOCATIONS, primaryLocations);
+        if (selectedLocation === loc) selectedLocation = primaryLocations[0] || locations[0] || '';
         renderLocationButtons();
         syncLocationFilters();
         renderSettings();
@@ -1340,14 +1447,17 @@
       });
 
       document.getElementById('resetAllBtn').addEventListener('click', function () {
-        openConfirm('Alle Daten zurücksetzen?', 'Alle Einträge werden gelöscht und die Spielerliste wird geleert.', function () {
+        openConfirm('Alle Daten zurücksetzen?', 'Alle Einträge, Spieler und Orte werden gelöscht.', function () {
           players = [];
-          locations = DEFAULT_LOCATIONS.slice();
+          locations = [];
+          primaryLocations = [];
           games = DEFAULT_GAMES.slice();
           entries = [];
           selectedPlayer = '';
+          selectedLocation = '';
           safeWrite(STORAGE_KEY_PLAYERS, players);
           safeWrite(STORAGE_KEY_LOCATIONS, locations);
+          safeWrite(STORAGE_KEY_PRIMARY_LOCATIONS, primaryLocations);
           safeWrite(STORAGE_KEY_GAMES, games);
           safeWrite(STORAGE_KEY_ENTRIES, entries);
           renderPlayerChips();
