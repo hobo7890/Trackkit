@@ -666,6 +666,21 @@
             </div>
             <div id="singleGroupLeaderboard" class="divide-y divide-zinc-800/80"></div>
           </div>
+          <!-- Sessions / Aktivitäten in dieser Gruppe -->
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-medium text-zinc-100">Sessions & Aktivitäten</h2>
+                <p class="text-[11px] text-zinc-500">Nur Einträge aus diesen Sessions zählen in dieser Gruppe.</p>
+              </div>
+              <button type="button" id="openNewSessionModalBtn"
+                class="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/25">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                <span>Session starten</span>
+              </button>
+            </div>
+            <div id="groupSessionsList" class="space-y-2"></div>
+          </div>
         </section>
 
         <!-- TAB 5: VERWALTEN -->
@@ -919,6 +934,58 @@
         <button type="button" id="closeGroupInviteModalFooterBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Fertig</button>
       </div>
     </div>
+  </div>
+
+  <!-- New Group Session Modal -->
+  <div id="newGroupSessionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <form id="newGroupSessionForm" class="w-full max-w-sm rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl space-y-4">
+      <div>
+        <h3 class="text-sm font-semibold text-zinc-100">Neue Session starten</h3>
+        <p class="mt-0.5 text-[11px] text-zinc-500">z.B. „Freitag Abend“, „Casino-Trip“, „Blackjack-Runde“</p>
+      </div>
+      <input id="newSessionTitleInput" type="text" required placeholder="Session-Name…" autocomplete="off"
+        class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelNewSessionBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Abbrechen</button>
+        <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400">Starten</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Quick Entry in Group Session Modal -->
+  <div id="groupSessionEntryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <form id="groupSessionEntryForm" class="w-full max-w-sm rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl space-y-3.5">
+      <div>
+        <h3 id="gsEntryModalTitle" class="text-sm font-semibold text-zinc-100">Eintrag in Session</h3>
+        <p class="mt-0.5 text-[11px] text-zinc-500">Wird in der Gruppe & in deinem privaten Verlauf gespeichert.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="space-y-1">
+          <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Einzahlung</label>
+          <input id="gsEntryAmount" type="number" step="0.01" min="0.01" required placeholder="50"
+            class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+        </div>
+        <div class="space-y-1">
+          <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Auszahlung (opt.)</label>
+          <input id="gsEntryResult" type="number" step="0.01" min="0" placeholder="0"
+            class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Anbieter</label>
+        <input id="gsEntryLocation" type="text" required placeholder="z.B. Spielbank, Stake…"
+          class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+      </div>
+      <div class="space-y-1">
+        <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Spiel (optional)</label>
+        <input id="gsEntryNote" type="text" placeholder="z.B. Blackjack, Roulette…"
+          class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="cancelGsEntryBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Abbrechen</button>
+        <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400">Speichern</button>
+      </div>
+    </form>
   </div>
 
   <!-- Toast -->
@@ -1188,6 +1255,8 @@
             note: row.note || '',
             result: row.result !== null && row.result !== undefined ? Number(row.result) : null,
             splitGroupId: row.split_group_id || null,
+            groupId: row.group_id || null,
+            groupSessionId: row.group_session_id || null,
             timestamp: row.timestamp
           };
         });
@@ -2324,6 +2393,8 @@
       var groupMembersMap = {};        // { groupId: [user_id, ...] } nur 'accepted'
       var groupPendingInvitesMap = {}; // { groupId: [user_id, ...] } nur 'pending'
       var myPendingGroupInvites = [];  // offene Einladungen an mich
+      var groupSessionsMap = {}; // { groupId: [session, ...] }
+      var activeSessionIdForEntry = null;
       var activeGroupId = null;
       var selectedInviteFriendIds = [];
 
@@ -2356,6 +2427,12 @@
             grpBadgeDesk.classList.add('hidden');
           }
         }
+        var sRes = await sb.from('group_sessions').select('*').order('created_at', { ascending: false });
+        groupSessionsMap = {};
+        (sRes.data || []).forEach(function (s) {
+          if (!groupSessionsMap[s.group_id]) groupSessionsMap[s.group_id] = [];
+          groupSessionsMap[s.group_id].push(s);
+        });
       }
 
       document.getElementById('openGroupsManageBtn').addEventListener('click', function () { switchTab('groups-manage'); });
@@ -2514,7 +2591,7 @@
         if (invBtn) invBtn.classList.toggle('hidden', !isOwnerTop);
 
         var allCombined = entries.concat(friendEntries).filter(function (x) {
-          return memberIds.indexOf(x.userId) !== -1;
+          return memberIds.indexOf(x.userId) !== -1 && x.groupId === gid;
         });
 
         var gDep = 0, gRes = 0;
@@ -2560,7 +2637,7 @@
           '</div>';
         }).join('');
 
-        // Freunde für das Einlade-Pop-up vorbereiten
+        renderGroupSessions(gid);
         renderGroupInviteModalList();
       }
 
@@ -2693,6 +2770,133 @@
           switchTab('groups');
           showToast('Gruppe gelöscht');
         });
+      });
+
+      function renderGroupSessions(gid) {
+        var listEl = document.getElementById('groupSessionsList');
+        if (!listEl) return;
+        var sessions = groupSessionsMap[gid] || [];
+        if (!sessions.length) {
+          listEl.innerHTML = '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-4 text-center text-xs text-zinc-500">Noch keine Session gestartet. Klicke auf <strong>+ Session starten</strong>, um gemeinsame Einträge zu tracken.</div>';
+          return;
+        }
+        var allGroupEntries = entries.concat(friendEntries).filter(function (x) { return x.groupId === gid; });
+        listEl.innerHTML = sessions.map(function (s) {
+          var sEntries = allGroupEntries.filter(function (x) { return x.groupSessionId === s.id; });
+          var dep = 0, res = 0, base = 0;
+          sEntries.forEach(function (x) {
+            dep += Number(x.amount) || 0;
+            if (x.result !== null && x.result !== undefined) { res += Number(x.result) || 0; base += Number(x.amount) || 0; }
+          });
+          var net = res - base;
+          var netCls = net >= 0 ? 'text-emerald-300' : 'text-rose-300';
+          return '<div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-3">' +
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(s.title) + '</span>' +
+                '<span class="text-[10px] text-zinc-500">' + formatDateTime(s.created_at) + '</span>' +
+              '</div>' +
+              '<p class="mt-0.5 text-[11px] text-zinc-500">Einzahlungen: <span class="tabular-nums text-sky-400">' + formatEur(dep) + '</span> · Netto: <span class="tabular-nums ' + netCls + '">' + formatSignedEur(net) + '</span> · ' + sEntries.length + ' Einträge</p>' +
+            '</div>' +
+            '<button type="button" data-gs-add="' + escapeHtml(s.id) + '" data-gs-title="' + escapeHtml(s.title) + '" class="gs-add-entry-btn shrink-0 rounded-xl border border-zinc-800 bg-[#111115] px-3 py-1.5 text-[11px] font-semibold text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+ Eintrag</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      // Neue Session Modal
+      var newSessionModal = document.getElementById('newGroupSessionModal');
+      var newSessionForm = document.getElementById('newGroupSessionForm');
+      document.getElementById('openNewSessionModalBtn').addEventListener('click', function () {
+        document.getElementById('newSessionTitleInput').value = '';
+        newSessionModal.classList.remove('hidden');
+        newSessionModal.classList.add('flex');
+        setTimeout(function () { document.getElementById('newSessionTitleInput').focus(); }, 50);
+      });
+      document.getElementById('cancelNewSessionBtn').addEventListener('click', function () {
+        newSessionModal.classList.add('hidden');
+        newSessionModal.classList.remove('flex');
+      });
+      newSessionForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!currentUser || !activeGroupId) return;
+        var title = (document.getElementById('newSessionTitleInput').value || '').trim();
+        if (!title) return;
+        var ins = await sb.from('group_sessions').insert({
+          group_id: activeGroupId,
+          created_by: currentUser.id,
+          title: title
+        }).select().single();
+        if (ins.error) { showToast('Fehler: ' + ins.error.message); return; }
+        newSessionModal.classList.add('hidden');
+        newSessionModal.classList.remove('flex');
+        await loadGroups();
+        renderGroupDetail(activeGroupId);
+        showToast('Session gestartet');
+      });
+
+      // Eintrag in Session Modal
+      var gsEntryModal = document.getElementById('groupSessionEntryModal');
+      var gsEntryForm = document.getElementById('groupSessionEntryForm');
+      document.getElementById('groupSessionsList').addEventListener('click', function (e) {
+        var btn = e.target.closest('.gs-add-entry-btn');
+        if (!btn) return;
+        activeSessionIdForEntry = btn.getAttribute('data-gs-add');
+        document.getElementById('gsEntryModalTitle').textContent = 'Eintrag · ' + btn.getAttribute('data-gs-title');
+        document.getElementById('gsEntryAmount').value = '';
+        document.getElementById('gsEntryResult').value = '';
+        document.getElementById('gsEntryLocation').value = primaryLocations[0] || locations[0] || '';
+        document.getElementById('gsEntryNote').value = '';
+        gsEntryModal.classList.remove('hidden');
+        gsEntryModal.classList.add('flex');
+      });
+      document.getElementById('cancelGsEntryBtn').addEventListener('click', function () {
+        gsEntryModal.classList.add('hidden');
+        gsEntryModal.classList.remove('flex');
+      });
+      gsEntryForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!currentUser || !activeGroupId || !activeSessionIdForEntry) return;
+        var amount = parseFloat(document.getElementById('gsEntryAmount').value);
+        if (isNaN(amount) || amount <= 0) { showToast('Bitte Betrag eingeben'); return; }
+        var rawRes = document.getElementById('gsEntryResult').value.trim();
+        var result = rawRes === '' ? null : parseFloat(rawRes);
+        var loc = (document.getElementById('gsEntryLocation').value || '').trim() || 'Session';
+        var note = (document.getElementById('gsEntryNote').value || '').trim();
+        var pName = (myProfile && myProfile.display_name) || players[0] || 'Ich';
+
+        var res = await sb.from('entries').insert({
+          user_id: currentUser.id,
+          player_name: pName,
+          type: 'deposit',
+          amount: roundCents(amount),
+          location_name: loc,
+          note: note,
+          result: result !== null ? roundCents(result) : null,
+          group_id: activeGroupId,
+          group_session_id: activeSessionIdForEntry,
+          timestamp: new Date().toISOString()
+        }).select().single();
+        if (res.error) { showToast('Fehler: ' + res.error.message); return; }
+
+        entries.unshift({
+          id: res.data.id,
+          userId: res.data.user_id,
+          player: res.data.player_name,
+          type: res.data.type,
+          amount: Number(res.data.amount),
+          location: res.data.location_name,
+          note: res.data.note || '',
+          result: res.data.result !== null ? Number(res.data.result) : null,
+          splitGroupId: res.data.split_group_id || null,
+          groupId: res.data.group_id || null,
+          groupSessionId: res.data.group_session_id || null,
+          timestamp: res.data.timestamp
+        });
+
+        gsEntryModal.classList.add('hidden');
+        gsEntryModal.classList.remove('flex');
+        renderGroupDetail(activeGroupId);
+        showToast('Gespeichert (Gruppe & privat)');
       });
 
       var LS_LANG = 'trackkit_lang_v1';
