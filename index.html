@@ -218,6 +218,19 @@
 
       <!-- TAB 1: EINTRAGEN (Default Start Screen) -->
       <section id="tab-add" class="tab-panel">
+
+<!-- Modus-Umschalter: Einzel | Split -->
+        <div class="mb-4 flex justify-center md:justify-start">
+          <div class="inline-flex rounded-full border border-zinc-800 bg-[#111115]/95 p-1">
+            <button type="button" id="modeSingleBtn" class="active-emerald rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-300">
+              Einzel
+            </button>
+            <button type="button" id="modeSplitBtn" class="rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">
+              Split (Gruppe)
+            </button>
+          </div>
+        </div>
+
         <form id="entryForm" class="flex flex-col space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6 md:min-h-[calc(100vh-4rem)] md:space-y-0 md:rounded-3xl md:border-zinc-800/70 md:bg-[#111115]/90 md:p-10" novalidate autocomplete="off">
 
           <!-- Spieler (Chips) -->
@@ -336,6 +349,94 @@
             </button>
           </div>
         </form>
+
+<!-- SPLIT-MASKE (Eigenständig, standardmäßig versteckt) -->
+        <form id="splitForm" class="hidden flex-col space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6 md:min-h-[calc(100vh-8rem)] md:space-y-0 md:rounded-3xl md:border-zinc-800/70 md:bg-[#111115]/90 md:p-10" novalidate autocomplete="off">
+
+          <!-- 1. Spieler auswählen (2 oder mehr) -->
+          <div class="space-y-2 md:border-b md:border-zinc-800/70 md:pb-6">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spieler (mind. 2 wählen)</label>
+              <span id="splitPlayerCountBadge" class="text-[11px] font-medium text-emerald-400">0 gewählt</span>
+            </div>
+            <div id="splitPlayerChips" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- 2. Gesamtbetrag -->
+          <div class="space-y-2 md:flex md:flex-col md:items-center md:border-b md:border-zinc-800/70 md:py-8">
+            <label for="splitTotalAmount" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamtbetrag im Topf</label>
+            <div class="grid grid-cols-2 gap-2.5 md:order-3 md:mt-4 md:flex md:flex-wrap md:justify-center md:gap-2">
+              <button type="button" data-split-preset="50" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">50 €</button>
+              <button type="button" data-split-preset="100" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">100 €</button>
+              <button type="button" data-split-preset="150" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">150 €</button>
+              <button type="button" data-split-preset="200" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">200 €</button>
+            </div>
+            <div class="relative md:order-2 md:mt-2 md:w-full md:max-w-xs">
+              <input id="splitTotalAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="z. B. 100"
+                class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:pr-0 md:text-center md:text-6xl md:font-bold md:tracking-tight md:placeholder-zinc-700" />
+              <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-6 md:top-5 md:translate-y-0 md:text-2xl md:text-zinc-500">€</span>
+            </div>
+          </div>
+
+          <!-- 3. Split-Verteilung (Schieberegler) -->
+          <div class="space-y-3 md:border-b md:border-zinc-800/70 md:py-6">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Aufteilung</label>
+              <button type="button" id="splitResetEqualBtn" class="text-[11px] font-medium text-emerald-400 hover:text-emerald-300">Gleichmäßig teilen</button>
+            </div>
+            <div id="splitSlidersContainer" class="space-y-3 rounded-xl border border-zinc-800/80 bg-[#0a0a0c]/70 p-4 text-xs text-zinc-400">
+              Bitte oben mindestens 2 Spieler auswählen.
+            </div>
+          </div>
+
+          <!-- 4. Anbieter (Standard + Mehr-Button) -->
+          <div class="space-y-2 md:border-b md:border-zinc-800/70 md:py-6">
+            <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anbieter</label>
+            <div id="splitPrimaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
+
+            <button type="button" id="splitToggleMoreLocationsBtn"
+              class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 md:mx-auto md:w-auto md:rounded-full md:bg-transparent md:px-4 md:py-1.5">
+              <span id="splitToggleMoreLocationsLabel">Mehr</span>
+              <svg id="splitToggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+
+            <div id="splitSecondaryLocationsBox" class="hidden pt-1">
+              <div id="splitSecondaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
+            </div>
+          </div>
+
+          <!-- 5. Spiel & Gesamt-Ergebnis -->
+          <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
+            <div class="space-y-2">
+              <label for="splitNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
+              <input id="splitNote" type="text" autocomplete="off" placeholder="z. B. Blackjack, Book of Ra…"
+                class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
+            </div>
+            <div class="space-y-2">
+              <label for="splitTotalResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Ergebnis (optional)</label>
+              <div class="flex items-center gap-3">
+                <div class="relative flex-1">
+                  <input id="splitTotalResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z. B. 140"
+                    class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
+                  <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-0">€</span>
+                </div>
+                <button type="button" id="splitResultZeroBtn"
+                  class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-4 py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5">
+                  0 €
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Speichern -->
+          <div class="md:mt-auto md:pt-4">
+            <button type="submit" id="submitSplitBtn"
+              class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/30 md:bg-emerald-500 md:text-zinc-950 md:hover:bg-emerald-400">
+              Split speichern
+            </button>
+          </div>
+        </form>
+
       </section>
 
       <!-- TAB 2: VERLAUF (Chronological Feed - Deposits Only) -->
@@ -1522,6 +1623,261 @@ primaryLocationBtnsEl.className = 'grid gap-2.5 ' + gridColsClass + ' md:flex md
       syncLocationFilters();
       document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
         btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === 'add');
+      });
+      // --- MODULARES SPLIT-FEATURE (einfach entfernbar) ---
+      var modeSingleBtn = document.getElementById('modeSingleBtn');
+      var modeSplitBtn = document.getElementById('modeSplitBtn');
+      var splitForm = document.getElementById('splitForm');
+      var splitPlayerChipsEl = document.getElementById('splitPlayerChips');
+      var splitPlayerCountBadge = document.getElementById('splitPlayerCountBadge');
+      var splitTotalAmountInput = document.getElementById('splitTotalAmount');
+      var splitSlidersContainer = document.getElementById('splitSlidersContainer');
+      var splitResetEqualBtn = document.getElementById('splitResetEqualBtn');
+      var splitPrimaryLocationChipsEl = document.getElementById('splitPrimaryLocationChips');
+      var splitToggleMoreLocationsBtn = document.getElementById('splitToggleMoreLocationsBtn');
+      var splitToggleMoreLocationsLabel = document.getElementById('splitToggleMoreLocationsLabel');
+      var splitToggleMoreLocationsChevron = document.getElementById('splitToggleMoreLocationsChevron');
+      var splitSecondaryLocationsBoxEl = document.getElementById('splitSecondaryLocationsBox');
+      var splitSecondaryLocationChipsEl = document.getElementById('splitSecondaryLocationChips');
+      var splitMoreLocationsOpen = false;
+      var splitNoteInput = document.getElementById('splitNote');
+      var splitTotalResultInput = document.getElementById('splitTotalResult');
+      var splitResultZeroBtn = document.getElementById('splitResultZeroBtn');
+
+      var splitSelectedPlayers = [];
+      var splitShares = {}; // { playerName: weightPercentage }
+      var splitSelectedLocation = primaryLocations[0] || locations[0] || '';
+
+      function setEntryMode(mode) {
+        var isSplit = mode === 'split';
+        entryForm.classList.toggle('hidden', isSplit);
+        splitForm.classList.toggle('hidden', !isSplit);
+        splitForm.classList.toggle('flex', isSplit);
+        modeSingleBtn.classList.toggle('active-emerald', !isSplit);
+        modeSplitBtn.classList.toggle('active-emerald', isSplit);
+        if (isSplit) {
+          if (!splitSelectedLocation || locations.indexOf(splitSelectedLocation) === -1) {
+            splitSelectedLocation = primaryLocations[0] || locations[0] || '';
+          }
+          renderSplitUI();
+        }
+      }
+
+      modeSingleBtn.addEventListener('click', function () { setEntryMode('single'); });
+      modeSplitBtn.addEventListener('click', function () { setEntryMode('split'); });
+
+      function resetSplitEqual() {
+        splitShares = {};
+        if (!splitSelectedPlayers.length) return;
+        var equal = 100 / splitSelectedPlayers.length;
+        splitSelectedPlayers.forEach(function (p) { splitShares[p] = equal; });
+      }
+
+      function renderSplitUI() {
+        // Spieler-Chips
+        splitPlayerCountBadge.textContent = splitSelectedPlayers.length + ' gewählt';
+        if (!players.length) {
+          splitPlayerChipsEl.innerHTML = '<span class="text-xs text-zinc-500">Noch keine Spieler angelegt.</span>';
+        } else {
+          splitPlayerChipsEl.innerHTML = players.map(function (p) {
+            var active = splitSelectedPlayers.indexOf(p) !== -1
+              ? 'active-emerald'
+              : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
+            return '<button type="button" data-split-player="' + escapeHtml(p) + '" class="split-p-chip rounded-full border px-3.5 py-2 text-xs font-semibold ' + active + '">' + escapeHtml(p) + '</button>';
+          }).join('');
+        }
+
+        // Anbieter-Chips (Standard + Mehr-Button)
+        if (!locations.length) {
+          splitPrimaryLocationChipsEl.innerHTML = '<span class="text-xs text-zinc-500">Noch keine Anbieter angelegt.</span>';
+          splitToggleMoreLocationsBtn.classList.add('hidden');
+          splitSecondaryLocationsBoxEl.classList.add('hidden');
+        } else {
+          var activeSplitPrimaries = primaryLocations.filter(function (l) {
+            return locations.indexOf(l) !== -1;
+          }).slice(0, MAX_PRIMARY_LOCATIONS);
+
+          var extraSplitLocs = locations.filter(function (l) {
+            return activeSplitPrimaries.indexOf(l) === -1;
+          });
+
+          splitPrimaryLocationChipsEl.innerHTML = activeSplitPrimaries.map(function (l) {
+            var active = l === splitSelectedLocation
+              ? 'active-emerald'
+              : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
+            return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip rounded-full border px-4 py-2 text-xs font-semibold ' + active + '">' + escapeHtml(l) + '</button>';
+          }).join('');
+
+          if (extraSplitLocs.length === 0) {
+            splitToggleMoreLocationsBtn.classList.add('hidden');
+            splitSecondaryLocationsBoxEl.classList.add('hidden');
+          } else if (activeSplitPrimaries.length === 0) {
+            splitToggleMoreLocationsBtn.classList.add('hidden');
+            splitSecondaryLocationsBoxEl.classList.remove('hidden');
+          } else {
+            splitToggleMoreLocationsBtn.classList.remove('hidden');
+            splitSecondaryLocationsBoxEl.classList.toggle('hidden', !splitMoreLocationsOpen);
+            splitToggleMoreLocationsChevron.style.transform = splitMoreLocationsOpen ? 'rotate(180deg)' : '';
+            splitToggleMoreLocationsLabel.textContent = splitMoreLocationsOpen ? 'Weniger' : 'Mehr';
+          }
+
+          splitSecondaryLocationChipsEl.innerHTML = extraSplitLocs.map(function (l) {
+            var active = l === splitSelectedLocation
+              ? 'active-emerald'
+              : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
+            return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip rounded-full border px-3.5 py-1.5 text-xs font-medium ' + active + '">' + escapeHtml(l) + '</button>';
+          }).join('');
+        }
+
+        renderSplitSliders();
+      }
+
+      function renderSplitSliders() {
+        var total = parseFloat(splitTotalAmountInput.value) || 0;
+        if (splitSelectedPlayers.length < 2) {
+          splitSlidersContainer.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte oben mindestens 2 Spieler auswählen.</div>';
+          return;
+        }
+
+        // 2 Spieler: Ein einziger eleganter Dual-Slider
+        if (splitSelectedPlayers.length === 2) {
+          var p1 = splitSelectedPlayers[0];
+          var p2 = splitSelectedPlayers[1];
+          var pct1 = Math.round(splitShares[p1] !== undefined ? splitShares[p1] : 50);
+          var pct2 = 100 - pct1;
+          var amt1 = (total * pct1) / 100;
+          var amt2 = (total * pct2) / 100;
+
+          splitSlidersContainer.innerHTML =
+            '<div class="flex items-center justify-between text-xs font-semibold">' +
+              '<span class="text-emerald-300">' + escapeHtml(p1) + ': ' + formatEur(amt1) + ' (' + pct1 + '%)</span>' +
+              '<span class="text-zinc-200">' + escapeHtml(p2) + ': ' + formatEur(amt2) + ' (' + pct2 + '%)</span>' +
+            '</div>' +
+            '<input type="range" id="splitTwoSlider" min="0" max="100" step="1" value="' + pct1 + '" class="w-full accent-emerald-500 cursor-pointer" />';
+
+          document.getElementById('splitTwoSlider').addEventListener('input', function (e) {
+            var v = Number(e.target.value);
+            splitShares[p1] = v;
+            splitShares[p2] = 100 - v;
+            renderSplitSliders();
+          });
+          return;
+        }
+
+        // 3+ Spieler: Individuelle Regler mit Normalisierung auf 100%
+        var sum = splitSelectedPlayers.reduce(function (acc, p) { return acc + (splitShares[p] || 0); }, 0) || 1;
+        splitSlidersContainer.innerHTML = splitSelectedPlayers.map(function (p) {
+          var normPct = ((splitShares[p] || 0) / sum) * 100;
+          var amt = (total * normPct) / 100;
+          return (
+            '<div class="space-y-1">' +
+              '<div class="flex justify-between text-xs">' +
+                '<span class="font-medium text-zinc-200">' + escapeHtml(p) + '</span>' +
+                '<span class="tabular-nums text-emerald-300">' + formatEur(amt) + ' (' + normPct.toFixed(0) + '%)</span>' +
+              '</div>' +
+              '<input type="range" data-sp-slider="' + escapeHtml(p) + '" min="0" max="100" step="1" value="' + Math.round(splitShares[p] || 0) + '" class="split-multi-slider w-full accent-emerald-500 cursor-pointer" />' +
+            '</div>'
+          );
+        }).join('');
+
+        splitSlidersContainer.querySelectorAll('.split-multi-slider').forEach(function (inp) {
+          inp.addEventListener('input', function (e) {
+            var name = e.target.getAttribute('data-sp-slider');
+            splitShares[name] = Number(e.target.value);
+            renderSplitSliders();
+          });
+        });
+      }
+
+      splitPlayerChipsEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('.split-p-chip');
+        if (!btn) return;
+        var p = btn.getAttribute('data-split-player');
+        var idx = splitSelectedPlayers.indexOf(p);
+        if (idx === -1) splitSelectedPlayers.push(p);
+        else splitSelectedPlayers.splice(idx, 1);
+        resetSplitEqual();
+        renderSplitUI();
+      });
+
+      function handleSplitLocationClick(e) {
+        var btn = e.target.closest('.split-loc-chip');
+        if (!btn) return;
+        splitSelectedLocation = btn.getAttribute('data-split-loc');
+        renderSplitUI();
+      }
+      splitPrimaryLocationChipsEl.addEventListener('click', handleSplitLocationClick);
+      splitSecondaryLocationChipsEl.addEventListener('click', handleSplitLocationClick);
+
+      splitToggleMoreLocationsBtn.addEventListener('click', function () {
+        splitMoreLocationsOpen = !splitMoreLocationsOpen;
+        renderSplitUI();
+      });
+
+      document.querySelectorAll('.split-quick-amt').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          splitTotalAmountInput.value = btn.getAttribute('data-split-preset');
+          renderSplitSliders();
+        });
+      });
+
+      splitTotalAmountInput.addEventListener('input', renderSplitSliders);
+      splitResetEqualBtn.addEventListener('click', function () {
+        resetSplitEqual();
+        renderSplitSliders();
+      });
+
+      splitResultZeroBtn.addEventListener('click', function () {
+        splitTotalResultInput.value = splitTotalResultInput.value.trim() === '0' ? '' : '0';
+        splitResultZeroBtn.classList.toggle('active-red', splitTotalResultInput.value.trim() === '0');
+      });
+
+      splitForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (splitSelectedPlayers.length < 2) {
+          showToast('Bitte mindestens 2 Spieler wählen');
+          return;
+        }
+        if (!splitSelectedLocation) {
+          showToast('Bitte einen Anbieter wählen');
+          return;
+        }
+        var totalAmt = parseFloat(splitTotalAmountInput.value);
+        if (isNaN(totalAmt) || totalAmt <= 0) {
+          showToast('Bitte einen Gesamtbetrag eingeben');
+          return;
+        }
+        var rawRes = splitTotalResultInput.value.trim();
+        var totalRes = rawRes === '' ? null : parseFloat(rawRes);
+        var noteBase = (splitNoteInput.value || '').trim();
+        var note = noteBase ? noteBase + ' (Split)' : 'Split';
+        var ts = new Date().toISOString();
+        var sum = splitSelectedPlayers.reduce(function (acc, p) { return acc + (splitShares[p] || 0); }, 0) || 1;
+
+        splitSelectedPlayers.forEach(function (p, i) {
+          var ratio = (splitShares[p] || 0) / sum;
+          var pAmt = Math.round(totalAmt * ratio * 100) / 100;
+          var pRes = totalRes !== null ? Math.round(totalRes * ratio * 100) / 100 : null;
+          entries.unshift({
+            id: 'e_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+            player: p,
+            type: 'deposit',
+            amount: pAmt,
+            location: splitSelectedLocation,
+            note: note,
+            result: pRes,
+            timestamp: ts
+          });
+        });
+
+        safeWrite(STORAGE_KEY_ENTRIES, entries);
+        splitTotalAmountInput.value = '';
+        splitTotalResultInput.value = '';
+        splitNoteInput.value = '';
+        splitResultZeroBtn.classList.remove('active-red');
+        resetSplitEqual();
+        renderSplitSliders();
+        showToast('Split gespeichert');
       });
     });
   </script>
