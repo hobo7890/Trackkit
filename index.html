@@ -8,14 +8,10 @@
   <meta name="theme-color" content="#0a0a0c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <!-- Favicon & Handy-App-Icon -->
   <link rel="icon" type="image/jpeg" href="./icon.jpeg" />
   <link rel="apple-touch-icon" href="./icon.jpeg" />
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -36,7 +32,6 @@
       0% { background-position: 0px 0px; }
       100% { background-position: 700px 394px; }
     }
-
     body {
       background-color: #0a0a0c;
       background-image: url('./monogramm_bg_trackkit.jpeg');
@@ -49,110 +44,48 @@
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
-
-    /* Unified Active State: Emerald Green */
     .active-emerald {
       border-color: #10b981 !important;
       background-color: rgba(16, 185, 129, 0.2) !important;
       color: #6ee7b7 !important;
     }
-
-    /* Red Active State (ONLY for the 0 € result button) */
     .active-red {
       border-color: #ef4444 !important;
       background-color: rgba(239, 68, 68, 0.2) !important;
       color: #f87171 !important;
     }
-
-    /* Subtle tactile button feedback */
     button {
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
                   background-color 0.18s ease,
                   border-color 0.18s ease,
                   color 0.18s ease;
     }
-    button:active {
-      transform: scale(0.97);
-    }
-
-    /* Minimalist dark scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0a0a0c;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #27272a;
-      border-radius: 9999px;
-    }
-
-    /* Hide number input arrows */
+    button:active { transform: scale(0.97); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0a0c; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
     input[type='number']::-webkit-inner-spin-button,
-    input[type='number']::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type='number'] {
-      -moz-appearance: textfield;
-      appearance: textfield;
-    }
-
-    /* Edel directional slide transitions for tabs */
-    @keyframes slideInRight {
-      from { opacity: 0; transform: translateX(22px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes slideInLeft {
-      from { opacity: 0; transform: translateX(-22px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    .tab-slide-right {
-      animation: slideInRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .tab-slide-left {
-      animation: slideInLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Staggered fade-up for feed entries */
-    @keyframes itemRise {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .feed-item-anim {
-      opacity: 0;
-      animation: itemRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Safe area bottom padding for iOS */
-    .pb-safe {
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-    }
-
-    /* Desktop Open Canvas Pill Styling (Mobile stays untouched) */
+    input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: translateX(0); } }
+    .tab-slide-right { animation: slideInRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .tab-slide-left { animation: slideInLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes itemRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .feed-item-anim { opacity: 0; animation: itemRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
     @media (min-width: 768px) {
-      #playerChips button,
-      #primaryLocationBtns button,
-      #secondaryLocationChips button {
-        border-radius: 9999px;
-      }
+      #playerChips button, #primaryLocationBtns button, #secondaryLocationChips button { border-radius: 9999px; }
     }
-
-    /* Respect user reduced motion preference */
     @media (prefers-reduced-motion: reduce) {
       body { animation: none; }
-      .tab-slide-right, .tab-slide-left, .feed-item-anim {
-        animation: none;
-        opacity: 1;
-        transform: none;
-      }
+      .tab-slide-right, .tab-slide-left, .feed-item-anim { animation: none; opacity: 1; transform: none; }
     }
   </style>
 </head>
 <body class="min-h-screen text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- AUTH SCREEN (visible when logged out) -->
+  <!-- AUTH SCREEN -->
   <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0c]/95 p-4 backdrop-blur-md">
     <div class="w-full max-w-sm rounded-3xl border border-zinc-800 bg-[#111115] p-6 shadow-2xl sm:p-8">
       <div class="flex flex-col items-center text-center">
@@ -160,51 +93,35 @@
         <h1 class="mt-4 text-xl font-semibold tracking-tight text-zinc-100">Trackkit</h1>
         <p class="mt-1 text-xs text-zinc-500">Dein privater Gambling-Tracker</p>
       </div>
-
-      <!-- Auth Mode Toggle -->
       <div class="mt-6 grid grid-cols-2 rounded-full border border-zinc-800 bg-[#0a0a0c] p-1">
-        <button type="button" id="authTabLogin" class="active-emerald rounded-full border border-transparent py-1.5 text-xs font-semibold text-zinc-300">
-          Anmelden
-        </button>
-        <button type="button" id="authTabRegister" class="rounded-full border border-transparent py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">
-          Registrieren
-        </button>
+        <button type="button" id="authTabLogin" class="active-emerald rounded-full border border-transparent py-1.5 text-xs font-semibold text-zinc-300">Anmelden</button>
+        <button type="button" id="authTabRegister" class="rounded-full border border-transparent py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">Registrieren</button>
       </div>
-
       <form id="authForm" class="mt-5 space-y-3.5" novalidate>
         <div id="authNameWrap" class="hidden space-y-1.5">
           <label for="authName" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anzeigename</label>
-          <input id="authName" type="text" placeholder="z.B. Luis"
-            class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+          <input id="authName" type="text" placeholder="z.B. Luis" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
         </div>
         <div class="space-y-1.5">
           <label for="authEmail" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">E-Mail</label>
-          <input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.de" required
-            class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+          <input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.de" required class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
         </div>
         <div class="space-y-1.5">
           <label for="authPassword" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Passwort</label>
-          <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mind. 6 Zeichen" required
-            class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mind. 6 Zeichen" required class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
         </div>
-
         <p id="authError" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></p>
         <p id="authSuccess" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300"></p>
-
-        <button type="submit" id="authSubmitBtn"
-          class="w-full rounded-xl border border-emerald-500 bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400">
-          Anmelden
-        </button>
+        <button type="submit" id="authSubmitBtn" class="w-full rounded-xl border border-emerald-500 bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400">Anmelden</button>
       </form>
     </div>
   </div>
 
-  <!-- APP SHELL (hidden until logged in) -->
+  <!-- APP SHELL -->
   <div id="appShell" class="hidden">
 
-    <!-- Desktop Left Sidebar (visible from md breakpoint) -->
+    <!-- Desktop Left Sidebar -->
     <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-zinc-800/90 bg-[#0a0a0c]/90 px-4 py-6 backdrop-blur-xl md:flex">
-      <!-- Top: Large Brand Icon + Name -->
       <div class="flex items-center gap-3 px-1">
         <img src="./icon.jpeg" alt="Trackkit Logo" class="h-12 w-12 shrink-0 rounded-2xl border border-zinc-800 object-cover shadow-lg" />
         <div class="min-w-0">
@@ -213,7 +130,6 @@
         </div>
       </div>
 
-      <!-- Middle: 4 Navigation Tabs -->
       <nav class="mt-8 flex flex-col gap-1.5" aria-label="Hauptnavigation">
         <button type="button" data-tab="add" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
@@ -227,33 +143,36 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
           <span>Übersicht</span>
         </button>
+        <button type="button" data-tab="friends" class="nav-btn flex w-full items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+          <span class="flex items-center gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Freunde</span>
+          </span>
+          <span id="friendRequestBadgeDesktop" class="hidden rounded-full border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">0</span>
+        </button>
         <button type="button" data-tab="settings" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
           <span>Verwalten</span>
         </button>
       </nav>
 
-      <!-- Bottom: User Account + Logout -->
       <div class="mt-auto space-y-2 pt-4">
         <div class="flex items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-[#111115]/90 px-3.5 py-2.5">
           <div class="flex min-w-0 items-center gap-2.5">
             <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"></span>
             <span id="sidebarUserName" class="truncate text-xs font-medium text-zinc-200">Account</span>
           </div>
-          <button type="button" id="logoutBtnDesktop" class="shrink-0 text-[11px] font-medium text-zinc-500 hover:text-rose-300" title="Abmelden">
-            Logout
-          </button>
+          <button type="button" id="logoutBtnDesktop" class="shrink-0 text-[11px] font-medium text-zinc-500 hover:text-rose-300">Logout</button>
         </div>
       </div>
     </aside>
 
-    <!-- Main App Wrapper (Offset right on Desktop for Sidebar) -->
+    <!-- Main App Wrapper -->
     <div class="flex min-h-screen flex-col pb-24 md:pb-0 md:pl-64">
 
-      <!-- Mobile Top Header (hidden on Desktop) -->
+      <!-- Mobile Top Header -->
       <header class="sticky top-0 z-30 w-full border-b border-zinc-800/90 bg-[#0a0a0c]/85 px-4 py-3 backdrop-blur-xl md:hidden">
         <div class="flex items-center justify-between gap-3">
-          <!-- Brand -->
           <div class="flex items-center gap-2.5">
             <img src="./icon.jpeg" alt="Trackkit Logo" class="h-8 w-8 rounded-xl border border-zinc-800 object-cover" />
             <div>
@@ -261,8 +180,6 @@
               <p id="mobileUserName" class="text-[11px] text-zinc-500">Gambling-Tracker</p>
             </div>
           </div>
-
-          <!-- Mobile Logout Button -->
           <button type="button" id="logoutBtnMobile" class="flex items-center gap-1.5 rounded-full border border-zinc-800 bg-[#111115]/90 px-3 py-1 text-[11px] font-medium text-zinc-300 hover:border-rose-500/40 hover:text-rose-300">
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
             <span>Logout</span>
@@ -270,51 +187,36 @@
         </div>
       </header>
 
-      <!-- Main Content (Spacious & Centered on Desktop, 100% on Mobile) -->
       <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-5 md:px-10 md:py-8 lg:px-12">
 
-        <!-- TAB 1: EINTRAGEN (Default Start Screen) -->
+        <!-- TAB 1: EINTRAGEN -->
         <section id="tab-add" class="tab-panel">
-
-          <!-- Modus-Umschalter: Einzel | Split -->
           <div class="mb-4 flex justify-center md:justify-start">
             <div class="inline-flex rounded-full border border-zinc-800 bg-[#111115]/95 p-1">
-              <button type="button" id="modeSingleBtn" class="active-emerald rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-300">
-                Einzel
-              </button>
-              <button type="button" id="modeSplitBtn" class="rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">
-                Split-Balance
-              </button>
+              <button type="button" id="modeSingleBtn" class="active-emerald rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-300">Einzel</button>
+              <button type="button" id="modeSplitBtn" class="rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">Split-Balance</button>
             </div>
           </div>
 
           <form id="entryForm" class="flex flex-col space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6 md:min-h-[calc(100vh-4rem)] md:space-y-0 md:rounded-3xl md:border-zinc-800/70 md:bg-[#111115]/90 md:p-10" novalidate autocomplete="off">
-
-            <!-- Spieler (Chips) -->
             <div class="space-y-2 md:border-b md:border-zinc-800/70 md:pb-6">
               <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spieler</label>
               <div id="playerChips" class="flex flex-wrap gap-2"></div>
               <div id="noPlayersHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
                 <span>Noch keine Spieler angelegt.</span>
-                <button type="button" id="goToSettingsPlayersBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
-                  Jetzt anlegen
-                </button>
+                <button type="button" id="goToSettingsPlayersBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">Jetzt anlegen</button>
               </div>
               <input type="hidden" id="entryPlayer" />
             </div>
 
-            <!-- Buchungsart (ONLY Einzahlung on Mobile, hidden on Desktop for clean Open Canvas) -->
             <div class="space-y-2 md:hidden">
               <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Buchungsart</label>
               <div class="grid grid-cols-1">
-                <button type="button" data-type="deposit" class="type-btn active-emerald w-full rounded-xl border py-2.5 text-xs font-semibold">
-                  Einzahlung
-                </button>
+                <button type="button" data-type="deposit" class="type-btn active-emerald w-full rounded-xl border py-2.5 text-xs font-semibold">Einzahlung</button>
               </div>
               <input type="hidden" id="entryType" value="deposit" />
             </div>
 
-            <!-- Betrag -->
             <div class="space-y-2 md:flex md:flex-col md:items-center md:border-b md:border-zinc-800/70 md:py-10">
               <label for="entryAmount" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Betrag</label>
               <div class="grid grid-cols-2 gap-2.5 md:order-3 md:mt-4 md:flex md:flex-wrap md:justify-center md:gap-2">
@@ -324,81 +226,57 @@
                 <button type="button" data-preset="100" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">100 €</button>
               </div>
               <div class="relative md:order-2 md:mt-2 md:w-full md:max-w-xs">
-                <input id="entryAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="25"
-                  class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:pr-0 md:text-center md:text-6xl md:font-bold md:tracking-tight md:placeholder-zinc-700" />
+                <input id="entryAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="25" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:pr-0 md:text-center md:text-6xl md:font-bold md:tracking-tight md:placeholder-zinc-700" />
                 <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-6 md:top-5 md:translate-y-0 md:text-2xl md:text-zinc-500">€</span>
               </div>
             </div>
 
-            <!-- Anbieter -->
             <div class="space-y-2 md:border-b md:border-zinc-800/70 md:py-6">
               <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anbieter</label>
-
               <div id="noLocationsHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
                 <span>Noch keine Anbieter angelegt.</span>
-                <button type="button" id="goToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
-                  Jetzt anlegen
-                </button>
+                <button type="button" id="goToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">Jetzt anlegen</button>
               </div>
-
               <div id="primaryLocationBtns" class="hidden grid gap-2.5 md:flex md:flex-wrap md:justify-center md:gap-2"></div>
-              <button type="button" id="toggleMoreLocationsBtn"
-                class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 md:mx-auto md:w-auto md:rounded-full md:bg-transparent md:px-4 md:py-1.5">
+              <button type="button" id="toggleMoreLocationsBtn" class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 md:mx-auto md:w-auto md:rounded-full md:bg-transparent md:px-4 md:py-1.5">
                 <span id="toggleMoreLocationsLabel">Mehr</span>
                 <svg id="toggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
               </button>
-
-              <!-- Collapsible Secondary Locations -->
               <div id="secondaryLocationsBox" class="hidden space-y-2.5 pt-1">
                 <div id="secondaryLocationChips" class="flex flex-wrap gap-2"></div>
                 <div id="inlineLocBox" class="hidden flex gap-2 pt-1">
-                  <input id="inlineLocInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…"
-                    class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0" />
-                  <button type="button" id="inlineLocSaveBtn" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 md:rounded-full md:px-4">
-                    OK
-                  </button>
+                  <input id="inlineLocInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…" class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0" />
+                  <button type="button" id="inlineLocSaveBtn" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 md:rounded-full md:px-4">OK</button>
                 </div>
               </div>
               <input type="hidden" id="entryLocation" />
             </div>
 
-            <!-- Spiel & Ergebnis -->
             <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
               <div class="relative space-y-2" id="noteAutocompleteWrap">
                 <label for="entryNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
-                <input id="entryNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra, Slots…"
-                  class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
+                <input id="entryNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra, Slots…" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
                 <div id="gameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
               </div>
-
               <div class="space-y-2">
                 <label for="entryResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ergebnis der Einzahlung</label>
                 <div class="grid grid-cols-2 gap-2.5 md:flex md:items-center md:gap-3">
                   <div class="relative md:flex-1">
-                    <input id="entryResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z.B. 50"
-                      class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
+                    <input id="entryResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z.B. 50" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
                     <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-0">€</span>
                   </div>
-                  <button type="button" id="resultZeroBtn"
-                    class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:w-auto md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5 md:text-sm md:font-semibold">
-                    0 €
-                  </button>
+                  <button type="button" id="resultZeroBtn" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:w-auto md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5 md:text-sm md:font-semibold">0 €</button>
                 </div>
               </div>
             </div>
 
-            <!-- Submit Button -->
             <div class="md:mt-auto md:pt-4">
-              <button type="submit" id="submitEntryBtn"
-                class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/30 md:border-emerald-500 md:bg-emerald-500 md:text-zinc-950 md:hover:bg-emerald-400">
-                Speichern
-              </button>
+              <button type="submit" id="submitEntryBtn" class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/30 md:border-emerald-500 md:bg-emerald-500 md:text-zinc-950 md:hover:bg-emerald-400">Speichern</button>
             </div>
           </form>
 
           <!-- SPLIT-MASKE -->
           <form id="splitForm" class="hidden flex-col space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6 md:min-h-[calc(100vh-8rem)] md:space-y-0 md:rounded-3xl md:border-zinc-800/70 md:bg-[#111115]/90 md:p-10" novalidate autocomplete="off">
-
             <div class="space-y-2 md:border-b md:border-zinc-800/70 md:pb-6">
               <div class="flex items-center justify-between gap-2">
                 <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spieler (mind. 2 wählen)</label>
@@ -407,12 +285,9 @@
               <div id="splitPlayerChips" class="flex flex-wrap gap-2"></div>
               <div id="splitNoPlayersHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
                 <span>Noch keine Spieler angelegt.</span>
-                <button type="button" id="splitGoToSettingsPlayersBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
-                  Jetzt anlegen
-                </button>
+                <button type="button" id="splitGoToSettingsPlayersBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">Jetzt anlegen</button>
               </div>
             </div>
-
             <div class="space-y-2 md:flex md:flex-col md:items-center md:border-b md:border-zinc-800/70 md:py-8">
               <label for="splitTotalAmount" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamtbetrag im Topf</label>
               <div class="grid grid-cols-2 gap-2.5 md:order-3 md:mt-4 md:flex md:flex-wrap md:justify-center md:gap-2">
@@ -422,85 +297,60 @@
                 <button type="button" data-split-preset="200" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">200 €</button>
               </div>
               <div class="relative md:order-2 md:mt-2 md:w-full md:max-w-xs">
-                <input id="splitTotalAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="50"
-                  class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:pr-0 md:text-center md:text-6xl md:font-bold md:tracking-tight md:placeholder-zinc-700" />
+                <input id="splitTotalAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="50" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:pr-0 md:text-center md:text-6xl md:font-bold md:tracking-tight md:placeholder-zinc-700" />
                 <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-6 md:top-5 md:translate-y-0 md:text-2xl md:text-zinc-500">€</span>
               </div>
             </div>
-
             <div class="space-y-3 md:border-b md:border-zinc-800/70 md:py-6">
               <div class="flex items-center justify-between gap-2">
                 <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Aufteilung</label>
                 <button type="button" id="splitResetEqualBtn" class="text-[11px] font-medium text-emerald-400 hover:text-emerald-300">Gleichmäßig teilen</button>
               </div>
-              <div id="splitSlidersContainer" class="space-y-3 rounded-xl border border-zinc-800/80 bg-[#0a0a0c]/70 p-4 text-xs text-zinc-400">
-                Bitte oben mindestens 2 Spieler auswählen.
-              </div>
+              <div id="splitSlidersContainer" class="space-y-3 rounded-xl border border-zinc-800/80 bg-[#0a0a0c]/70 p-4 text-xs text-zinc-400">Bitte oben mindestens 2 Spieler auswählen.</div>
             </div>
-
             <div class="space-y-2 md:border-b md:border-zinc-800/70 md:py-6">
               <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anbieter</label>
               <div id="splitNoLocationsHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
                 <span>Noch keine Anbieter angelegt.</span>
-                <button type="button" id="splitGoToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
-                  Jetzt anlegen
-                </button>
+                <button type="button" id="splitGoToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">Jetzt anlegen</button>
               </div>
               <div id="splitPrimaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
-
-              <button type="button" id="splitToggleMoreLocationsBtn"
-                class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 md:mx-auto md:w-auto md:rounded-full md:bg-transparent md:px-4 md:py-1.5">
+              <button type="button" id="splitToggleMoreLocationsBtn" class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 md:mx-auto md:w-auto md:rounded-full md:bg-transparent md:px-4 md:py-1.5">
                 <span id="splitToggleMoreLocationsLabel">Mehr</span>
                 <svg id="splitToggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
               </button>
-
               <div id="splitSecondaryLocationsBox" class="hidden pt-1">
                 <div id="splitSecondaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
               </div>
             </div>
-
             <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
               <div class="relative space-y-2" id="splitNoteAutocompleteWrap">
                 <label for="splitNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
-                <input id="splitNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra…"
-                  class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
+                <input id="splitNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra…" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
                 <div id="splitGameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
               </div>
               <div class="space-y-2">
                 <label for="splitTotalResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Ergebnis (optional)</label>
                 <div class="flex items-center gap-3">
                   <div class="relative flex-1">
-                    <input id="splitTotalResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="140"
-                      class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
+                    <input id="splitTotalResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="140" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
                     <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-0">€</span>
                   </div>
-                  <button type="button" id="splitResultZeroBtn"
-                    class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-4 py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5">
-                    0 €
-                  </button>
+                  <button type="button" id="splitResultZeroBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-4 py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5">0 €</button>
                 </div>
               </div>
             </div>
-
             <div class="md:mt-auto md:pt-4">
-              <button type="submit" id="submitSplitBtn"
-                class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/30 md:bg-emerald-500 md:text-zinc-950 md:hover:bg-emerald-400">
-                Split speichern
-              </button>
+              <button type="submit" id="submitSplitBtn" class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/30 md:bg-emerald-500 md:text-zinc-950 md:hover:bg-emerald-400">Split speichern</button>
             </div>
           </form>
-
         </section>
 
         <!-- TAB 2: VERLAUF -->
         <section id="tab-feed" class="tab-panel hidden space-y-4">
           <div class="grid grid-cols-2 gap-2.5">
-            <select id="feedPlayerFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-              <option value="all">Alle Spieler</option>
-            </select>
-            <select id="feedLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-              <option value="all">Alle Anbieter</option>
-            </select>
+            <select id="feedPlayerFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Spieler</option></select>
+            <select id="feedLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Anbieter</option></select>
           </div>
           <div id="feedList" class="space-y-2.5"></div>
         </section>
@@ -513,11 +363,8 @@
               <option value="month">Dieser Monat</option>
               <option value="today">Heute</option>
             </select>
-            <select id="statsLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-              <option value="all">Alle Anbieter</option>
-            </select>
+            <select id="statsLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Anbieter</option></select>
           </div>
-
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
               <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
@@ -530,7 +377,6 @@
               <p class="mt-1 text-[11px] text-zinc-500">Summe der Auszahlungen</p>
             </div>
           </div>
-
           <div id="statResultsBanner" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -543,7 +389,6 @@
               </div>
             </div>
           </div>
-
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
             <div class="mb-3 flex items-center justify-between gap-2">
               <div>
@@ -554,7 +399,6 @@
             </div>
             <div id="groupTrendChart" class="w-full"></div>
           </div>
-
           <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 backdrop-blur-sm">
             <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
               <h2 class="text-sm font-medium text-zinc-100">Rangliste</h2>
@@ -564,38 +408,69 @@
           </div>
         </section>
 
-        <!-- TAB 4: VERWALTEN -->
-        <section id="tab-settings" class="tab-panel hidden space-y-5">
+        <!-- TAB 4: FREUNDE -->
+        <section id="tab-friends" class="tab-panel hidden space-y-5">
+          <!-- Eigener Freundes-Code + Adden -->
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Dein Freundes-Code</p>
+              <p class="mt-0.5 text-xs text-zinc-500">Teile diesen Code, damit Freunde dich anfragen können.</p>
+              <div class="mt-3 flex items-center gap-2">
+                <div id="myFriendCodeDisplay" class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 font-mono text-sm font-semibold tracking-wider text-emerald-300">TRK-------</div>
+                <button type="button" id="copyFriendCodeBtn" class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">Kopieren</button>
+              </div>
+            </div>
 
-          <!-- Optionaler Einmal-Import für alte lokale Daten -->
+            <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Freund hinzufügen</p>
+              <p class="mt-0.5 text-xs text-zinc-500">Freundschaften müssen vom Empfänger bestätigt werden.</p>
+              <form id="addFriendForm" class="mt-3 flex gap-2">
+                <input id="friendCodeInput" type="text" placeholder="z.B. TRK-7X9K2M" required class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 font-mono text-sm uppercase text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+                <button type="submit" id="addFriendBtn" class="rounded-xl border border-emerald-500 bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400">Anfragen</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Offene Anfragen -->
+          <div id="friendRequestsCard" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <h2 class="text-sm font-medium text-zinc-100">Anfragen</h2>
+            <div id="friendRequestsList" class="mt-3 divide-y divide-zinc-800/80"></div>
+          </div>
+
+          <!-- Alle geaddeten Freunde (Stats wie Übersicht) -->
+          <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 backdrop-blur-sm">
+            <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
+              <div>
+                <h2 class="text-sm font-medium text-zinc-100">Freunde & Statistiken</h2>
+                <p class="text-[11px] text-zinc-500">Tippen für komplette Stats, Anbieter & Aktivitäten</p>
+              </div>
+              <span id="friendsCountBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-400">0 Freunde</span>
+            </div>
+            <div id="friendsStatsList" class="divide-y divide-zinc-800/80"></div>
+          </div>
+        </section>
+
+        <!-- TAB 5: VERWALTEN -->
+        <section id="tab-settings" class="tab-panel hidden space-y-5">
           <div id="localImportBanner" class="hidden rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5">
             <h2 class="text-sm font-semibold text-emerald-300">Alte lokale Daten gefunden</h2>
             <p class="mt-0.5 text-xs text-zinc-300">In diesem Browser liegen noch Trackkit-Daten im localStorage. Willst du sie einmalig in deinen Cloud-Account importieren?</p>
             <div class="mt-3 flex flex-wrap gap-2">
-              <button type="button" id="importLocalBtn" class="rounded-xl border border-emerald-500 bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400">
-                Jetzt in Cloud übernehmen
-              </button>
-              <button type="button" id="dismissLocalBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-zinc-500">
-                Ausblenden
-              </button>
+              <button type="button" id="importLocalBtn" class="rounded-xl border border-emerald-500 bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400">Jetzt in Cloud übernehmen</button>
+              <button type="button" id="dismissLocalBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-zinc-500">Ausblenden</button>
             </div>
           </div>
 
-          <!-- Players -->
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
             <h2 class="text-sm font-medium text-zinc-100">Spieler verwalten</h2>
             <p class="mt-0.5 text-xs text-zinc-500">Füge neue Freunde hinzu oder entferne Namen.</p>
             <form id="addPlayerForm" class="mt-4 flex gap-2">
-              <input id="newPlayerInput" type="text" placeholder="Neuer Spielername…" required
-                class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-              <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
-                Hinzufügen
-              </button>
+              <input id="newPlayerInput" type="text" placeholder="Neuer Spielername…" required class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+              <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">Hinzufügen</button>
             </form>
             <ul id="settingsPlayersList" class="mt-4 divide-y divide-zinc-800/80"></ul>
           </div>
 
-          <!-- Providers -->
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div>
@@ -605,44 +480,30 @@
               <span id="primaryCountBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-400">0 / 3 Standard</span>
             </div>
             <form id="addLocationForm" class="mt-4 flex gap-2">
-              <input id="newLocationInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…" required
-                class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-              <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
-                Hinzufügen
-              </button>
+              <input id="newLocationInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…" required class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+              <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">Hinzufügen</button>
             </form>
             <ul id="settingsLocationsList" class="mt-4 divide-y divide-zinc-800/80"></ul>
           </div>
 
-          <!-- Games (Autocomplete) -->
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
             <h2 class="text-sm font-medium text-zinc-100">Spiele (Autocomplete)</h2>
             <p class="mt-0.5 text-xs text-zinc-500">Basis-Liste für die Vorschläge unter „Spiel“. Bereits eingetragene Spiele aus dem Verlauf werden automatisch ergänzt.</p>
             <form id="addGameForm" class="mt-4 flex gap-2">
-              <input id="newGameInput" type="text" placeholder="z.B. Gates of Olympus…" required
-                class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-              <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
-                Hinzufügen
-              </button>
+              <input id="newGameInput" type="text" placeholder="z.B. Gates of Olympus…" required class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+              <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">Hinzufügen</button>
             </form>
             <ul id="settingsGamesList" class="mt-4 max-h-64 divide-y divide-zinc-800/80 overflow-y-auto pr-1"></ul>
           </div>
 
-          <!-- Backup (Export / Import) & Reset All Data -->
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
             <h2 class="text-sm font-medium text-zinc-100">Backup & Daten zurücksetzen</h2>
-            <p class="mt-0.5 text-xs text-zinc-500">Deine Daten liegen sicher in deinem privaten Cloud-Account (Supabase). Exportiere oder importiere sie jederzeit als JSON.</p>
+            <p class="mt-0.5 text-xs text-zinc-500">Deine Daten liegen sicher in deinem privaten Cloud-Account (Supabase).</p>
             <div class="mt-4 flex flex-wrap gap-2">
-              <button type="button" id="exportBackupBtn" class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">
-                Backup exportieren (JSON)
-              </button>
-              <button type="button" id="importBackupBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500">
-                Backup importieren
-              </button>
+              <button type="button" id="exportBackupBtn" class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">Backup exportieren (JSON)</button>
+              <button type="button" id="importBackupBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500">Backup importieren</button>
               <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
-              <button type="button" id="resetAllBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">
-                Alle Daten zurücksetzen
-              </button>
+              <button type="button" id="resetAllBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">Alle Daten zurücksetzen</button>
             </div>
           </div>
         </section>
@@ -650,9 +511,9 @@
       </main>
     </div>
 
-    <!-- Mobile Bottom Navigation -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-800 bg-[#0a0a0c]/95 px-2 pb-safe backdrop-blur-xl md:hidden" aria-label="Mobile Navigation">
-      <div class="mx-auto grid max-w-md grid-cols-4 gap-1 py-2">
+    <!-- Mobile Bottom Navigation (5 Tabs) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-800 bg-[#0a0a0c]/95 px-1 pb-safe backdrop-blur-xl md:hidden" aria-label="Mobile Navigation">
+      <div class="mx-auto grid max-w-md grid-cols-5 gap-0.5 py-2">
         <button type="button" data-tab="add" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
           <span>Eintragen</span>
@@ -665,6 +526,11 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
           <span>Übersicht</span>
         </button>
+        <button type="button" data-tab="friends" class="mobile-nav-btn relative flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Freunde</span>
+          <span id="friendRequestBadgeMobile" class="hidden absolute right-2 top-1 h-2 w-2 rounded-full bg-emerald-400"></span>
+        </button>
         <button type="button" data-tab="settings" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
           <span>Verwalten</span>
@@ -673,7 +539,7 @@
     </nav>
   </div>
 
-  <!-- Custom Confirm Modal -->
+  <!-- Confirm Modal -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
     <div class="w-full max-w-xs rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl">
       <h3 id="confirmModalTitle" class="text-sm font-semibold text-zinc-100">Eintrag löschen?</h3>
@@ -685,14 +551,14 @@
     </div>
   </div>
 
-  <!-- Player Detail Modal -->
+  <!-- Player / Friend Detail Modal -->
   <div id="playerStatsModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="playerModalName">
     <div id="playerStatsCard" class="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-zinc-800 bg-[#111115] shadow-2xl sm:rounded-2xl">
       <div class="flex shrink-0 items-center justify-between border-b border-zinc-800 px-5 py-4">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h3 id="playerModalName" class="truncate text-base font-semibold text-zinc-100">Spieler</h3>
-            <span class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300">Statistik</span>
+            <span id="playerModalBadge" class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300">Statistik</span>
           </div>
           <p id="playerModalSubtitle" class="mt-0.5 text-[11px] text-zinc-500">Alle · Alle Anbieter</p>
         </div>
@@ -700,7 +566,6 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
-
       <div class="flex-1 space-y-5 overflow-y-auto p-5">
         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           <div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3">
@@ -724,7 +589,6 @@
             <p id="pStatAvg" class="mt-1.5 text-base font-semibold tabular-nums text-zinc-100">0,00 €</p>
           </div>
         </div>
-
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</h4>
@@ -732,65 +596,53 @@
           </div>
           <div id="playerTrendChart" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3"></div>
         </div>
-
         <div class="space-y-2">
           <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Nach Anbieter</h4>
           <div id="playerLocationBreakdown" class="divide-y divide-zinc-800/80 overflow-hidden rounded-xl border border-zinc-800 bg-[#0a0a0c]"></div>
         </div>
-
         <div class="space-y-2">
-          <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Letzte Einträge</h4>
+          <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Letzte Aktivitäten</h4>
           <div id="playerRecentEntries" class="space-y-2"></div>
         </div>
       </div>
-
       <div class="shrink-0 border-t border-zinc-800 bg-[#111115] px-5 py-3 pb-safe">
-        <button type="button" id="closePlayerModalFooterBtn" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-xs font-semibold text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800">
-          Schließen
-        </button>
+        <button type="button" id="closePlayerModalFooterBtn" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-xs font-semibold text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800">Schließen</button>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 translate-y-2 rounded-full border border-emerald-500/40 bg-[#111115] px-4 py-2 text-xs font-medium text-emerald-300 opacity-0 shadow-xl transition-all duration-200 md:left-[calc(50%+8rem)] md:top-6"></div>
 
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       'use strict';
 
-      // --- SUPABASE KONFIGURATION ---
       var SUPABASE_URL = 'https://jboyyffvjfnmydhtnnmr.supabase.co';
       var SUPABASE_KEY = 'sb_publishable_RhElKjca_0ZYL-uErHxz0Q_T1AdT4gw';
       var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      // Alte LocalStorage-Keys (nur für optionalen Einmal-Import)
       var LS_PLAYERS = 'sessionlog_players_v1';
       var LS_LOCATIONS = 'sessionlog_locations_v2';
       var LS_PRIMARY = 'sessionlog_primary_locations_v1';
       var LS_GAMES = 'sessionlog_games_v1';
       var LS_ENTRIES = 'sessionlog_entries_v1';
 
-      var TAB_ORDER = ['add', 'feed', 'overview', 'settings'];
+      var TAB_ORDER = ['add', 'feed', 'overview', 'friends', 'settings'];
       var MAX_PRIMARY_LOCATIONS = 3;
-      var DEFAULT_GAMES = [
-        'Blackjack',
-        'Roulette',
-        'Book of Ra',
-        'Book of Dead',
-        'Eye of Horus',
-        'Gates of Olympus',
-        'Sweet Bonanza'
-      ];
+      var DEFAULT_GAMES = ['Blackjack', 'Roulette', 'Book of Ra', 'Book of Dead', 'Eye of Horus', 'Gates of Olympus', 'Sweet Bonanza'];
 
-      // --- App State ---
       var currentUser = null;
-      var authMode = 'login'; // 'login' | 'register'
+      var myProfile = null;
+      var authMode = 'login';
       var players = [];
       var locations = [];
       var primaryLocations = [];
       var games = DEFAULT_GAMES.slice();
       var entries = [];
+      var friendEntries = [];
+      var friendships = [];
+      var friendProfilesMap = {};
 
       var activeTab = 'add';
       var selectedPlayer = '';
@@ -800,66 +652,39 @@
       var inlineLocOpen = false;
       var pendingConfirmCallback = null;
 
-      // --- Helpers ---
       function safeReadLS(key, fallback) {
         try {
           var raw = localStorage.getItem(key);
           if (raw === null) return fallback;
           var parsed = JSON.parse(raw);
           return parsed !== null && parsed !== undefined ? parsed : fallback;
-        } catch (err) {
-          return fallback;
-        }
+        } catch (err) { return fallback; }
       }
-
-      function roundCents(val) {
-        return Math.round(Number(val) * 100) / 100;
-      }
-
-      function formatEur(val) {
-        var num = Number(val) || 0;
-        return num.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-      }
-
-      function formatSignedEur(val) {
-        var num = Number(val) || 0;
-        var sign = num > 0 ? '+' : '';
-        return sign + formatEur(num);
-      }
-
+      function roundCents(val) { return Math.round(Number(val) * 100) / 100; }
+      function formatEur(val) { return (Number(val) || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+      function formatSignedEur(val) { var num = Number(val) || 0; return (num > 0 ? '+' : '') + formatEur(num); }
       function animateNumber(el, targetVal, signed) {
         if (!el) return;
-        var start = performance.now();
-        var duration = 1200;
+        var start = performance.now(), duration = 900;
         function tick(now) {
           var p = Math.min((now - start) / duration, 1);
           var eased = 1 - Math.pow(1 - p, 4);
-          var current = targetVal * eased;
-          el.textContent = signed ? formatSignedEur(current) : formatEur(current);
+          el.textContent = signed ? formatSignedEur(targetVal * eased) : formatEur(targetVal * eased);
           if (p < 1) requestAnimationFrame(tick);
         }
         requestAnimationFrame(tick);
       }
-
       function formatDateTime(iso) {
         try {
           var d = new Date(iso);
           return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' · ' +
             d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-        } catch (e) {
-          return '';
-        }
+        } catch (e) { return ''; }
       }
-
       function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      // --- DOM Refs ---
       var authScreen = document.getElementById('authScreen');
       var appShell = document.getElementById('appShell');
       var authTabLogin = document.getElementById('authTabLogin');
@@ -875,7 +700,6 @@
 
       var playerChipsEl = document.getElementById('playerChips');
       var noPlayersHintEl = document.getElementById('noPlayersHint');
-      var goToSettingsPlayersBtn = document.getElementById('goToSettingsPlayersBtn');
       var entryPlayerInput = document.getElementById('entryPlayer');
       var entryAmountInput = document.getElementById('entryAmount');
       var entryLocationInput = document.getElementById('entryLocation');
@@ -884,7 +708,6 @@
       var resultZeroBtn = document.getElementById('resultZeroBtn');
       var entryForm = document.getElementById('entryForm');
       var noLocationsHintEl = document.getElementById('noLocationsHint');
-      var goToSettingsLocationsBtn = document.getElementById('goToSettingsLocationsBtn');
       var primaryLocationBtnsEl = document.getElementById('primaryLocationBtns');
       var secondaryLocationsBoxEl = document.getElementById('secondaryLocationsBox');
       var secondaryLocationChipsEl = document.getElementById('secondaryLocationChips');
@@ -895,13 +718,7 @@
       var inlineLocInput = document.getElementById('inlineLocInput');
       var inlineLocSaveBtn = document.getElementById('inlineLocSaveBtn');
       var gameSuggestionsBox = document.getElementById('gameSuggestionsBox');
-
       var confirmModal = document.getElementById('confirmModal');
-      var confirmModalTitle = document.getElementById('confirmModalTitle');
-      var confirmModalDesc = document.getElementById('confirmModalDesc');
-      var confirmCancelBtn = document.getElementById('confirmCancelBtn');
-      var confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
-
       var playerStatsModal = document.getElementById('playerStatsModal');
       var toastEl = document.getElementById('toast');
       var toastTimer = null;
@@ -917,7 +734,7 @@
         }, 2000);
       }
 
-      // --- AUTH LOGIC ---
+      // --- AUTH ---
       function setAuthMode(mode) {
         authMode = mode;
         var isReg = mode === 'register';
@@ -925,11 +742,9 @@
         authTabRegister.classList.toggle('active-emerald', isReg);
         authNameWrap.classList.toggle('hidden', !isReg);
         authSubmitBtn.textContent = isReg ? 'Konto erstellen' : 'Anmelden';
-        authPasswordInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
         authError.classList.add('hidden');
         authSuccess.classList.add('hidden');
       }
-
       authTabLogin.addEventListener('click', function () { setAuthMode('login'); });
       authTabRegister.addEventListener('click', function () { setAuthMode('register'); });
 
@@ -937,34 +752,25 @@
         e.preventDefault();
         authError.classList.add('hidden');
         authSuccess.classList.add('hidden');
-
         var email = (authEmailInput.value || '').trim();
         var password = authPasswordInput.value || '';
         var displayName = (authNameInput.value || '').trim();
-
         if (!email || password.length < 6) {
           authError.textContent = 'Bitte gültige E-Mail und Passwort (mind. 6 Zeichen) eingeben.';
           authError.classList.remove('hidden');
           return;
         }
-
         authSubmitBtn.disabled = true;
         authSubmitBtn.textContent = 'Bitte warten…';
-
         try {
           if (authMode === 'register') {
-            var res = await sb.auth.signUp({
-              email: email,
-              password: password,
-              options: { data: { display_name: displayName || email.split('@')[0] } }
-            });
+            var res = await sb.auth.signUp({ email: email, password: password, options: { data: { display_name: displayName || email.split('@')[0] } } });
             if (res.error) throw res.error;
-
             if (res.data.session) {
               await ensureProfile(res.data.user, displayName || email.split('@')[0]);
               await onSignedIn(res.data.user);
             } else {
-              authSuccess.textContent = 'Konto erstellt! Bitte bestätige kurz deine E-Mail-Adresse und melde dich danach an.';
+              authSuccess.textContent = 'Konto erstellt! Bitte bestätige kurz deine E-Mail-Adresse.';
               authSuccess.classList.remove('hidden');
               setAuthMode('login');
             }
@@ -985,50 +791,64 @@
       async function handleLogout() {
         await sb.auth.signOut();
         currentUser = null;
-        players = [];
-        locations = [];
-        primaryLocations = [];
-        games = DEFAULT_GAMES.slice();
-        entries = [];
+        myProfile = null;
         appShell.classList.add('hidden');
         authScreen.classList.remove('hidden');
         authPasswordInput.value = '';
         showToast('Abgemeldet');
       }
-
       document.getElementById('logoutBtnDesktop').addEventListener('click', handleLogout);
       document.getElementById('logoutBtnMobile').addEventListener('click', handleLogout);
 
       async function ensureProfile(user, fallbackName) {
-        var existing = await sb.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
+        var existing = await sb.from('profiles').select('id, display_name, friend_code').eq('id', user.id).maybeSingle();
         if (!existing.data) {
           var name = fallbackName || (user.user_metadata && user.user_metadata.display_name) || user.email.split('@')[0];
-          await sb.from('profiles').upsert({ id: user.id, display_name: name });
-          return name;
+          var ins = await sb.from('profiles').insert({ id: user.id, display_name: name }).select('id, display_name, friend_code').single();
+          return ins.data || { id: user.id, display_name: name, friend_code: 'TRK-------' };
         }
-        return existing.data.display_name || user.email.split('@')[0];
+        if (!existing.data.friend_code) {
+          var upd = await sb.from('profiles').update({}).eq('id', user.id).select('id, display_name, friend_code').single();
+          return upd.data || existing.data;
+        }
+        return existing.data;
       }
 
-      // --- CLOUD SYNC: LOAD ALL DATA ---
+      // --- LOAD DATA ---
       async function loadAllData() {
         if (!currentUser) return;
         var uid = currentUser.id;
 
-        var [pRes, lRes, gRes, eRes] = await Promise.all([
+        var [pRes, lRes, gRes, eRes, fRes] = await Promise.all([
           sb.from('players').select('name').eq('user_id', uid).order('created_at', { ascending: true }),
           sb.from('locations').select('name, is_primary').eq('user_id', uid).order('created_at', { ascending: true }),
           sb.from('games').select('name').eq('user_id', uid).order('created_at', { ascending: false }),
-          sb.from('entries').select('*').eq('user_id', uid).order('timestamp', { ascending: false })
+          sb.from('entries').select('*').order('timestamp', { ascending: false }),
+          sb.from('friendships').select('*').or('requester_id.eq.' + uid + ',addressee_id.eq.' + uid)
         ]);
 
         players = (pRes.data || []).map(function (x) { return x.name; });
         locations = (lRes.data || []).map(function (x) { return x.name; });
         primaryLocations = (lRes.data || []).filter(function (x) { return x.is_primary; }).map(function (x) { return x.name; }).slice(0, MAX_PRIMARY_LOCATIONS);
         games = (gRes.data && gRes.data.length) ? gRes.data.map(function (x) { return x.name; }) : DEFAULT_GAMES.slice();
+        friendships = fRes.data || [];
 
-        entries = (eRes.data || []).map(function (row) {
+        // Profile aller beteiligten Freunde laden
+        var peerIds = [];
+        friendships.forEach(function (f) {
+          var other = f.requester_id === uid ? f.addressee_id : f.requester_id;
+          if (other && peerIds.indexOf(other) === -1) peerIds.push(other);
+        });
+        friendProfilesMap = {};
+        if (peerIds.length) {
+          var profRes = await sb.from('profiles').select('id, display_name, friend_code').in('id', peerIds);
+          (profRes.data || []).forEach(function (p) { friendProfilesMap[p.id] = p; });
+        }
+
+        var allEntries = (eRes.data || []).map(function (row) {
           return {
             id: row.id,
+            userId: row.user_id,
             player: row.player_name,
             type: row.type || 'deposit',
             amount: Number(row.amount),
@@ -1040,6 +860,9 @@
           };
         });
 
+        entries = allEntries.filter(function (x) { return x.userId === uid; });
+        friendEntries = allEntries.filter(function (x) { return x.userId !== uid; });
+
         selectedPlayer = players[0] || '';
         selectedLocation = primaryLocations[0] || locations[0] || '';
 
@@ -1047,673 +870,213 @@
         renderLocationButtons();
         syncPlayerFilter();
         syncLocationFilters();
+        renderFriendsTab();
         renderSettings();
         if (activeTab === 'feed') renderFeed();
         if (activeTab === 'overview') renderOverview();
-
         checkLocalImportBanner();
       }
 
       function checkLocalImportBanner() {
         var banner = document.getElementById('localImportBanner');
-        var lsEntries = safeReadLS(LS_ENTRIES, []);
-        var lsPlayers = safeReadLS(LS_PLAYERS, []);
-        var lsLocs = safeReadLS(LS_LOCATIONS, []);
-        var hasLocal = lsEntries.length > 0 || lsPlayers.length > 0 || lsLocs.length > 0;
+        var hasLocal = safeReadLS(LS_ENTRIES, []).length > 0 || safeReadLS(LS_PLAYERS, []).length > 0 || safeReadLS(LS_LOCATIONS, []).length > 0;
         var cloudEmpty = entries.length === 0 && players.length === 0 && locations.length === 0;
         banner.classList.toggle('hidden', !(hasLocal && cloudEmpty));
       }
 
       async function onSignedIn(user) {
         currentUser = user;
-        var displayName = await ensureProfile(user);
+        myProfile = await ensureProfile(user);
+        var displayName = myProfile.display_name || user.email.split('@')[0];
         document.getElementById('sidebarUserName').textContent = displayName;
         document.getElementById('mobileUserName').textContent = displayName;
-
+        document.getElementById('myFriendCodeDisplay').textContent = myProfile.friend_code || 'TRK-------';
         authScreen.classList.add('hidden');
         appShell.classList.remove('hidden');
         await loadAllData();
       }
 
-      // Auth-Listener statt nur einmaligem getSession()
-sb.auth.onAuthStateChange(async function (event, session) {
-  if (session && session.user) {
-    if (!currentUser || currentUser.id !== session.user.id) {
-      await onSignedIn(session.user);
-    }
-  } else if (event === 'SIGNED_OUT') {
-    currentUser = null;
-    appShell.classList.add('hidden');
-    authScreen.classList.remove('hidden');
-  }
-});
-
-      // --- Confirm Modal ---
-      function openConfirm(title, desc, onConfirm) {
-        confirmModalTitle.textContent = title;
-        confirmModalDesc.textContent = desc;
-        pendingConfirmCallback = onConfirm;
-        confirmModal.classList.remove('hidden');
-        confirmModal.classList.add('flex');
-      }
-
-      function closeConfirm() {
-        confirmModal.classList.add('hidden');
-        confirmModal.classList.remove('flex');
-        pendingConfirmCallback = null;
-      }
-
-      confirmCancelBtn.addEventListener('click', closeConfirm);
-      confirmDeleteBtn.addEventListener('click', function () {
-        var cb = pendingConfirmCallback;
-        closeConfirm();
-        if (typeof cb === 'function') cb();
-      });
-
-      // --- Tabs ---
-      function switchTab(tab) {
-        if (tab === activeTab && !document.getElementById('tab-' + tab).classList.contains('hidden')) {
-          return;
+      sb.auth.onAuthStateChange(async function (event, session) {
+        if (session && session.user && (!currentUser || currentUser.id !== session.user.id)) {
+          await onSignedIn(session.user);
+        } else if (event === 'SIGNED_OUT') {
+          currentUser = null;
+          appShell.classList.add('hidden');
+          authScreen.classList.remove('hidden');
         }
-        var oldIdx = TAB_ORDER.indexOf(activeTab);
-        var newIdx = TAB_ORDER.indexOf(tab);
-        var slideClass = newIdx >= oldIdx ? 'tab-slide-right' : 'tab-slide-left';
-
-        activeTab = tab;
-        document.querySelectorAll('.tab-panel').forEach(function (sec) {
-          var isTarget = sec.id === 'tab-' + tab;
-          sec.classList.remove('tab-slide-right', 'tab-slide-left');
-          sec.classList.toggle('hidden', !isTarget);
-          if (isTarget) {
-            void sec.offsetWidth;
-            sec.classList.add(slideClass);
-          }
-        });
-        document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
-          btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === tab);
-        });
-        if (tab === 'feed') renderFeed();
-        if (tab === 'overview') renderOverview();
-        if (tab === 'settings') renderSettings();
-      }
-
-      document.querySelectorAll('[data-tab]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          switchTab(btn.getAttribute('data-tab'));
-        });
       });
 
-      goToSettingsPlayersBtn.addEventListener('click', function () {
-        switchTab('settings');
-        setTimeout(function () { document.getElementById('newPlayerInput').focus(); }, 60);
-      });
-
-      goToSettingsLocationsBtn.addEventListener('click', function () {
-        switchTab('settings');
-        setTimeout(function () { document.getElementById('newLocationInput').focus(); }, 60);
-      });
-
-      // --- Players UI ---
-      function renderPlayerChips() {
-        if (!players.length) {
-          playerChipsEl.innerHTML = '';
-          noPlayersHintEl.classList.remove('hidden');
-          selectedPlayer = '';
-          entryPlayerInput.value = '';
-          return;
+      (async function initAuth() {
+        var sess = await sb.auth.getSession();
+        if (sess.data && sess.data.session && sess.data.session.user) {
+          await onSignedIn(sess.data.session.user);
         }
-        noPlayersHintEl.classList.add('hidden');
-        if (!selectedPlayer || players.indexOf(selectedPlayer) === -1) {
-          selectedPlayer = players[0];
-        }
-        entryPlayerInput.value = selectedPlayer;
-        playerChipsEl.innerHTML = players.map(function (p) {
-          var active = p === selectedPlayer ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
-          return '<button type="button" data-player="' + escapeHtml(p) + '" class="player-chip rounded-xl border px-3.5 py-2 text-xs font-semibold ' + active + '">' + escapeHtml(p) + '</button>';
-        }).join('');
-      }
+      })();
 
-      playerChipsEl.addEventListener('click', function (e) {
-        var btn = e.target.closest('.player-chip');
-        if (!btn) return;
-        selectedPlayer = btn.getAttribute('data-player');
-        renderPlayerChips();
+      // --- FRIENDS LOGIC ---
+      document.getElementById('copyFriendCodeBtn').addEventListener('click', function () {
+        var code = (myProfile && myProfile.friend_code) || '';
+        if (!code) return;
+        navigator.clipboard && navigator.clipboard.writeText(code);
+        showToast('Code kopiert: ' + code);
       });
 
-      // --- Locations UI ---
-      function renderLocationButtons() {
-        if (!locations.length) {
-          noLocationsHintEl.classList.remove('hidden');
-          primaryLocationBtnsEl.classList.add('hidden');
-          primaryLocationBtnsEl.innerHTML = '';
-          toggleMoreLocationsBtn.classList.add('hidden');
-          secondaryLocationsBoxEl.classList.add('hidden');
-          selectedLocation = '';
-          entryLocationInput.value = '';
-          return;
-        }
-
-        noLocationsHintEl.classList.add('hidden');
-        if (!selectedLocation || locations.indexOf(selectedLocation) === -1) {
-          selectedLocation = primaryLocations[0] || locations[0] || '';
-        }
-        entryLocationInput.value = selectedLocation;
-
-        var activePrimaries = primaryLocations.filter(function (l) {
-          return locations.indexOf(l) !== -1;
-        }).slice(0, MAX_PRIMARY_LOCATIONS);
-
-        if (activePrimaries.length > 0) {
-          primaryLocationBtnsEl.classList.remove('hidden');
-          var gridColsClass = activePrimaries.length === 2 ? 'grid-cols-2' : (activePrimaries.length >= 3 ? 'grid-cols-3' : 'grid-cols-1');
-          primaryLocationBtnsEl.className = 'grid gap-2.5 ' + gridColsClass + ' md:flex md:flex-wrap md:justify-center md:gap-2';
-          primaryLocationBtnsEl.innerHTML = activePrimaries.map(function (loc) {
-            var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-200 hover:border-zinc-600';
-            return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn truncate rounded-xl border px-2 py-3 text-center text-sm font-semibold md:px-5 md:py-2 md:text-xs ' + active + '">' + escapeHtml(loc) + '</button>';
-          }).join('');
-        } else {
-          primaryLocationBtnsEl.classList.add('hidden');
-          primaryLocationBtnsEl.innerHTML = '';
-        }
-
-        var extraLocs = locations.filter(function (l) { return activePrimaries.indexOf(l) === -1; });
-        var shouldForceOpen = activePrimaries.length === 0;
-        if (shouldForceOpen) {
-          toggleMoreLocationsBtn.classList.add('hidden');
-          secondaryLocationsBoxEl.classList.remove('hidden');
-        } else {
-          toggleMoreLocationsBtn.classList.remove('hidden');
-          secondaryLocationsBoxEl.classList.toggle('hidden', !moreLocationsOpen);
-          toggleMoreLocationsChevron.style.transform = moreLocationsOpen ? 'rotate(180deg)' : '';
-          toggleMoreLocationsLabel.textContent = moreLocationsOpen ? 'Weniger' : 'Mehr';
-        }
-
-        secondaryLocationChipsEl.innerHTML = extraLocs.map(function (loc) {
-          var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
-          return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn rounded-xl border px-3 py-1.5 text-xs font-medium ' + active + '">' + escapeHtml(loc) + '</button>';
-        }).join('') +
-          '<button type="button" id="openInlineLocBtn" class="rounded-xl border border-dashed border-zinc-700 bg-[#0a0a0c] px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-emerald-500 hover:text-emerald-300">+ Anbieter</button>';
-
-        secondaryLocationChipsEl.className = activePrimaries.length === 0
-          ? 'flex flex-wrap justify-center gap-2 md:justify-start'
-          : 'flex flex-wrap gap-2';
-
-        inlineLocBoxEl.classList.toggle('hidden', !inlineLocOpen);
-      }
-
-      function handleLocationClick(e) {
-        var openBtn = e.target.closest('#openInlineLocBtn');
-        if (openBtn) {
-          inlineLocOpen = !inlineLocOpen;
-          renderLocationButtons();
-          if (inlineLocOpen) inlineLocInput.focus();
-          return;
-        }
-        var btn = e.target.closest('.loc-btn');
-        if (!btn) return;
-        selectedLocation = btn.getAttribute('data-loc');
-        renderLocationButtons();
-      }
-
-      primaryLocationBtnsEl.addEventListener('click', handleLocationClick);
-      secondaryLocationChipsEl.addEventListener('click', handleLocationClick);
-
-      toggleMoreLocationsBtn.addEventListener('click', function () {
-        moreLocationsOpen = !moreLocationsOpen;
-        renderLocationButtons();
-      });
-
-      inlineLocSaveBtn.addEventListener('click', async function () {
-        var val = (inlineLocInput.value || '').trim();
-        if (!val || !currentUser) return;
-        if (locations.indexOf(val) === -1) {
-          var res = await sb.from('locations').insert({ user_id: currentUser.id, name: val, is_primary: false });
-          if (res.error) { showToast('Fehler beim Speichern'); return; }
-          locations.push(val);
-        }
-        selectedLocation = val;
-        inlineLocInput.value = '';
-        inlineLocOpen = false;
-        renderLocationButtons();
-        syncLocationFilters();
-        showToast('Anbieter hinzugefügt');
-      });
-
-      // --- Amount & Result helpers ---
-      function syncPresetButtons() {
-        document.querySelectorAll('.quick-amt').forEach(function (btn) {
-          var p = Number(btn.getAttribute('data-preset'));
-          btn.classList.toggle('active-emerald', selectedAmount === p);
-        });
-      }
-
-      document.querySelectorAll('.quick-amt').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var p = Number(btn.getAttribute('data-preset'));
-          selectedAmount = p;
-          entryAmountInput.value = String(p);
-          syncPresetButtons();
-        });
-      });
-
-      entryAmountInput.addEventListener('input', function () {
-        var val = parseFloat(entryAmountInput.value);
-        selectedAmount = isNaN(val) ? null : val;
-        syncPresetButtons();
-      });
-
-      function syncResultZeroButton() {
-        resultZeroBtn.classList.toggle('active-red', entryResultInput.value.trim() === '0');
-      }
-
-      resultZeroBtn.addEventListener('click', function () {
-        entryResultInput.value = entryResultInput.value.trim() === '0' ? '' : '0';
-        syncResultZeroButton();
-      });
-
-      entryResultInput.addEventListener('input', syncResultZeroButton);
-
-      function getAllGames() {
-        var map = {};
-        games.forEach(function (g) { if (g) map[g] = true; });
-        entries.forEach(function (e) { if (e.note) map[e.note] = true; });
-        return Object.keys(map);
-      }
-
-      function renderGameSuggestions() {
-        var q = (entryNoteInput.value || '').trim().toLowerCase();
-        var list = getAllGames().filter(function (g) { return !q || g.toLowerCase().indexOf(q) !== -1; }).slice(0, 6);
-        if (!list.length) { gameSuggestionsBox.classList.add('hidden'); return; }
-        gameSuggestionsBox.innerHTML = list.map(function (g) {
-          return '<button type="button" data-game="' + escapeHtml(g) + '" class="game-sug block w-full px-3.5 py-2 text-left text-xs text-zinc-200 hover:bg-zinc-800/80">' + escapeHtml(g) + '</button>';
-        }).join('');
-        gameSuggestionsBox.classList.remove('hidden');
-      }
-
-      entryNoteInput.addEventListener('focus', renderGameSuggestions);
-      entryNoteInput.addEventListener('input', renderGameSuggestions);
-      gameSuggestionsBox.addEventListener('click', function (e) {
-        var btn = e.target.closest('.game-sug');
-        if (!btn) return;
-        entryNoteInput.value = btn.getAttribute('data-game');
-        gameSuggestionsBox.classList.add('hidden');
-      });
-      document.addEventListener('click', function (e) {
-        if (!e.target.closest('#noteAutocompleteWrap')) gameSuggestionsBox.classList.add('hidden');
-      });
-
-      // --- Submit Single Entry (Supabase) ---
-      entryForm.addEventListener('submit', async function (e) {
+      document.getElementById('addFriendForm').addEventListener('submit', async function (e) {
         e.preventDefault();
         if (!currentUser) return;
-        if (!selectedPlayer) { showToast('Bitte zuerst einen Spieler anlegen'); switchTab('settings'); return; }
-        if (!selectedLocation) { showToast('Bitte zuerst einen Anbieter anlegen'); switchTab('settings'); return; }
+        var inp = document.getElementById('friendCodeInput');
+        var code = (inp.value || '').trim().toUpperCase();
+        if (!code) return;
 
-        var amount = parseFloat(entryAmountInput.value);
-        if (isNaN(amount) || amount <= 0) { showToast('Bitte einen Betrag eingeben'); entryAmountInput.focus(); return; }
-        var rawRes = entryResultInput.value.trim();
-        var result = rawRes === '' ? null : parseFloat(rawRes);
-        if (result !== null && (isNaN(result) || result < 0)) { showToast('Ungültiges Ergebnis'); return; }
-        var note = (entryNoteInput.value || '').trim();
-
-        var submitBtn = document.getElementById('submitEntryBtn');
-        submitBtn.disabled = true;
-
+        var btn = document.getElementById('addFriendBtn');
+        btn.disabled = true;
         try {
-          if (note && games.indexOf(note) === -1) {
-            await sb.from('games').insert({ user_id: currentUser.id, name: note });
-            games.unshift(note);
+          var lookup = await sb.rpc('lookup_profile_by_friend_code', { target_code: code });
+          if (lookup.error) throw lookup.error;
+          var target = lookup.data && lookup.data[0];
+          if (!target) { showToast('Kein Account mit diesem Code gefunden'); return; }
+          if (target.id === currentUser.id) { showToast('Du kannst dich nicht selbst adden'); return; }
+
+          var existing = friendships.find(function (f) {
+            return (f.requester_id === currentUser.id && f.addressee_id === target.id) ||
+                   (f.requester_id === target.id && f.addressee_id === currentUser.id);
+          });
+          if (existing) {
+            showToast(existing.status === 'accepted' ? 'Bereits befreundet' : 'Anfrage existiert bereits');
+            return;
           }
 
-          var payload = {
-            user_id: currentUser.id,
-            player_name: selectedPlayer,
-            type: 'deposit',
-            amount: roundCents(amount),
-            location_name: selectedLocation,
-            note: note,
-            result: result !== null ? roundCents(result) : null,
-            timestamp: new Date().toISOString()
-          };
-
-          var res = await sb.from('entries').insert(payload).select().single();
-          if (res.error) throw res.error;
-
-          entries.unshift({
-            id: res.data.id,
-            player: res.data.player_name,
-            type: res.data.type,
-            amount: Number(res.data.amount),
-            location: res.data.location_name,
-            note: res.data.note || '',
-            result: res.data.result !== null && res.data.result !== undefined ? Number(res.data.result) : null,
-            splitGroupId: res.data.split_group_id || null,
-            timestamp: res.data.timestamp
+          var ins = await sb.from('friendships').insert({
+            requester_id: currentUser.id,
+            addressee_id: target.id,
+            status: 'pending'
           });
-
-          entryAmountInput.value = '';
-          entryNoteInput.value = '';
-          entryResultInput.value = '';
-          selectedAmount = null;
-          syncPresetButtons();
-          syncResultZeroButton();
-          showToast('Gespeichert');
+          if (ins.error) throw ins.error;
+          inp.value = '';
+          await loadAllData();
+          showToast('Anfrage an ' + (target.display_name || code) + ' gesendet');
         } catch (err) {
-          showToast('Fehler beim Speichern');
+          showToast('Anfrage fehlgeschlagen');
         } finally {
-          submitBtn.disabled = false;
+          btn.disabled = false;
         }
       });
 
-      // --- Filters ---
-      function syncLocationFilters() {
-        var opts = '<option value="all">Alle Anbieter</option>' + locations.map(function (l) {
-          return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
-        }).join('');
-        var fLoc = document.getElementById('feedLocationFilter');
-        var sLoc = document.getElementById('statsLocationFilter');
-        var prevF = fLoc.value, prevS = sLoc.value;
-        fLoc.innerHTML = opts;
-        sLoc.innerHTML = opts;
-        if (locations.indexOf(prevF) !== -1) fLoc.value = prevF;
-        if (locations.indexOf(prevS) !== -1) sLoc.value = prevS;
-      }
+      function renderFriendsTab() {
+        var uid = currentUser ? currentUser.id : '';
+        var incoming = friendships.filter(function (f) { return f.addressee_id === uid && f.status === 'pending'; });
+        var outgoing = friendships.filter(function (f) { return f.requester_id === uid && f.status === 'pending'; });
+        var accepted = friendships.filter(function (f) { return f.status === 'accepted'; });
 
-      function syncPlayerFilter() {
-        var fPlayer = document.getElementById('feedPlayerFilter');
-        var prev = fPlayer.value;
-        fPlayer.innerHTML = '<option value="all">Alle Spieler</option>' + players.map(function (p) {
-          return '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>';
-        }).join('');
-        if (players.indexOf(prev) !== -1) fPlayer.value = prev;
-      }
-
-      document.getElementById('feedPlayerFilter').addEventListener('change', renderFeed);
-      document.getElementById('feedLocationFilter').addEventListener('change', renderFeed);
-      document.getElementById('statsTimeFilter').addEventListener('change', renderOverview);
-      document.getElementById('statsLocationFilter').addEventListener('change', renderOverview);
-
-      // --- Feed ---
-      function renderFeed() {
-        var pFilter = document.getElementById('feedPlayerFilter').value;
-        var lFilter = document.getElementById('feedLocationFilter').value;
-        var list = entries.filter(function (item) {
-          if (pFilter !== 'all' && item.player !== pFilter) return false;
-          if (lFilter !== 'all' && item.location !== lFilter) return false;
-          return true;
-        });
-
-        var container = document.getElementById('feedList');
-        if (!list.length) {
-          container.innerHTML = '<div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Einträge vorhanden.</div>';
-          return;
-        }
-
-        var groups = [];
-        var groupMap = {};
-        list.forEach(function (item) {
-          if (item.splitGroupId) {
-            if (!groupMap[item.splitGroupId]) {
-              groupMap[item.splitGroupId] = { isSplit: true, id: item.splitGroupId, items: [] };
-              groups.push(groupMap[item.splitGroupId]);
-            }
-            groupMap[item.splitGroupId].items.push(item);
-          } else {
-            groups.push({ isSplit: false, item: item });
-          }
-        });
-
-        container.innerHTML = groups.map(function (grp, idx) {
-          var delay = Math.min(idx * 40, 400);
-          if (!grp.isSplit) {
-            var item = grp.item;
-            var resHtml = '';
-            if (item.result !== null && item.result !== undefined) {
-              var diff = Number(item.result) - Number(item.amount);
-              var cls = diff >= 0 ? 'text-emerald-300' : 'text-rose-300';
-              resHtml = '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(item.result) + '</span>' +
-                '<span class="text-xs font-semibold tabular-nums ' + cls + '">(' + formatSignedEur(diff) + ')</span>';
-            }
-            return (
-              '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
-                '<div class="min-w-0">' +
-                  '<div class="flex flex-wrap items-center gap-2">' +
-                    '<span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span>' +
-                    '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(item.location) + '</span>' +
-                    '<span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span>' +
-                  '</div>' +
-                  '<div class="mt-1 flex flex-wrap items-center gap-3">' +
-                    '<span class="text-xs font-semibold tabular-nums text-sky-400">-' + formatEur(item.amount) + '</span>' +
-                    resHtml +
-                    (item.note ? '<span class="text-xs text-zinc-400">' + escapeHtml(item.note) + '</span>' : '') +
-                  '</div>' +
-                '</div>' +
-                '<button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
-              '</div>'
-            );
-          }
-
-          var first = grp.items[0];
-          var totalAmt = grp.items.reduce(function (acc, x) { return acc + (Number(x.amount) || 0); }, 0);
-          var hasRes = grp.items.some(function (x) { return x.result !== null && x.result !== undefined; });
-          var totalRes = grp.items.reduce(function (acc, x) { return acc + (Number(x.result) || 0); }, 0);
-          var totalDiff = totalRes - totalAmt;
-          var totalCls = totalDiff >= 0 ? 'text-emerald-300' : 'text-rose-300';
-          var cleanNote = String(first.note || '').replace(/\s*\(Split\)$/i, '').trim();
-          var names = grp.items.map(function (x) { return escapeHtml(x.player); }).join(' · ');
-
-          var membersHtml = grp.items.map(function (x) {
-            var mRes = '';
-            if (x.result !== null && x.result !== undefined) {
-              var mDiff = Number(x.result) - Number(x.amount);
-              var mCls = mDiff >= 0 ? 'text-emerald-300' : 'text-rose-300';
-              mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span class="' + mCls + '">(' + formatSignedEur(mDiff) + ')</span>';
-            }
-            return (
-              '<div class="flex items-center justify-between text-[11px] text-zinc-400">' +
-                '<span class="font-medium text-zinc-300">' + escapeHtml(x.player) + '</span>' +
-                '<div class="flex items-center gap-3 tabular-nums">' +
-                  '<span class="text-sky-400">-' + formatEur(x.amount) + '</span>' + mRes +
-                '</div>' +
-              '</div>'
-            );
-          }).join('');
-
-          return (
-            '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim space-y-2.5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
-              '<div class="flex items-start justify-between gap-3">' +
-                '<div class="min-w-0">' +
-                  '<div class="flex flex-wrap items-center gap-2">' +
-                    '<span class="rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">Split</span>' +
-                    '<span class="text-sm font-semibold text-zinc-100">' + names + '</span>' +
-                    '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(first.location) + '</span>' +
-                    '<span class="text-[11px] text-zinc-500">' + formatDateTime(first.timestamp) + '</span>' +
-                  '</div>' +
-                  '<div class="mt-1 flex flex-wrap items-center gap-3">' +
-                    '<span class="text-xs font-semibold tabular-nums text-sky-400">Gesamt: -' + formatEur(totalAmt) + '</span>' +
-                    (hasRes ? '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(totalRes) + '</span><span class="text-xs font-semibold tabular-nums ' + totalCls + '">(' + formatSignedEur(totalDiff) + ')</span>' : '') +
-                    (cleanNote && cleanNote.toLowerCase() !== 'split' ? '<span class="text-xs text-zinc-400">' + escapeHtml(cleanNote) + '</span>' : '') +
-                  '</div>' +
-                '</div>' +
-                '<button type="button" data-del-group="' + escapeHtml(grp.id) + '" class="del-group shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
-              '</div>' +
-              '<div class="space-y-1 border-t border-zinc-800/80 pt-2">' + membersHtml + '</div>' +
-            '</div>'
-          );
-        }).join('');
-      }
-
-      document.getElementById('feedList').addEventListener('click', function (e) {
-        var grpBtn = e.target.closest('.del-group');
-        if (grpBtn) {
-          var gid = grpBtn.getAttribute('data-del-group');
-          openConfirm('Split-Gruppe löschen?', 'Alle zusammengehörigen Einträge dieser Split-Session werden entfernt.', async function () {
-            var res = await sb.from('entries').delete().eq('split_group_id', gid).eq('user_id', currentUser.id);
-            if (res.error) { showToast('Fehler beim Löschen'); return; }
-            entries = entries.filter(function (x) { return x.splitGroupId !== gid; });
-            renderFeed();
-            if (!document.getElementById('tab-overview').classList.contains('hidden')) renderOverview();
-            showToast('Gelöscht');
-          });
-          return;
-        }
-        var btn = e.target.closest('.del-entry');
-        if (!btn) return;
-        var id = btn.getAttribute('data-del');
-        openConfirm('Eintrag löschen?', 'Dieser Eintrag wird dauerhaft entfernt.', async function () {
-          var res = await sb.from('entries').delete().eq('id', id).eq('user_id', currentUser.id);
-          if (res.error) { showToast('Fehler beim Löschen'); return; }
-          entries = entries.filter(function (x) { return x.id !== id; });
-          renderFeed();
-          if (!document.getElementById('tab-overview').classList.contains('hidden')) renderOverview();
-          showToast('Gelöscht');
-        });
-      });
-
-      // --- Overview & Charts ---
-      function renderTrendSvg(targetId, badgeId, items) {
-        var container = document.getElementById(targetId);
-        var badge = document.getElementById(badgeId);
-        var withRes = items.filter(function (x) { return x.result !== null && x.result !== undefined; })
-          .slice().sort(function (a, b) { return new Date(a.timestamp) - new Date(b.timestamp); });
-
-        if (!withRes.length) {
-          badge.textContent = '–';
-          badge.className = 'rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400';
-          container.innerHTML = '<div class="py-6 text-center text-xs text-zinc-500">Noch keine Einträge mit Ergebnis.</div>';
-          return;
-        }
-
-        var cum = 0;
-        var pts = withRes.map(function (x) { cum += Number(x.result) - Number(x.amount); return cum; });
-        var last = pts[pts.length - 1];
-        badge.textContent = formatSignedEur(last);
-        badge.className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ' +
-          (last >= 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-rose-500/40 bg-rose-500/15 text-rose-300');
-
-        var w = 520, h = 120, padX = 12, padY = 16;
-        var minV = Math.min.apply(null, pts.concat([0]));
-        var maxV = Math.max.apply(null, pts.concat([0]));
-        var span = (maxV - minV) || 1;
-        function toX(i) { return pts.length === 1 ? w / 2 : padX + (i / (pts.length - 1)) * (w - padX * 2); }
-        function toY(v) { return padY + (1 - (v - minV) / span) * (h - padY * 2); }
-        var zeroY = toY(0);
-        var zeroPct = Math.max(0, Math.min(100, (zeroY / h) * 100)).toFixed(2) + '%';
-        var gradId = 'trendGrad_' + targetId;
-        var coords = pts.map(function (v, i) { return toX(i).toFixed(1) + ',' + toY(v).toFixed(1); }).join(' ');
-
-        container.innerHTML =
-          '<svg viewBox="0 0 ' + w + ' ' + h + '" class="h-28 w-full overflow-visible">' +
-            '<defs>' +
-              '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="' + h + '" gradientUnits="userSpaceOnUse">' +
-                '<stop offset="0%" stop-color="#10b981" />' +
-                '<stop offset="' + zeroPct + '" stop-color="#10b981" />' +
-                '<stop offset="' + zeroPct + '" stop-color="#f43f5e" />' +
-                '<stop offset="100%" stop-color="#f43f5e" />' +
-              '</linearGradient>' +
-            '</defs>' +
-            '<line x1="' + padX + '" y1="' + zeroY.toFixed(1) + '" x2="' + (w - padX) + '" y2="' + zeroY.toFixed(1) + '" stroke="#27272a" stroke-dasharray="4 4" stroke-width="1" />' +
-            '<polyline class="trend-line-anim" fill="none" stroke="url(#' + gradId + ')" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + coords + '" />' +
-          '</svg>';
-
-        var line = container.querySelector('.trend-line-anim');
-        if (line && typeof line.getTotalLength === 'function') {
-          var len = line.getTotalLength();
-          line.style.strokeDasharray = String(len);
-          line.style.strokeDashoffset = String(len);
-          requestAnimationFrame(function () {
-            line.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1)';
-            line.style.strokeDashoffset = '0';
-          });
-        }
-      }
-
-      function getFilteredStatsEntries() {
-        var tFilter = document.getElementById('statsTimeFilter').value;
-        var lFilter = document.getElementById('statsLocationFilter').value;
-        var now = new Date();
-        return entries.filter(function (item) {
-          if (lFilter !== 'all' && item.location !== lFilter) return false;
-          if (tFilter === 'today') {
-            if (new Date(item.timestamp).toDateString() !== now.toDateString()) return false;
-          } else if (tFilter === 'month') {
-            var d2 = new Date(item.timestamp);
-            if (d2.getMonth() !== now.getMonth() || d2.getFullYear() !== now.getFullYear()) return false;
-          }
-          return true;
-        });
-      }
-
-      function renderOverview() {
-        var list = getFilteredStatsEntries();
-        var totalDep = 0, totalRes = 0, baseDep = 0, hasRes = false;
-        list.forEach(function (x) {
-          totalDep += Number(x.amount) || 0;
-          if (x.result !== null && x.result !== undefined) {
-            hasRes = true;
-            totalRes += Number(x.result) || 0;
-            baseDep += Number(x.amount) || 0;
-          }
-        });
-
-        animateNumber(document.getElementById('statGroupDeposit'), totalDep, false);
-        document.getElementById('statGroupCount').textContent = list.length + (list.length === 1 ? ' Eintrag' : ' Einträge');
-        animateNumber(document.getElementById('statGroupResults'), totalRes, false);
-
-        var banner = document.getElementById('statResultsBanner');
-        if (hasRes) {
-          banner.classList.remove('hidden');
-          var net = totalRes - baseDep;
-          var netEl = document.getElementById('statResultsNet');
-          netEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
-          animateNumber(netEl, net, true);
-          animateNumber(document.getElementById('statResultsBase'), baseDep, false);
+        var badgeDesk = document.getElementById('friendRequestBadgeDesktop');
+        var badgeMob = document.getElementById('friendRequestBadgeMobile');
+        if (incoming.length > 0) {
+          badgeDesk.textContent = String(incoming.length);
+          badgeDesk.classList.remove('hidden');
+          badgeMob.classList.remove('hidden');
         } else {
-          banner.classList.add('hidden');
+          badgeDesk.classList.add('hidden');
+          badgeMob.classList.add('hidden');
         }
 
-        renderTrendSvg('groupTrendChart', 'groupChartBadge', list);
+        var reqCard = document.getElementById('friendRequestsCard');
+        var reqList = document.getElementById('friendRequestsList');
+        if (incoming.length || outgoing.length) {
+          reqCard.classList.remove('hidden');
+          var html = '';
+          incoming.forEach(function (f) {
+            var p = friendProfilesMap[f.requester_id] || {};
+            html += '<div class="flex items-center justify-between gap-3 py-2.5 text-xs">' +
+              '<div><span class="font-semibold text-zinc-100">' + escapeHtml(p.display_name || 'User') + '</span> <span class="font-mono text-[10px] text-zinc-500">' + escapeHtml(p.friend_code || '') + '</span> <span class="ml-1 text-emerald-400">· Eingehend</span></div>' +
+              '<div class="flex gap-2">' +
+                '<button type="button" data-accept-friend="' + f.id + '" class="accept-friend rounded-lg border border-emerald-500 bg-emerald-500/20 px-3 py-1 font-semibold text-emerald-300 hover:bg-emerald-500/30">Annehmen</button>' +
+                '<button type="button" data-decline-friend="' + f.id + '" class="decline-friend rounded-lg border border-zinc-700 bg-[#0a0a0c] px-3 py-1 text-zinc-400 hover:text-rose-300">Ablehnen</button>' +
+              '</div>' +
+            '</div>';
+          });
+          outgoing.forEach(function (f) {
+            var p = friendProfilesMap[f.addressee_id] || {};
+            html += '<div class="flex items-center justify-between gap-3 py-2.5 text-xs">' +
+              '<div><span class="font-semibold text-zinc-200">' + escapeHtml(p.display_name || 'User') + '</span> <span class="font-mono text-[10px] text-zinc-500">' + escapeHtml(p.friend_code || '') + '</span> <span class="ml-1 text-zinc-500">· Ausstehend</span></div>' +
+              '<button type="button" data-cancel-friend="' + f.id + '" class="cancel-friend rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-[11px] text-zinc-400 hover:text-rose-300">Zurückziehen</button>' +
+            '</div>';
+          });
+          reqList.innerHTML = html;
+        } else {
+          reqCard.classList.add('hidden');
+        }
 
-        var map = {};
-        list.forEach(function (x) {
-          if (!map[x.player]) map[x.player] = { name: x.player, dep: 0, res: 0, base: 0, count: 0 };
-          map[x.player].dep += Number(x.amount) || 0;
-          map[x.player].count += 1;
-          if (x.result !== null && x.result !== undefined) {
-            map[x.player].res += Number(x.result) || 0;
-            map[x.player].base += Number(x.amount) || 0;
-          }
-        });
-
-        var rows = Object.keys(map).map(function (k) { return map[k]; })
-          .sort(function (a, b) { return (b.res - b.base) - (a.res - a.base); });
-
-        var lb = document.getElementById('leaderboardList');
-        if (!rows.length) {
-          lb.innerHTML = '<div class="p-5 text-center text-xs text-zinc-500">Noch keine Spieler-Statistiken vorhanden.</div>';
+        document.getElementById('friendsCountBadge').textContent = accepted.length + (accepted.length === 1 ? ' Freund' : ' Freunde');
+        var listEl = document.getElementById('friendsStatsList');
+        if (!accepted.length) {
+          listEl.innerHTML = '<div class="p-6 text-center text-xs text-zinc-500">Noch keine bestätigten Freunde. Teile deinen Code oder füge einen Freund per Code hinzu.</div>';
           return;
         }
 
-        lb.innerHTML = rows.map(function (r, idx) {
-          var net = r.res - r.base;
+        listEl.innerHTML = accepted.map(function (f) {
+          var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
+          var prof = friendProfilesMap[peerId] || { id: peerId, display_name: 'Freund', friend_code: '' };
+          var items = friendEntries.filter(function (x) { return x.userId === peerId; });
+          var dep = 0, res = 0, base = 0;
+          items.forEach(function (x) {
+            dep += Number(x.amount) || 0;
+            if (x.result !== null && x.result !== undefined) {
+              res += Number(x.result) || 0;
+              base += Number(x.amount) || 0;
+            }
+          });
+          var net = res - base;
           var cls = net >= 0 ? 'text-emerald-300' : 'text-rose-300';
+
           return (
-            '<button type="button" data-player-stats="' + escapeHtml(r.name) + '" class="player-stat-row flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-zinc-800/50">' +
-              '<div class="flex items-center gap-3">' +
-                '<span class="w-5 text-xs font-semibold text-zinc-500">' + (idx + 1) + '.</span>' +
-                '<div>' +
-                  '<p class="text-sm font-semibold text-zinc-100">' + escapeHtml(r.name) + '</p>' +
-                  '<p class="text-[11px] text-zinc-500">Einzahlungen: ' + formatEur(r.dep) + ' · ' + r.count + 'x</p>' +
+            '<button type="button" data-friend-stats="' + escapeHtml(peerId) + '" class="friend-stat-row flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-zinc-800/50">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(prof.display_name || 'Freund') + '</span>' +
+                  '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">' + escapeHtml(prof.friend_code || '') + '</span>' +
                 '</div>' +
+                '<p class="mt-0.5 text-[11px] text-zinc-500">Einzahlungen: ' + formatEur(dep) + ' · Auszahlungen: ' + formatEur(res) + ' · ' + items.length + ' Einträge</p>' +
               '</div>' +
-              '<span class="text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(net) + '</span>' +
+              '<span class="shrink-0 text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(net) + '</span>' +
             '</button>'
           );
         }).join('');
       }
 
-      function openPlayerModal(name) {
-        var list = getFilteredStatsEntries().filter(function (x) { return x.player === name; });
+      document.getElementById('friendRequestsList').addEventListener('click', async function (e) {
+        var acc = e.target.closest('.accept-friend');
+        if (acc) {
+          await sb.from('friendships').update({ status: 'accepted', updated_at: new Date().toISOString() }).eq('id', acc.getAttribute('data-accept-friend'));
+          await loadAllData();
+          showToast('Freundschaft angenommen');
+          return;
+        }
+        var dec = e.target.closest('.decline-friend');
+        if (dec) {
+          await sb.from('friendships').delete().eq('id', dec.getAttribute('data-decline-friend'));
+          await loadAllData();
+          showToast('Anfrage abgelehnt');
+          return;
+        }
+        var can = e.target.closest('.cancel-friend');
+        if (can) {
+          await sb.from('friendships').delete().eq('id', can.getAttribute('data-cancel-friend'));
+          await loadAllData();
+          showToast('Anfrage zurückgezogen');
+        }
+      });
+
+      document.getElementById('friendsStatsList').addEventListener('click', function (e) {
+        var row = e.target.closest('.friend-stat-row');
+        if (!row) return;
+        var peerId = row.getAttribute('data-friend-stats');
+        var prof = friendProfilesMap[peerId] || { display_name: 'Freund' };
+        var items = friendEntries.filter(function (x) { return x.userId === peerId; });
+        openStatsModal(prof.display_name || 'Freund', 'Freund · ' + (prof.friend_code || ''), items);
+      });
+
+      // --- MODAL (reused for own players & friends) ---
+      function openStatsModal(title, badgeText, list) {
         var dep = 0, res = 0, base = 0, byLoc = {};
         list.forEach(function (x) {
           dep += Number(x.amount) || 0;
@@ -1727,7 +1090,8 @@ sb.auth.onAuthStateChange(async function (event, session) {
           }
         });
         var net = res - base;
-        document.getElementById('playerModalName').textContent = name;
+        document.getElementById('playerModalName').textContent = title;
+        document.getElementById('playerModalBadge').textContent = badgeText;
         animateNumber(document.getElementById('pStatDeposit'), dep, false);
         animateNumber(document.getElementById('pStatResults'), res, false);
         var netEl = document.getElementById('pStatNet');
@@ -1746,10 +1110,15 @@ sb.auth.onAuthStateChange(async function (event, session) {
           '</div>';
         }).join('') : '<div class="p-3 text-xs text-zinc-500">Keine Daten</div>';
 
-        document.getElementById('playerRecentEntries').innerHTML = list.slice(0, 6).map(function (x) {
-          return '<div class="flex items-center justify-between rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-xs">' +
-            '<div><span class="font-medium text-zinc-200">' + escapeHtml(x.location) + '</span>' + (x.note ? ' · <span class="text-zinc-400">' + escapeHtml(x.note) + '</span>' : '') + '</div>' +
-            '<span class="tabular-nums text-zinc-300">' + formatEur(x.amount) + '</span>' +
+        document.getElementById('playerRecentEntries').innerHTML = list.slice(0, 10).map(function (x) {
+          var resPart = (x.result !== null && x.result !== undefined)
+            ? ' · <span class="text-amber-400">Aus: ' + formatEur(x.result) + '</span>'
+            : '';
+          return '<div class="flex items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-xs">' +
+            '<div class="min-w-0 truncate"><span class="font-medium text-zinc-200">' + escapeHtml(x.location) + '</span>' +
+            (x.note ? ' · <span class="text-zinc-400">' + escapeHtml(x.note) + '</span>' : '') +
+            ' <span class="text-[10px] text-zinc-500">' + formatDateTime(x.timestamp) + '</span></div>' +
+            '<span class="shrink-0 tabular-nums text-sky-400">-' + formatEur(x.amount) + resPart + '</span>' +
           '</div>';
         }).join('') || '<div class="text-xs text-zinc-500">Keine Einträge</div>';
 
@@ -1761,612 +1130,505 @@ sb.auth.onAuthStateChange(async function (event, session) {
         playerStatsModal.classList.add('hidden');
         playerStatsModal.classList.remove('flex');
       }
-
-      document.getElementById('leaderboardList').addEventListener('click', function (e) {
-        var row = e.target.closest('.player-stat-row');
-        if (row) openPlayerModal(row.getAttribute('data-player-stats'));
-      });
       document.getElementById('closePlayerModalBtn').addEventListener('click', closePlayerModal);
       document.getElementById('closePlayerModalFooterBtn').addEventListener('click', closePlayerModal);
-      playerStatsModal.addEventListener('click', function (e) {
-        if (e.target === playerStatsModal) closePlayerModal();
+      playerStatsModal.addEventListener('click', function (e) { if (e.target === playerStatsModal) closePlayerModal(); });
+
+      // --- REST OF APP (Tabs, Single/Split, Feed, Overview, Settings) ---
+      function openConfirm(title, desc, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalDesc').textContent = desc;
+        pendingConfirmCallback = onConfirm;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+      function closeConfirm() {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        pendingConfirmCallback = null;
+      }
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+        var cb = pendingConfirmCallback;
+        closeConfirm();
+        if (typeof cb === 'function') cb();
       });
 
-      // --- Settings ---
-      function renderSettings() {
-        document.getElementById('settingsPlayersList').innerHTML = players.length ? players.map(function (p) {
-          return '<li class="flex items-center justify-between py-2.5 text-xs">' +
-            '<span class="font-medium text-zinc-200">' + escapeHtml(p) + '</span>' +
-            '<button type="button" data-rm-player="' + escapeHtml(p) + '" class="rm-player text-zinc-500 hover:text-rose-300">Entfernen</button>' +
-          '</li>';
-        }).join('') : '<li class="py-3 text-xs text-zinc-500">Noch keine Spieler angelegt.</li>';
+      function switchTab(tab) {
+        if (tab === activeTab && !document.getElementById('tab-' + tab).classList.contains('hidden')) return;
+        var oldIdx = TAB_ORDER.indexOf(activeTab), newIdx = TAB_ORDER.indexOf(tab);
+        var slideClass = newIdx >= oldIdx ? 'tab-slide-right' : 'tab-slide-left';
+        activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(function (sec) {
+          var isTarget = sec.id === 'tab-' + tab;
+          sec.classList.remove('tab-slide-right', 'tab-slide-left');
+          sec.classList.toggle('hidden', !isTarget);
+          if (isTarget) { void sec.offsetWidth; sec.classList.add(slideClass); }
+        });
+        document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === tab);
+        });
+        if (tab === 'feed') renderFeed();
+        if (tab === 'overview') renderOverview();
+        if (tab === 'friends') renderFriendsTab();
+        if (tab === 'settings') renderSettings();
+      }
+      document.querySelectorAll('[data-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+      });
 
-        var countBadge = document.getElementById('primaryCountBadge');
-        if (countBadge) {
-          countBadge.textContent = primaryLocations.length + ' / ' + MAX_PRIMARY_LOCATIONS + ' Standard';
-          countBadge.className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums ' +
-            (primaryLocations.length > 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-400');
+      document.getElementById('goToSettingsPlayersBtn').addEventListener('click', function () { switchTab('settings'); });
+      document.getElementById('goToSettingsLocationsBtn').addEventListener('click', function () { switchTab('settings'); });
+
+      function renderPlayerChips() {
+        if (!players.length) { playerChipsEl.innerHTML = ''; noPlayersHintEl.classList.remove('hidden'); selectedPlayer = ''; entryPlayerInput.value = ''; return; }
+        noPlayersHintEl.classList.add('hidden');
+        if (!selectedPlayer || players.indexOf(selectedPlayer) === -1) selectedPlayer = players[0];
+        entryPlayerInput.value = selectedPlayer;
+        playerChipsEl.innerHTML = players.map(function (p) {
+          var active = p === selectedPlayer ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
+          return '<button type="button" data-player="' + escapeHtml(p) + '" class="player-chip rounded-xl border px-3.5 py-2 text-xs font-semibold ' + active + '">' + escapeHtml(p) + '</button>';
+        }).join('');
+      }
+      playerChipsEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('.player-chip');
+        if (btn) { selectedPlayer = btn.getAttribute('data-player'); renderPlayerChips(); }
+      });
+
+      function renderLocationButtons() {
+        if (!locations.length) {
+          noLocationsHintEl.classList.remove('hidden'); primaryLocationBtnsEl.classList.add('hidden'); primaryLocationBtnsEl.innerHTML = '';
+          toggleMoreLocationsBtn.classList.add('hidden'); secondaryLocationsBoxEl.classList.add('hidden'); selectedLocation = ''; entryLocationInput.value = ''; return;
         }
+        noLocationsHintEl.classList.add('hidden');
+        if (!selectedLocation || locations.indexOf(selectedLocation) === -1) selectedLocation = primaryLocations[0] || locations[0] || '';
+        entryLocationInput.value = selectedLocation;
+        var activePrimaries = primaryLocations.filter(function (l) { return locations.indexOf(l) !== -1; }).slice(0, MAX_PRIMARY_LOCATIONS);
+        if (activePrimaries.length > 0) {
+          primaryLocationBtnsEl.classList.remove('hidden');
+          var cols = activePrimaries.length === 2 ? 'grid-cols-2' : (activePrimaries.length >= 3 ? 'grid-cols-3' : 'grid-cols-1');
+          primaryLocationBtnsEl.className = 'grid gap-2.5 ' + cols + ' md:flex md:flex-wrap md:justify-center md:gap-2';
+          primaryLocationBtnsEl.innerHTML = activePrimaries.map(function (loc) {
+            var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-200 hover:border-zinc-600';
+            return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn truncate rounded-xl border px-2 py-3 text-center text-sm font-semibold md:px-5 md:py-2 md:text-xs ' + active + '">' + escapeHtml(loc) + '</button>';
+          }).join('');
+        } else { primaryLocationBtnsEl.classList.add('hidden'); primaryLocationBtnsEl.innerHTML = ''; }
+        var extraLocs = locations.filter(function (l) { return activePrimaries.indexOf(l) === -1; });
+        if (activePrimaries.length === 0) { toggleMoreLocationsBtn.classList.add('hidden'); secondaryLocationsBoxEl.classList.remove('hidden'); }
+        else {
+          toggleMoreLocationsBtn.classList.remove('hidden');
+          secondaryLocationsBoxEl.classList.toggle('hidden', !moreLocationsOpen);
+          toggleMoreLocationsChevron.style.transform = moreLocationsOpen ? 'rotate(180deg)' : '';
+          toggleMoreLocationsLabel.textContent = moreLocationsOpen ? 'Weniger' : 'Mehr';
+        }
+        secondaryLocationChipsEl.innerHTML = extraLocs.map(function (loc) {
+          var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
+          return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn rounded-xl border px-3 py-1.5 text-xs font-medium ' + active + '">' + escapeHtml(loc) + '</button>';
+        }).join('') + '<button type="button" id="openInlineLocBtn" class="rounded-xl border border-dashed border-zinc-700 bg-[#0a0a0c] px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-emerald-500 hover:text-emerald-300">+ Anbieter</button>';
+        inlineLocBoxEl.classList.toggle('hidden', !inlineLocOpen);
+      }
 
-        document.getElementById('settingsLocationsList').innerHTML = locations.length ? locations.map(function (l) {
-          var isPrimary = primaryLocations.indexOf(l) !== -1;
-          var starBtnClass = isPrimary
-            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-            : 'border-zinc-800 bg-[#0a0a0c] text-zinc-400 hover:border-zinc-600 hover:text-zinc-200';
-          return '<li class="flex items-center justify-between gap-2 py-2.5 text-xs">' +
-            '<span class="truncate font-medium text-zinc-200">' + escapeHtml(l) + '</span>' +
-            '<div class="flex shrink-0 items-center gap-2">' +
-              '<button type="button" data-toggle-primary="' + escapeHtml(l) + '" class="toggle-primary rounded-lg border px-2.5 py-1 text-[11px] font-medium ' + starBtnClass + '">' +
-                (isPrimary ? '★ Standard' : '☆ Als Standard') +
-              '</button>' +
-              '<button type="button" data-rm-loc="' + escapeHtml(l) + '" class="rm-loc text-zinc-500 hover:text-rose-300">Entfernen</button>' +
-            '</div>' +
-          '</li>';
-        }).join('') : '<li class="py-3 text-xs text-zinc-500">Noch keine Anbieter angelegt.</li>';
+      function handleLocationClick(e) {
+        var openBtn = e.target.closest('#openInlineLocBtn');
+        if (openBtn) { inlineLocOpen = !inlineLocOpen; renderLocationButtons(); if (inlineLocOpen) inlineLocInput.focus(); return; }
+        var btn = e.target.closest('.loc-btn');
+        if (btn) { selectedLocation = btn.getAttribute('data-loc'); renderLocationButtons(); }
+      }
+      primaryLocationBtnsEl.addEventListener('click', handleLocationClick);
+      secondaryLocationChipsEl.addEventListener('click', handleLocationClick);
+      toggleMoreLocationsBtn.addEventListener('click', function () { moreLocationsOpen = !moreLocationsOpen; renderLocationButtons(); });
+      inlineLocSaveBtn.addEventListener('click', async function () {
+        var val = (inlineLocInput.value || '').trim();
+        if (!val || !currentUser) return;
+        if (locations.indexOf(val) === -1) {
+          var res = await sb.from('locations').insert({ user_id: currentUser.id, name: val, is_primary: false });
+          if (res.error) { showToast('Fehler beim Speichern'); return; }
+          locations.push(val);
+        }
+        selectedLocation = val; inlineLocInput.value = ''; inlineLocOpen = false;
+        renderLocationButtons(); syncLocationFilters(); showToast('Anbieter hinzugefügt');
+      });
 
-        document.getElementById('settingsGamesList').innerHTML = games.map(function (g) {
-          return '<li class="flex items-center justify-between py-2 text-xs">' +
-            '<span class="text-zinc-200">' + escapeHtml(g) + '</span>' +
-            '<button type="button" data-rm-game="' + escapeHtml(g) + '" class="rm-game text-zinc-500 hover:text-rose-300">Entfernen</button>' +
-          '</li>';
+      function syncPresetButtons() {
+        document.querySelectorAll('.quick-amt').forEach(function (btn) { btn.classList.toggle('active-emerald', selectedAmount === Number(btn.getAttribute('data-preset'))); });
+      }
+      document.querySelectorAll('.quick-amt').forEach(function (btn) {
+        btn.addEventListener('click', function () { selectedAmount = Number(btn.getAttribute('data-preset')); entryAmountInput.value = String(selectedAmount); syncPresetButtons(); });
+      });
+      entryAmountInput.addEventListener('input', function () { var v = parseFloat(entryAmountInput.value); selectedAmount = isNaN(v) ? null : v; syncPresetButtons(); });
+      function syncResultZeroButton() { resultZeroBtn.classList.toggle('active-red', entryResultInput.value.trim() === '0'); }
+      resultZeroBtn.addEventListener('click', function () { entryResultInput.value = entryResultInput.value.trim() === '0' ? '' : '0'; syncResultZeroButton(); });
+      entryResultInput.addEventListener('input', syncResultZeroButton);
+
+      function getAllGames() {
+        var map = {};
+        games.forEach(function (g) { if (g) map[g] = true; });
+        entries.forEach(function (e) { if (e.note) map[e.note] = true; });
+        return Object.keys(map);
+      }
+      function renderGameSuggestions() {
+        var q = (entryNoteInput.value || '').trim().toLowerCase();
+        var list = getAllGames().filter(function (g) { return !q || g.toLowerCase().indexOf(q) !== -1; }).slice(0, 6);
+        if (!list.length) { gameSuggestionsBox.classList.add('hidden'); return; }
+        gameSuggestionsBox.innerHTML = list.map(function (g) { return '<button type="button" data-game="' + escapeHtml(g) + '" class="game-sug block w-full px-3.5 py-2 text-left text-xs text-zinc-200 hover:bg-zinc-800/80">' + escapeHtml(g) + '</button>'; }).join('');
+        gameSuggestionsBox.classList.remove('hidden');
+      }
+      entryNoteInput.addEventListener('focus', renderGameSuggestions);
+      entryNoteInput.addEventListener('input', renderGameSuggestions);
+      gameSuggestionsBox.addEventListener('click', function (e) { var btn = e.target.closest('.game-sug'); if (btn) { entryNoteInput.value = btn.getAttribute('data-game'); gameSuggestionsBox.classList.add('hidden'); } });
+      document.addEventListener('click', function (e) { if (!e.target.closest('#noteAutocompleteWrap')) gameSuggestionsBox.classList.add('hidden'); });
+
+      entryForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!currentUser || !selectedPlayer || !selectedLocation) return;
+        var amount = parseFloat(entryAmountInput.value);
+        if (isNaN(amount) || amount <= 0) { showToast('Bitte einen Betrag eingeben'); return; }
+        var rawRes = entryResultInput.value.trim();
+        var result = rawRes === '' ? null : parseFloat(rawRes);
+        var note = (entryNoteInput.value || '').trim();
+        var submitBtn = document.getElementById('submitEntryBtn');
+        submitBtn.disabled = true;
+        try {
+          if (note && games.indexOf(note) === -1) { await sb.from('games').insert({ user_id: currentUser.id, name: note }); games.unshift(note); }
+          var res = await sb.from('entries').insert({
+            user_id: currentUser.id, player_name: selectedPlayer, type: 'deposit',
+            amount: roundCents(amount), location_name: selectedLocation, note: note,
+            result: result !== null ? roundCents(result) : null, timestamp: new Date().toISOString()
+          }).select().single();
+          if (res.error) throw res.error;
+          entries.unshift({
+            id: res.data.id, userId: res.data.user_id, player: res.data.player_name, type: res.data.type,
+            amount: Number(res.data.amount), location: res.data.location_name, note: res.data.note || '',
+            result: res.data.result !== null ? Number(res.data.result) : null, splitGroupId: res.data.split_group_id || null, timestamp: res.data.timestamp
+          });
+          entryAmountInput.value = ''; entryNoteInput.value = ''; entryResultInput.value = ''; selectedAmount = null;
+          syncPresetButtons(); syncResultZeroButton(); showToast('Gespeichert');
+        } catch (err) { showToast('Fehler beim Speichern'); } finally { submitBtn.disabled = false; }
+      });
+
+      function syncLocationFilters() {
+        var opts = '<option value="all">Alle Anbieter</option>' + locations.map(function (l) { return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>'; }).join('');
+        var fLoc = document.getElementById('feedLocationFilter'), sLoc = document.getElementById('statsLocationFilter');
+        var prevF = fLoc.value, prevS = sLoc.value;
+        fLoc.innerHTML = opts; sLoc.innerHTML = opts;
+        if (locations.indexOf(prevF) !== -1) fLoc.value = prevF;
+        if (locations.indexOf(prevS) !== -1) sLoc.value = prevS;
+      }
+      function syncPlayerFilter() {
+        var fPlayer = document.getElementById('feedPlayerFilter'), prev = fPlayer.value;
+        fPlayer.innerHTML = '<option value="all">Alle Spieler</option>' + players.map(function (p) { return '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>'; }).join('');
+        if (players.indexOf(prev) !== -1) fPlayer.value = prev;
+      }
+      document.getElementById('feedPlayerFilter').addEventListener('change', renderFeed);
+      document.getElementById('feedLocationFilter').addEventListener('change', renderFeed);
+      document.getElementById('statsTimeFilter').addEventListener('change', renderOverview);
+      document.getElementById('statsLocationFilter').addEventListener('change', renderOverview);
+
+      function renderFeed() {
+        var pFilter = document.getElementById('feedPlayerFilter').value, lFilter = document.getElementById('feedLocationFilter').value;
+        var list = entries.filter(function (item) {
+          if (pFilter !== 'all' && item.player !== pFilter) return false;
+          if (lFilter !== 'all' && item.location !== lFilter) return false;
+          return true;
+        });
+        var container = document.getElementById('feedList');
+        if (!list.length) { container.innerHTML = '<div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Einträge vorhanden.</div>'; return; }
+        var groups = [], groupMap = {};
+        list.forEach(function (item) {
+          if (item.splitGroupId) {
+            if (!groupMap[item.splitGroupId]) { groupMap[item.splitGroupId] = { isSplit: true, id: item.splitGroupId, items: [] }; groups.push(groupMap[item.splitGroupId]); }
+            groupMap[item.splitGroupId].items.push(item);
+          } else { groups.push({ isSplit: false, item: item }); }
+        });
+        container.innerHTML = groups.map(function (grp, idx) {
+          var delay = Math.min(idx * 40, 400);
+          if (!grp.isSplit) {
+            var item = grp.item, resHtml = '';
+            if (item.result !== null && item.result !== undefined) {
+              var diff = Number(item.result) - Number(item.amount);
+              resHtml = '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(item.result) + '</span><span class="text-xs font-semibold tabular-nums ' + (diff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(diff) + ')</span>';
+            }
+            return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span><span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(item.location) + '</span><span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span></div><div class="mt-1 flex flex-wrap items-center gap-3"><span class="text-xs font-semibold tabular-nums text-sky-400">-' + formatEur(item.amount) + '</span>' + resHtml + (item.note ? '<span class="text-xs text-zinc-400">' + escapeHtml(item.note) + '</span>' : '') + '</div></div><button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button></div>';
+          }
+          var first = grp.items[0], totalAmt = grp.items.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+          var hasRes = grp.items.some(function (x) { return x.result !== null && x.result !== undefined; });
+          var totalRes = grp.items.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
+          var totalDiff = totalRes - totalAmt;
+          return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim space-y-2.5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><span class="rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">Split</span><span class="text-sm font-semibold text-zinc-100">' + grp.items.map(function (x) { return escapeHtml(x.player); }).join(' · ') + '</span><span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(first.location) + '</span><span class="text-[11px] text-zinc-500">' + formatDateTime(first.timestamp) + '</span></div><div class="mt-1 flex flex-wrap items-center gap-3"><span class="text-xs font-semibold tabular-nums text-sky-400">Gesamt: -' + formatEur(totalAmt) + '</span>' + (hasRes ? '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(totalRes) + '</span><span class="text-xs font-semibold tabular-nums ' + (totalDiff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(totalDiff) + ')</span>' : '') + '</div></div><button type="button" data-del-group="' + escapeHtml(grp.id) + '" class="del-group shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button></div></div>';
         }).join('');
       }
 
+      document.getElementById('feedList').addEventListener('click', function (e) {
+        var grpBtn = e.target.closest('.del-group');
+        if (grpBtn) {
+          var gid = grpBtn.getAttribute('data-del-group');
+          openConfirm('Split-Gruppe löschen?', 'Alle Einträge dieser Split-Session werden entfernt.', async function () {
+            await sb.from('entries').delete().eq('split_group_id', gid).eq('user_id', currentUser.id);
+            entries = entries.filter(function (x) { return x.splitGroupId !== gid; });
+            renderFeed(); renderOverview(); showToast('Gelöscht');
+          });
+          return;
+        }
+        var btn = e.target.closest('.del-entry');
+        if (!btn) return;
+        var id = btn.getAttribute('data-del');
+        openConfirm('Eintrag löschen?', 'Dieser Eintrag wird dauerhaft entfernt.', async function () {
+          await sb.from('entries').delete().eq('id', id).eq('user_id', currentUser.id);
+          entries = entries.filter(function (x) { return x.id !== id; });
+          renderFeed(); renderOverview(); showToast('Gelöscht');
+        });
+      });
+
+      function renderTrendSvg(targetId, badgeId, items) {
+        var container = document.getElementById(targetId), badge = document.getElementById(badgeId);
+        var withRes = items.filter(function (x) { return x.result !== null && x.result !== undefined; }).slice().sort(function (a, b) { return new Date(a.timestamp) - new Date(b.timestamp); });
+        if (!withRes.length) { badge.textContent = '–'; badge.className = 'rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400'; container.innerHTML = '<div class="py-6 text-center text-xs text-zinc-500">Noch keine Einträge mit Ergebnis.</div>'; return; }
+        var cum = 0, pts = withRes.map(function (x) { cum += Number(x.result) - Number(x.amount); return cum; });
+        var last = pts[pts.length - 1];
+        badge.textContent = formatSignedEur(last);
+        badge.className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ' + (last >= 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-rose-500/40 bg-rose-500/15 text-rose-300');
+        var w = 520, h = 120, padX = 12, padY = 16;
+        var minV = Math.min.apply(null, pts.concat([0])), maxV = Math.max.apply(null, pts.concat([0])), span = (maxV - minV) || 1;
+        function toX(i) { return pts.length === 1 ? w / 2 : padX + (i / (pts.length - 1)) * (w - padX * 2); }
+        function toY(v) { return padY + (1 - (v - minV) / span) * (h - padY * 2); }
+        var zeroY = toY(0), zeroPct = Math.max(0, Math.min(100, (zeroY / h) * 100)).toFixed(2) + '%', gradId = 'trendGrad_' + targetId;
+        var coords = pts.map(function (v, i) { return toX(i).toFixed(1) + ',' + toY(v).toFixed(1); }).join(' ');
+        container.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" class="h-28 w-full overflow-visible"><defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="' + h + '" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#10b981" /><stop offset="' + zeroPct + '" stop-color="#10b981" /><stop offset="' + zeroPct + '" stop-color="#f43f5e" /><stop offset="100%" stop-color="#f43f5e" /></linearGradient></defs><line x1="' + padX + '" y1="' + zeroY.toFixed(1) + '" x2="' + (w - padX) + '" y2="' + zeroY.toFixed(1) + '" stroke="#27272a" stroke-dasharray="4 4" stroke-width="1" /><polyline fill="none" stroke="url(#' + gradId + ')" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + coords + '" /></svg>';
+      }
+
+      function getFilteredStatsEntries() {
+        var tFilter = document.getElementById('statsTimeFilter').value, lFilter = document.getElementById('statsLocationFilter').value, now = new Date();
+        return entries.filter(function (item) {
+          if (lFilter !== 'all' && item.location !== lFilter) return false;
+          if (tFilter === 'today') return new Date(item.timestamp).toDateString() === now.toDateString();
+          if (tFilter === 'month') { var d2 = new Date(item.timestamp); return d2.getMonth() === now.getMonth() && d2.getFullYear() === now.getFullYear(); }
+          return true;
+        });
+      }
+
+      function renderOverview() {
+        var list = getFilteredStatsEntries(), totalDep = 0, totalRes = 0, baseDep = 0, hasRes = false;
+        list.forEach(function (x) { totalDep += Number(x.amount) || 0; if (x.result !== null && x.result !== undefined) { hasRes = true; totalRes += Number(x.result) || 0; baseDep += Number(x.amount) || 0; } });
+        animateNumber(document.getElementById('statGroupDeposit'), totalDep, false);
+        document.getElementById('statGroupCount').textContent = list.length + (list.length === 1 ? ' Eintrag' : ' Einträge');
+        animateNumber(document.getElementById('statGroupResults'), totalRes, false);
+        var banner = document.getElementById('statResultsBanner');
+        if (hasRes) {
+          banner.classList.remove('hidden');
+          var net = totalRes - baseDep, netEl = document.getElementById('statResultsNet');
+          netEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
+          animateNumber(netEl, net, true); animateNumber(document.getElementById('statResultsBase'), baseDep, false);
+        } else { banner.classList.add('hidden'); }
+        renderTrendSvg('groupTrendChart', 'groupChartBadge', list);
+        var map = {};
+        list.forEach(function (x) {
+          if (!map[x.player]) map[x.player] = { name: x.player, dep: 0, res: 0, base: 0, count: 0 };
+          map[x.player].dep += Number(x.amount) || 0; map[x.player].count += 1;
+          if (x.result !== null && x.result !== undefined) { map[x.player].res += Number(x.result) || 0; map[x.player].base += Number(x.amount) || 0; }
+        });
+        var rows = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return (b.res - b.base) - (a.res - a.base); });
+        var lb = document.getElementById('leaderboardList');
+        if (!rows.length) { lb.innerHTML = '<div class="p-5 text-center text-xs text-zinc-500">Noch keine Spieler-Statistiken vorhanden.</div>'; return; }
+        lb.innerHTML = rows.map(function (r, idx) {
+          var net = r.res - r.base;
+          return '<button type="button" data-player-stats="' + escapeHtml(r.name) + '" class="player-stat-row flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-zinc-800/50"><div class="flex items-center gap-3"><span class="w-5 text-xs font-semibold text-zinc-500">' + (idx + 1) + '.</span><div><p class="text-sm font-semibold text-zinc-100">' + escapeHtml(r.name) + '</p><p class="text-[11px] text-zinc-500">Einzahlungen: ' + formatEur(r.dep) + ' · ' + r.count + 'x</p></div></div><span class="text-sm font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + formatSignedEur(net) + '</span></button>';
+        }).join('');
+      }
+      document.getElementById('leaderboardList').addEventListener('click', function (e) {
+        var row = e.target.closest('.player-stat-row');
+        if (!row) return;
+        var name = row.getAttribute('data-player-stats');
+        openStatsModal(name, 'Statistik', getFilteredStatsEntries().filter(function (x) { return x.player === name; }));
+      });
+
+      function renderSettings() {
+        document.getElementById('settingsPlayersList').innerHTML = players.length ? players.map(function (p) { return '<li class="flex items-center justify-between py-2.5 text-xs"><span class="font-medium text-zinc-200">' + escapeHtml(p) + '</span><button type="button" data-rm-player="' + escapeHtml(p) + '" class="rm-player text-zinc-500 hover:text-rose-300">Entfernen</button></li>'; }).join('') : '<li class="py-3 text-xs text-zinc-500">Noch keine Spieler angelegt.</li>';
+        var countBadge = document.getElementById('primaryCountBadge');
+        if (countBadge) { countBadge.textContent = primaryLocations.length + ' / ' + MAX_PRIMARY_LOCATIONS + ' Standard'; countBadge.className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums ' + (primaryLocations.length > 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-400'); }
+        document.getElementById('settingsLocationsList').innerHTML = locations.length ? locations.map(function (l) {
+          var isPrimary = primaryLocations.indexOf(l) !== -1;
+          return '<li class="flex items-center justify-between gap-2 py-2.5 text-xs"><span class="truncate font-medium text-zinc-200">' + escapeHtml(l) + '</span><div class="flex shrink-0 items-center gap-2"><button type="button" data-toggle-primary="' + escapeHtml(l) + '" class="toggle-primary rounded-lg border px-2.5 py-1 text-[11px] font-medium ' + (isPrimary ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-400 hover:border-zinc-600 hover:text-zinc-200') + '">' + (isPrimary ? '★ Standard' : '☆ Als Standard') + '</button><button type="button" data-rm-loc="' + escapeHtml(l) + '" class="rm-loc text-zinc-500 hover:text-rose-300">Entfernen</button></div></li>';
+        }).join('') : '<li class="py-3 text-xs text-zinc-500">Noch keine Anbieter angelegt.</li>';
+        document.getElementById('settingsGamesList').innerHTML = games.map(function (g) { return '<li class="flex items-center justify-between py-2 text-xs"><span class="text-zinc-200">' + escapeHtml(g) + '</span><button type="button" data-rm-game="' + escapeHtml(g) + '" class="rm-game text-zinc-500 hover:text-rose-300">Entfernen</button></li>'; }).join('');
+      }
+
       document.getElementById('addPlayerForm').addEventListener('submit', async function (e) {
-        e.preventDefault();
-        var inp = document.getElementById('newPlayerInput');
-        var name = (inp.value || '').trim();
+        e.preventDefault(); var inp = document.getElementById('newPlayerInput'), name = (inp.value || '').trim();
         if (!name || !currentUser) return;
         if (players.indexOf(name) === -1) {
           var res = await sb.from('players').insert({ user_id: currentUser.id, name: name });
-          if (res.error) { showToast('Fehler beim Speichern'); return; }
-          players.push(name);
-          if (!selectedPlayer) selectedPlayer = name;
+          if (res.error) { showToast('Fehler: ' + res.error.message); return; }
+          players.push(name); if (!selectedPlayer) selectedPlayer = name;
         }
-        inp.value = '';
-        renderPlayerChips();
-        syncPlayerFilter();
-        renderSettings();
-        showToast('Spieler hinzugefügt');
+        inp.value = ''; renderPlayerChips(); syncPlayerFilter(); renderSettings(); showToast('Spieler hinzugefügt');
       });
-
       document.getElementById('settingsPlayersList').addEventListener('click', async function (e) {
-        var btn = e.target.closest('.rm-player');
-        if (!btn || !currentUser) return;
+        var btn = e.target.closest('.rm-player'); if (!btn || !currentUser) return;
         var name = btn.getAttribute('data-rm-player');
-        var res = await sb.from('players').delete().eq('user_id', currentUser.id).eq('name', name);
-        if (res.error) { showToast('Fehler beim Entfernen'); return; }
+        await sb.from('players').delete().eq('user_id', currentUser.id).eq('name', name);
         players = players.filter(function (p) { return p !== name; });
-        if (selectedPlayer === name) selectedPlayer = players[0] || '';
-        renderPlayerChips();
-        syncPlayerFilter();
-        renderSettings();
+        renderPlayerChips(); syncPlayerFilter(); renderSettings();
       });
-
       document.getElementById('addLocationForm').addEventListener('submit', async function (e) {
-        e.preventDefault();
-        var inp = document.getElementById('newLocationInput');
-        var loc = (inp.value || '').trim();
+        e.preventDefault(); var inp = document.getElementById('newLocationInput'), loc = (inp.value || '').trim();
         if (!loc || !currentUser) return;
         if (locations.indexOf(loc) === -1) {
           var res = await sb.from('locations').insert({ user_id: currentUser.id, name: loc, is_primary: false });
-          if (res.error) { showToast('Fehler beim Speichern'); return; }
-          locations.push(loc);
-          if (!selectedLocation) selectedLocation = loc;
+          if (res.error) { showToast('Fehler: ' + res.error.message); return; }
+          locations.push(loc); if (!selectedLocation) selectedLocation = loc;
         }
-        inp.value = '';
-        renderLocationButtons();
-        syncLocationFilters();
-        renderSettings();
-        showToast('Anbieter hinzugefügt');
+        inp.value = ''; renderLocationButtons(); syncLocationFilters(); renderSettings(); showToast('Anbieter hinzugefügt');
       });
-
       document.getElementById('settingsLocationsList').addEventListener('click', async function (e) {
         if (!currentUser) return;
-        var toggleBtn = e.target.closest('.toggle-primary');
-        if (toggleBtn) {
-          var targetLoc = toggleBtn.getAttribute('data-toggle-primary');
-          var idx = primaryLocations.indexOf(targetLoc);
-          var newVal = idx === -1;
-          if (newVal && primaryLocations.length >= MAX_PRIMARY_LOCATIONS) {
-            showToast('Maximal 3 Standard-Anbieter möglich');
-            return;
-          }
-          var res = await sb.from('locations').update({ is_primary: newVal }).eq('user_id', currentUser.id).eq('name', targetLoc);
-          if (res.error) { showToast('Fehler beim Aktualisieren'); return; }
-          if (newVal) { primaryLocations.push(targetLoc); showToast('Als Standard festgelegt'); }
-          else { primaryLocations.splice(idx, 1); showToast('Standard entfernt'); }
-          renderLocationButtons();
-          renderSettings();
-          return;
+        var tBtn = e.target.closest('.toggle-primary');
+        if (tBtn) {
+          var targetLoc = tBtn.getAttribute('data-toggle-primary'), idx = primaryLocations.indexOf(targetLoc), newVal = idx === -1;
+          if (newVal && primaryLocations.length >= MAX_PRIMARY_LOCATIONS) { showToast('Maximal 3 Standard-Anbieter möglich'); return; }
+          await sb.from('locations').update({ is_primary: newVal }).eq('user_id', currentUser.id).eq('name', targetLoc);
+          if (newVal) primaryLocations.push(targetLoc); else primaryLocations.splice(idx, 1);
+          renderLocationButtons(); renderSettings(); return;
         }
-
-        var btn = e.target.closest('.rm-loc');
-        if (!btn) return;
+        var btn = e.target.closest('.rm-loc'); if (!btn) return;
         var loc = btn.getAttribute('data-rm-loc');
-        var delRes = await sb.from('locations').delete().eq('user_id', currentUser.id).eq('name', loc);
-        if (delRes.error) { showToast('Fehler beim Entfernen'); return; }
-        locations = locations.filter(function (l) { return l !== loc; });
-        primaryLocations = primaryLocations.filter(function (l) { return l !== loc; });
-        if (selectedLocation === loc) selectedLocation = primaryLocations[0] || locations[0] || '';
-        renderLocationButtons();
-        syncLocationFilters();
-        renderSettings();
+        await sb.from('locations').delete().eq('user_id', currentUser.id).eq('name', loc);
+        locations = locations.filter(function (l) { return l !== loc; }); primaryLocations = primaryLocations.filter(function (l) { return l !== loc; });
+        renderLocationButtons(); syncLocationFilters(); renderSettings();
       });
-
       document.getElementById('addGameForm').addEventListener('submit', async function (e) {
-        e.preventDefault();
-        var inp = document.getElementById('newGameInput');
-        var g = (inp.value || '').trim();
+        e.preventDefault(); var inp = document.getElementById('newGameInput'), g = (inp.value || '').trim();
         if (!g || !currentUser) return;
-        if (games.indexOf(g) === -1) {
-          var res = await sb.from('games').insert({ user_id: currentUser.id, name: g });
-          if (res.error) { showToast('Fehler beim Speichern'); return; }
-          games.unshift(g);
-        }
-        inp.value = '';
-        renderSettings();
-        showToast('Spiel hinzugefügt');
+        if (games.indexOf(g) === -1) { await sb.from('games').insert({ user_id: currentUser.id, name: g }); games.unshift(g); }
+        inp.value = ''; renderSettings(); showToast('Spiel hinzugefügt');
       });
-
       document.getElementById('settingsGamesList').addEventListener('click', async function (e) {
-        var btn = e.target.closest('.rm-game');
-        if (!btn || !currentUser) return;
+        var btn = e.target.closest('.rm-game'); if (!btn || !currentUser) return;
         var g = btn.getAttribute('data-rm-game');
         await sb.from('games').delete().eq('user_id', currentUser.id).eq('name', g);
-        games = games.filter(function (x) { return x !== g; });
-        renderSettings();
+        games = games.filter(function (x) { return x !== g; }); renderSettings();
       });
 
-      // --- Upload Helper for JSON Import & LocalStorage Migration ---
-      async function importDatasetToSupabase(data) {
+      document.getElementById('dismissLocalBtn').addEventListener('click', function () { document.getElementById('localImportBanner').classList.add('hidden'); });
+      document.getElementById('importLocalBtn').addEventListener('click', async function () {
         if (!currentUser) return;
         var uid = currentUser.id;
-        var pList = Array.isArray(data.players) ? data.players : [];
-        var lList = Array.isArray(data.locations) ? data.locations : [];
-        var primList = Array.isArray(data.primaryLocations) ? data.primaryLocations.slice(0, MAX_PRIMARY_LOCATIONS) : [];
-        var gList = Array.isArray(data.games) ? data.games : DEFAULT_GAMES.slice();
-        var eList = Array.isArray(data.entries) ? data.entries : [];
-
-        if (pList.length) {
-          await sb.from('players').insert(pList.map(function (name) { return { user_id: uid, name: name }; }));
-        }
-        if (lList.length) {
-          await sb.from('locations').insert(lList.map(function (name) {
-            return { user_id: uid, name: name, is_primary: primList.indexOf(name) !== -1 };
-          }));
-        }
-        if (gList.length) {
-          await sb.from('games').insert(gList.map(function (name) { return { user_id: uid, name: name }; }));
-        }
-        if (eList.length) {
-          var mapped = eList.map(function (x) {
-            return {
-              user_id: uid,
-              player_name: x.player || x.player_name || 'Spieler',
-              type: x.type || 'deposit',
-              amount: roundCents(x.amount || 0),
-              location_name: x.location || x.location_name || 'Anbieter',
-              note: x.note || '',
-              result: (x.result !== null && x.result !== undefined) ? roundCents(x.result) : null,
-              split_group_id: x.splitGroupId || x.split_group_id || null,
-              timestamp: x.timestamp || new Date().toISOString()
-            };
-          });
-          await sb.from('entries').insert(mapped);
-        }
-        await loadAllData();
-      }
-
-      document.getElementById('dismissLocalBtn').addEventListener('click', function () {
+        var pList = safeReadLS(LS_PLAYERS, []), lList = safeReadLS(LS_LOCATIONS, []), primList = safeReadLS(LS_PRIMARY, []), gList = safeReadLS(LS_GAMES, []), eList = safeReadLS(LS_ENTRIES, []);
+        if (pList.length) await sb.from('players').insert(pList.map(function (n) { return { user_id: uid, name: n }; }));
+        if (lList.length) await sb.from('locations').insert(lList.map(function (n) { return { user_id: uid, name: n, is_primary: primList.indexOf(n) !== -1 }; }));
+        if (gList.length) await sb.from('games').insert(gList.map(function (n) { return { user_id: uid, name: n }; }));
+        if (eList.length) await sb.from('entries').insert(eList.map(function (x) { return { user_id: uid, player_name: x.player || 'Spieler', type: x.type || 'deposit', amount: roundCents(x.amount || 0), location_name: x.location || 'Anbieter', note: x.note || '', result: x.result !== null && x.result !== undefined ? roundCents(x.result) : null, split_group_id: x.splitGroupId || null, timestamp: x.timestamp || new Date().toISOString() }; }));
         document.getElementById('localImportBanner').classList.add('hidden');
+        await loadAllData(); showToast('Alte Daten übernommen!');
       });
 
-      document.getElementById('importLocalBtn').addEventListener('click', async function () {
-        var btn = document.getElementById('importLocalBtn');
-        btn.disabled = true;
-        btn.textContent = 'Importiere…';
-        try {
-          await importDatasetToSupabase({
-            players: safeReadLS(LS_PLAYERS, []),
-            locations: safeReadLS(LS_LOCATIONS, []),
-            primaryLocations: safeReadLS(LS_PRIMARY, []),
-            games: safeReadLS(LS_GAMES, DEFAULT_GAMES.slice()),
-            entries: safeReadLS(LS_ENTRIES, [])
-          });
-          document.getElementById('localImportBanner').classList.add('hidden');
-          showToast('Alte Daten in Cloud übernommen!');
-        } catch (err) {
-          showToast('Import fehlgeschlagen');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Jetzt in Cloud übernehmen';
-        }
-      });
-
-      // --- Backup Export / Import / Reset ---
       document.getElementById('exportBackupBtn').addEventListener('click', function () {
-        var payload = {
-          version: 1,
-          exportedAt: new Date().toISOString(),
-          players: players,
-          locations: locations,
-          primaryLocations: primaryLocations,
-          games: games,
-          entries: entries
-        };
-        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'trackkit-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Backup exportiert');
+        var blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), players: players, locations: locations, primaryLocations: primaryLocations, games: games, entries: entries }, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = 'trackkit-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); showToast('Backup exportiert');
       });
-
       var importBackupInput = document.getElementById('importBackupInput');
-      document.getElementById('importBackupBtn').addEventListener('click', function () {
-        importBackupInput.click();
-      });
+      document.getElementById('importBackupBtn').addEventListener('click', function () { importBackupInput.click(); });
       importBackupInput.addEventListener('change', function (e) {
-        var file = e.target.files && e.target.files[0];
-        if (!file) return;
+        var file = e.target.files && e.target.files[0]; if (!file || !currentUser) return;
         var reader = new FileReader();
         reader.onload = async function () {
           try {
             var data = JSON.parse(String(reader.result || '{}'));
-            if (!Array.isArray(data.entries)) { showToast('Ungültiges Backup-Format'); return; }
-            await importDatasetToSupabase(data);
-            showToast('Backup in Cloud importiert');
-          } catch (err) {
-            showToast('Backup konnte nicht gelesen werden');
-          }
+            if (!Array.isArray(data.entries)) { showToast('Ungültiges Format'); return; }
+            var uid = currentUser.id;
+            if (Array.isArray(data.players) && data.players.length) await sb.from('players').insert(data.players.map(function (n) { return { user_id: uid, name: n }; }));
+            if (Array.isArray(data.locations) && data.locations.length) await sb.from('locations').insert(data.locations.map(function (n) { return { user_id: uid, name: n, is_primary: Array.isArray(data.primaryLocations) && data.primaryLocations.indexOf(n) !== -1 }; }));
+            if (Array.isArray(data.games) && data.games.length) await sb.from('games').insert(data.games.map(function (n) { return { user_id: uid, name: n }; }));
+            await sb.from('entries').insert(data.entries.map(function (x) { return { user_id: uid, player_name: x.player || 'Spieler', type: x.type || 'deposit', amount: roundCents(x.amount || 0), location_name: x.location || 'Anbieter', note: x.note || '', result: x.result !== null && x.result !== undefined ? roundCents(x.result) : null, split_group_id: x.splitGroupId || null, timestamp: x.timestamp || new Date().toISOString() }; }));
+            await loadAllData(); showToast('Backup importiert');
+          } catch (err) { showToast('Fehler beim Import'); }
         };
-        reader.readAsText(file);
-        importBackupInput.value = '';
+        reader.readAsText(file); importBackupInput.value = '';
       });
-
       document.getElementById('resetAllBtn').addEventListener('click', function () {
-        openConfirm('Alle Cloud-Daten löschen?', 'Alle Einträge, Spieler, Anbieter und Spiele dieses Accounts werden gelöscht.', async function () {
-          if (!currentUser) return;
-          var uid = currentUser.id;
-          await Promise.all([
-            sb.from('entries').delete().eq('user_id', uid),
-            sb.from('players').delete().eq('user_id', uid),
-            sb.from('locations').delete().eq('user_id', uid),
-            sb.from('games').delete().eq('user_id', uid)
-          ]);
-          await loadAllData();
-          showToast('Zurückgesetzt');
+        openConfirm('Alle Cloud-Daten löschen?', 'Alle eigenen Einträge, Spieler, Anbieter und Spiele werden gelöscht.', async function () {
+          if (!currentUser) return; var uid = currentUser.id;
+          await Promise.all([sb.from('entries').delete().eq('user_id', uid), sb.from('players').delete().eq('user_id', uid), sb.from('locations').delete().eq('user_id', uid), sb.from('games').delete().eq('user_id', uid)]);
+          await loadAllData(); showToast('Zurückgesetzt');
         });
       });
 
-      // Highlight default tab
-      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
-        btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === 'add');
-      });
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) { btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === 'add'); });
 
-      // --- MODULARES SPLIT-FEATURE ---
-      var modeSingleBtn = document.getElementById('modeSingleBtn');
-      var modeSplitBtn = document.getElementById('modeSplitBtn');
-      var splitForm = document.getElementById('splitForm');
-      var splitPlayerChipsEl = document.getElementById('splitPlayerChips');
-      var splitNoPlayersHintEl = document.getElementById('splitNoPlayersHint');
-      var splitGoToSettingsPlayersBtn = document.getElementById('splitGoToSettingsPlayersBtn');
-      var splitPlayerCountBadge = document.getElementById('splitPlayerCountBadge');
-      var splitTotalAmountInput = document.getElementById('splitTotalAmount');
-      var splitSlidersContainer = document.getElementById('splitSlidersContainer');
-      var splitResetEqualBtn = document.getElementById('splitResetEqualBtn');
-      var splitNoLocationsHintEl = document.getElementById('splitNoLocationsHint');
-      var splitGoToSettingsLocationsBtn = document.getElementById('splitGoToSettingsLocationsBtn');
-      var splitPrimaryLocationChipsEl = document.getElementById('splitPrimaryLocationChips');
-      var splitToggleMoreLocationsBtn = document.getElementById('splitToggleMoreLocationsBtn');
-      var splitToggleMoreLocationsLabel = document.getElementById('splitToggleMoreLocationsLabel');
-      var splitToggleMoreLocationsChevron = document.getElementById('splitToggleMoreLocationsChevron');
-      var splitSecondaryLocationsBoxEl = document.getElementById('splitSecondaryLocationsBox');
-      var splitSecondaryLocationChipsEl = document.getElementById('splitSecondaryLocationChips');
-      var splitMoreLocationsOpen = false;
-      var splitNoteInput = document.getElementById('splitNote');
-      var splitGameSuggestionsBox = document.getElementById('splitGameSuggestionsBox');
-      var splitTotalResultInput = document.getElementById('splitTotalResult');
-      var splitResultZeroBtn = document.getElementById('splitResultZeroBtn');
-
-      splitGoToSettingsPlayersBtn.addEventListener('click', function () {
-        switchTab('settings');
-        setTimeout(function () { document.getElementById('newPlayerInput').focus(); }, 60);
-      });
-      splitGoToSettingsLocationsBtn.addEventListener('click', function () {
-        switchTab('settings');
-        setTimeout(function () { document.getElementById('newLocationInput').focus(); }, 60);
-      });
-
-      function renderSplitGameSuggestions() {
-        var q = (splitNoteInput.value || '').trim().toLowerCase();
-        var list = getAllGames().filter(function (g) { return !q || g.toLowerCase().indexOf(q) !== -1; }).slice(0, 6);
-        if (!list.length) { splitGameSuggestionsBox.classList.add('hidden'); return; }
-        splitGameSuggestionsBox.innerHTML = list.map(function (g) {
-          return '<button type="button" data-game="' + escapeHtml(g) + '" class="split-game-sug block w-full px-3.5 py-2 text-left text-xs text-zinc-200 hover:bg-zinc-800/80">' + escapeHtml(g) + '</button>';
-        }).join('');
-        splitGameSuggestionsBox.classList.remove('hidden');
-      }
-
-      splitNoteInput.addEventListener('focus', renderSplitGameSuggestions);
-      splitNoteInput.addEventListener('input', renderSplitGameSuggestions);
-      splitGameSuggestionsBox.addEventListener('click', function (e) {
-        var btn = e.target.closest('.split-game-sug');
-        if (!btn) return;
-        splitNoteInput.value = btn.getAttribute('data-game');
-        splitGameSuggestionsBox.classList.add('hidden');
-      });
-      document.addEventListener('click', function (e) {
-        if (!e.target.closest('#splitNoteAutocompleteWrap')) splitGameSuggestionsBox.classList.add('hidden');
-      });
-
-      var splitSelectedPlayers = [];
-      var splitShares = {};
-      var splitSelectedLocation = '';
-
+      // Split mode
+      var modeSingleBtn = document.getElementById('modeSingleBtn'), modeSplitBtn = document.getElementById('modeSplitBtn'), splitForm = document.getElementById('splitForm');
+      var splitSelectedPlayers = [], splitShares = {}, splitSelectedLocation = '', splitMoreLocationsOpen = false;
       function setEntryMode(mode) {
         var isSplit = mode === 'split';
-        entryForm.classList.toggle('hidden', isSplit);
-        splitForm.classList.toggle('hidden', !isSplit);
-        splitForm.classList.toggle('flex', isSplit);
-        modeSingleBtn.classList.toggle('active-emerald', !isSplit);
-        modeSplitBtn.classList.toggle('active-emerald', isSplit);
-        if (isSplit) {
-          if (!splitSelectedLocation || locations.indexOf(splitSelectedLocation) === -1) {
-            splitSelectedLocation = primaryLocations[0] || locations[0] || '';
-          }
-          renderSplitUI();
-        }
+        entryForm.classList.toggle('hidden', isSplit); splitForm.classList.toggle('hidden', !isSplit); splitForm.classList.toggle('flex', isSplit);
+        modeSingleBtn.classList.toggle('active-emerald', !isSplit); modeSplitBtn.classList.toggle('active-emerald', isSplit);
+        if (isSplit) { if (!splitSelectedLocation || locations.indexOf(splitSelectedLocation) === -1) splitSelectedLocation = primaryLocations[0] || locations[0] || ''; renderSplitUI(); }
       }
-
       modeSingleBtn.addEventListener('click', function () { setEntryMode('single'); });
       modeSplitBtn.addEventListener('click', function () { setEntryMode('split'); });
-
-      function resetSplitEqual() {
-        splitShares = {};
-        if (!splitSelectedPlayers.length) return;
-        var equal = 100 / splitSelectedPlayers.length;
-        splitSelectedPlayers.forEach(function (p) { splitShares[p] = equal; });
-      }
-
-      function updateSplitPresets() {
-        var count = Math.max(2, splitSelectedPlayers.length);
-        var base = count * 25;
-        splitTotalAmountInput.placeholder = base;
-        document.querySelectorAll('.split-quick-amt').forEach(function (btn, idx) {
-          var val = base * (idx + 1);
-          btn.setAttribute('data-split-preset', String(val));
-          btn.textContent = val + ' €';
-        });
-      }
-
+      function resetSplitEqual() { splitShares = {}; if (!splitSelectedPlayers.length) return; var eq = 100 / splitSelectedPlayers.length; splitSelectedPlayers.forEach(function (p) { splitShares[p] = eq; }); }
       function renderSplitUI() {
-        updateSplitPresets();
-        splitPlayerCountBadge.textContent = splitSelectedPlayers.length + ' gewählt';
-        if (!players.length) {
-          splitPlayerChipsEl.innerHTML = '';
-          splitNoPlayersHintEl.classList.remove('hidden');
-        } else {
-          splitNoPlayersHintEl.classList.add('hidden');
-          splitPlayerChipsEl.innerHTML = players.map(function (p) {
-            var active = splitSelectedPlayers.indexOf(p) !== -1 ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
-            return '<button type="button" data-split-player="' + escapeHtml(p) + '" class="split-p-chip rounded-full border px-3.5 py-2 text-xs font-semibold ' + active + '">' + escapeHtml(p) + '</button>';
-          }).join('');
-        }
-
-        if (!locations.length) {
-          splitPrimaryLocationChipsEl.innerHTML = '';
-          splitNoLocationsHintEl.classList.remove('hidden');
-          splitToggleMoreLocationsBtn.classList.add('hidden');
-          splitSecondaryLocationsBoxEl.classList.add('hidden');
-        } else {
-          splitNoLocationsHintEl.classList.add('hidden');
-          var activeSplitPrimaries = primaryLocations.filter(function (l) { return locations.indexOf(l) !== -1; }).slice(0, MAX_PRIMARY_LOCATIONS);
-          var extraSplitLocs = locations.filter(function (l) { return activeSplitPrimaries.indexOf(l) === -1; });
-
-          splitPrimaryLocationChipsEl.innerHTML = activeSplitPrimaries.map(function (l) {
-            var active = l === splitSelectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
-            return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip rounded-full border px-4 py-2 text-xs font-semibold ' + active + '">' + escapeHtml(l) + '</button>';
-          }).join('');
-
-          if (extraSplitLocs.length === 0) {
-            splitToggleMoreLocationsBtn.classList.add('hidden');
-            splitSecondaryLocationsBoxEl.classList.add('hidden');
-          } else if (activeSplitPrimaries.length === 0) {
-            splitToggleMoreLocationsBtn.classList.add('hidden');
-            splitSecondaryLocationsBoxEl.classList.remove('hidden');
-          } else {
-            splitToggleMoreLocationsBtn.classList.remove('hidden');
-            splitSecondaryLocationsBoxEl.classList.toggle('hidden', !splitMoreLocationsOpen);
-            splitToggleMoreLocationsChevron.style.transform = splitMoreLocationsOpen ? 'rotate(180deg)' : '';
-            splitToggleMoreLocationsLabel.textContent = splitMoreLocationsOpen ? 'Weniger' : 'Mehr';
-          }
-
-          splitSecondaryLocationChipsEl.innerHTML = extraSplitLocs.map(function (l) {
-            var active = l === splitSelectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
-            return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip rounded-full border px-3.5 py-1.5 text-xs font-medium ' + active + '">' + escapeHtml(l) + '</button>';
-          }).join('');
-        }
+        var count = Math.max(2, splitSelectedPlayers.length), base = count * 25;
+        document.getElementById('splitTotalAmount').placeholder = base;
+        document.querySelectorAll('.split-quick-amt').forEach(function (btn, idx) { var v = base * (idx + 1); btn.setAttribute('data-split-preset', String(v)); btn.textContent = v + ' €'; });
+        document.getElementById('splitPlayerCountBadge').textContent = splitSelectedPlayers.length + ' gewählt';
+        document.getElementById('splitPlayerChips').innerHTML = players.map(function (p) { return '<button type="button" data-split-player="' + escapeHtml(p) + '" class="split-p-chip rounded-full border px-3.5 py-2 text-xs font-semibold ' + (splitSelectedPlayers.indexOf(p) !== -1 ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300') + '">' + escapeHtml(p) + '</button>'; }).join('');
+        var prims = primaryLocations.filter(function (l) { return locations.indexOf(l) !== -1; }).slice(0, MAX_PRIMARY_LOCATIONS);
+        var extras = locations.filter(function (l) { return prims.indexOf(l) === -1; });
+        document.getElementById('splitPrimaryLocationChips').innerHTML = prims.map(function (l) { return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip rounded-full border px-4 py-2 text-xs font-semibold ' + (l === splitSelectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300') + '">' + escapeHtml(l) + '</button>'; }).join('');
+        document.getElementById('splitSecondaryLocationChips').innerHTML = extras.map(function (l) { return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip rounded-full border px-3.5 py-1.5 text-xs font-medium ' + (l === splitSelectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300') + '">' + escapeHtml(l) + '</button>'; }).join('');
+        document.getElementById('splitToggleMoreLocationsBtn').classList.toggle('hidden', extras.length === 0 || prims.length === 0);
+        document.getElementById('splitSecondaryLocationsBox').classList.toggle('hidden', !(extras.length > 0 && (prims.length === 0 || splitMoreLocationsOpen)));
         renderSplitSliders();
       }
-
       function renderSplitSliders() {
-        var total = parseFloat(splitTotalAmountInput.value) || 0;
-        if (splitSelectedPlayers.length < 2) {
-          splitSlidersContainer.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte oben mindestens 2 Spieler auswählen.</div>';
-          return;
-        }
+        var total = parseFloat(document.getElementById('splitTotalAmount').value) || 0, box = document.getElementById('splitSlidersContainer');
+        if (splitSelectedPlayers.length < 2) { box.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte oben mindestens 2 Spieler auswählen.</div>'; return; }
         if (splitSelectedPlayers.length === 2) {
-          var p1 = splitSelectedPlayers[0], p2 = splitSelectedPlayers[1];
-          var pct1 = Math.round(splitShares[p1] !== undefined ? splitShares[p1] : 50);
-          var pct2 = 100 - pct1;
-          var amt1 = roundCents((total * pct1) / 100);
-          var amt2 = roundCents(total - amt1);
-
-          splitSlidersContainer.innerHTML =
-            '<div class="flex items-center justify-between text-xs font-semibold">' +
-              '<span class="text-emerald-300">' + escapeHtml(p1) + ': ' + formatEur(amt1) + ' (' + pct1 + '%)</span>' +
-              '<span class="text-zinc-200">' + escapeHtml(p2) + ': ' + formatEur(amt2) + ' (' + pct2 + '%)</span>' +
-            '</div>' +
-            '<input type="range" id="splitTwoSlider" min="0" max="100" step="1" value="' + pct1 + '" class="w-full accent-emerald-500 cursor-pointer" />';
-
-          document.getElementById('splitTwoSlider').addEventListener('input', function (e) {
-            var v = Number(e.target.value);
-            splitShares[p1] = v;
-            splitShares[p2] = 100 - v;
-            renderSplitSliders();
-          });
+          var p1 = splitSelectedPlayers[0], p2 = splitSelectedPlayers[1], pct1 = Math.round(splitShares[p1] !== undefined ? splitShares[p1] : 50), pct2 = 100 - pct1;
+          var amt1 = roundCents((total * pct1) / 100), amt2 = roundCents(total - amt1);
+          box.innerHTML = '<div class="flex items-center justify-between text-xs font-semibold"><span class="text-emerald-300">' + escapeHtml(p1) + ': ' + formatEur(amt1) + ' (' + pct1 + '%)</span><span class="text-zinc-200">' + escapeHtml(p2) + ': ' + formatEur(amt2) + ' (' + pct2 + '%)</span></div><input type="range" id="splitTwoSlider" min="0" max="100" step="1" value="' + pct1 + '" class="w-full accent-emerald-500 cursor-pointer" />';
+          document.getElementById('splitTwoSlider').addEventListener('input', function (e) { var v = Number(e.target.value); splitShares[p1] = v; splitShares[p2] = 100 - v; renderSplitSliders(); });
           return;
         }
-
-        var sum = splitSelectedPlayers.reduce(function (acc, p) { return acc + (splitShares[p] || 0); }, 0) || 1;
-        var allocated = 0;
-        splitSlidersContainer.innerHTML = splitSelectedPlayers.map(function (p, i) {
-          var normPct = ((splitShares[p] || 0) / sum) * 100;
-          var amt = i === splitSelectedPlayers.length - 1 ? roundCents(total - allocated) : roundCents((total * normPct) / 100);
-          allocated = roundCents(allocated + amt);
-          return (
-            '<div class="space-y-1">' +
-              '<div class="flex justify-between text-xs">' +
-                '<span class="font-medium text-zinc-200">' + escapeHtml(p) + '</span>' +
-                '<span class="tabular-nums text-emerald-300">' + formatEur(amt) + ' (' + normPct.toFixed(0) + '%)</span>' +
-              '</div>' +
-              '<input type="range" data-sp-slider="' + escapeHtml(p) + '" min="0" max="100" step="1" value="' + Math.round(splitShares[p] || 0) + '" class="split-multi-slider w-full accent-emerald-500 cursor-pointer" />' +
-            '</div>'
-          );
+        var sum = splitSelectedPlayers.reduce(function (a, p) { return a + (splitShares[p] || 0); }, 0) || 1, alloc = 0;
+        box.innerHTML = splitSelectedPlayers.map(function (p, i) {
+          var norm = ((splitShares[p] || 0) / sum) * 100, amt = i === splitSelectedPlayers.length - 1 ? roundCents(total - alloc) : roundCents((total * norm) / 100);
+          alloc = roundCents(alloc + amt);
+          return '<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-medium text-zinc-200">' + escapeHtml(p) + '</span><span class="tabular-nums text-emerald-300">' + formatEur(amt) + ' (' + norm.toFixed(0) + '%)</span></div><input type="range" data-sp-slider="' + escapeHtml(p) + '" min="0" max="100" step="1" value="' + Math.round(splitShares[p] || 0) + '" class="split-multi-slider w-full accent-emerald-500 cursor-pointer" /></div>';
         }).join('');
-
-        splitSlidersContainer.querySelectorAll('.split-multi-slider').forEach(function (inp) {
-          inp.addEventListener('input', function (e) {
-            splitShares[e.target.getAttribute('data-sp-slider')] = Number(e.target.value);
-            renderSplitSliders();
-          });
-        });
+        box.querySelectorAll('.split-multi-slider').forEach(function (inp) { inp.addEventListener('input', function (e) { splitShares[e.target.getAttribute('data-sp-slider')] = Number(e.target.value); renderSplitSliders(); }); });
       }
-
-      splitPlayerChipsEl.addEventListener('click', function (e) {
-        var btn = e.target.closest('.split-p-chip');
-        if (!btn) return;
-        var p = btn.getAttribute('data-split-player');
-        var idx = splitSelectedPlayers.indexOf(p);
-        if (idx === -1) splitSelectedPlayers.push(p); else splitSelectedPlayers.splice(idx, 1);
-        resetSplitEqual();
-        renderSplitUI();
-      });
-
-      function handleSplitLocationClick(e) {
-        var btn = e.target.closest('.split-loc-chip');
-        if (!btn) return;
-        splitSelectedLocation = btn.getAttribute('data-split-loc');
-        renderSplitUI();
-      }
-      splitPrimaryLocationChipsEl.addEventListener('click', handleSplitLocationClick);
-      splitSecondaryLocationChipsEl.addEventListener('click', handleSplitLocationClick);
-      splitToggleMoreLocationsBtn.addEventListener('click', function () {
-        splitMoreLocationsOpen = !splitMoreLocationsOpen;
-        renderSplitUI();
-      });
-
-      document.querySelectorAll('.split-quick-amt').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          splitTotalAmountInput.value = btn.getAttribute('data-split-preset');
-          renderSplitSliders();
-        });
-      });
-
-      splitTotalAmountInput.addEventListener('input', renderSplitSliders);
-      splitResetEqualBtn.addEventListener('click', function () { resetSplitEqual(); renderSplitSliders(); });
-      splitResultZeroBtn.addEventListener('click', function () {
-        splitTotalResultInput.value = splitTotalResultInput.value.trim() === '0' ? '' : '0';
-        splitResultZeroBtn.classList.toggle('active-red', splitTotalResultInput.value.trim() === '0');
-      });
-
+      document.getElementById('splitPlayerChips').addEventListener('click', function (e) { var btn = e.target.closest('.split-p-chip'); if (!btn) return; var p = btn.getAttribute('data-split-player'), idx = splitSelectedPlayers.indexOf(p); if (idx === -1) splitSelectedPlayers.push(p); else splitSelectedPlayers.splice(idx, 1); resetSplitEqual(); renderSplitUI(); });
+      function onSplitLoc(e) { var btn = e.target.closest('.split-loc-chip'); if (btn) { splitSelectedLocation = btn.getAttribute('data-split-loc'); renderSplitUI(); } }
+      document.getElementById('splitPrimaryLocationChips').addEventListener('click', onSplitLoc);
+      document.getElementById('splitSecondaryLocationChips').addEventListener('click', onSplitLoc);
+      document.getElementById('splitToggleMoreLocationsBtn').addEventListener('click', function () { splitMoreLocationsOpen = !splitMoreLocationsOpen; renderSplitUI(); });
+      document.querySelectorAll('.split-quick-amt').forEach(function (btn) { btn.addEventListener('click', function () { document.getElementById('splitTotalAmount').value = btn.getAttribute('data-split-preset'); renderSplitSliders(); }); });
+      document.getElementById('splitTotalAmount').addEventListener('input', renderSplitSliders);
+      document.getElementById('splitResetEqualBtn').addEventListener('click', function () { resetSplitEqual(); renderSplitSliders(); });
+      document.getElementById('splitResultZeroBtn').addEventListener('click', function () { var inp = document.getElementById('splitTotalResult'); inp.value = inp.value.trim() === '0' ? '' : '0'; document.getElementById('splitResultZeroBtn').classList.toggle('active-red', inp.value.trim() === '0'); });
       splitForm.addEventListener('submit', async function (e) {
         e.preventDefault();
-        if (!currentUser) return;
-        if (splitSelectedPlayers.length < 2) { showToast('Bitte mindestens 2 Spieler wählen'); return; }
-        if (!splitSelectedLocation) { showToast('Bitte einen Anbieter wählen'); return; }
-        var totalAmt = parseFloat(splitTotalAmountInput.value);
-        if (isNaN(totalAmt) || totalAmt <= 0) { showToast('Bitte einen Gesamtbetrag eingeben'); return; }
-        var rawRes = splitTotalResultInput.value.trim();
-        var totalRes = rawRes === '' ? null : parseFloat(rawRes);
-        if (totalRes !== null && (isNaN(totalRes) || totalRes < 0)) { showToast('Ungültiges Gesamt-Ergebnis'); return; }
-
-        var noteBase = (splitNoteInput.value || '').trim();
-        var note = noteBase ? noteBase + ' (Split)' : 'Split';
-        var ts = new Date().toISOString();
-        var sum = splitSelectedPlayers.reduce(function (acc, p) { return acc + (splitShares[p] || 0); }, 0) || 1;
-        var splitGroupId = 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-
-        var submitBtn = document.getElementById('submitSplitBtn');
-        submitBtn.disabled = true;
-
-        try {
-          if (noteBase && games.indexOf(noteBase) === -1) {
-            await sb.from('games').insert({ user_id: currentUser.id, name: noteBase });
-            games.unshift(noteBase);
-          }
-
-          var allocatedAmt = 0, allocatedRes = 0;
-          var rowsToInsert = splitSelectedPlayers.map(function (p, i) {
-            var isLast = i === splitSelectedPlayers.length - 1;
-            var ratio = (splitShares[p] || 0) / sum;
-            var pAmt = isLast ? roundCents(totalAmt - allocatedAmt) : roundCents(totalAmt * ratio);
-            allocatedAmt = roundCents(allocatedAmt + pAmt);
-
-            var pRes = null;
-            if (totalRes !== null) {
-              pRes = isLast ? roundCents(totalRes - allocatedRes) : roundCents(totalRes * ratio);
-              allocatedRes = roundCents(allocatedRes + pRes);
-            }
-
-            return {
-              user_id: currentUser.id,
-              split_group_id: splitGroupId,
-              player_name: p,
-              type: 'deposit',
-              amount: pAmt,
-              location_name: splitSelectedLocation,
-              note: note,
-              result: pRes,
-              timestamp: ts
-            };
-          });
-
-          var res = await sb.from('entries').insert(rowsToInsert).select();
-          if (res.error) throw res.error;
-
-          (res.data || []).forEach(function (row) {
-            entries.unshift({
-              id: row.id,
-              splitGroupId: row.split_group_id || null,
-              player: row.player_name,
-              type: row.type,
-              amount: Number(row.amount),
-              location: row.location_name,
-              note: row.note || '',
-              result: row.result !== null && row.result !== undefined ? Number(row.result) : null,
-              timestamp: row.timestamp
-            });
-          });
-
-          splitTotalAmountInput.value = '';
-          splitTotalResultInput.value = '';
-          splitNoteInput.value = '';
-          splitResultZeroBtn.classList.remove('active-red');
-          resetSplitEqual();
-          renderSplitSliders();
-          showToast('Split gespeichert');
-        } catch (err) {
-          showToast('Fehler beim Speichern');
-        } finally {
-          submitBtn.disabled = false;
-        }
+        if (!currentUser || splitSelectedPlayers.length < 2 || !splitSelectedLocation) { showToast('Bitte Spieler & Anbieter wählen'); return; }
+        var totalAmt = parseFloat(document.getElementById('splitTotalAmount').value);
+        if (isNaN(totalAmt) || totalAmt <= 0) { showToast('Bitte Gesamtbetrag eingeben'); return; }
+        var rawRes = document.getElementById('splitTotalResult').value.trim(), totalRes = rawRes === '' ? null : parseFloat(rawRes);
+        var noteBase = (document.getElementById('splitNote').value || '').trim(), note = noteBase ? noteBase + ' (Split)' : 'Split';
+        var ts = new Date().toISOString(), sum = splitSelectedPlayers.reduce(function (a, p) { return a + (splitShares[p] || 0); }, 0) || 1;
+        var splitGroupId = 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), allocAmt = 0, allocRes = 0;
+        var rows = splitSelectedPlayers.map(function (p, i) {
+          var isLast = i === splitSelectedPlayers.length - 1, ratio = (splitShares[p] || 0) / sum;
+          var pAmt = isLast ? roundCents(totalAmt - allocAmt) : roundCents(totalAmt * ratio); allocAmt = roundCents(allocAmt + pAmt);
+          var pRes = totalRes !== null ? (isLast ? roundCents(totalRes - allocRes) : roundCents(totalRes * ratio)) : null; if (pRes !== null) allocRes = roundCents(allocRes + pRes);
+          return { user_id: currentUser.id, split_group_id: splitGroupId, player_name: p, type: 'deposit', amount: pAmt, location_name: splitSelectedLocation, note: note, result: pRes, timestamp: ts };
+        });
+        var res = await sb.from('entries').insert(rows).select();
+        if (res.error) { showToast('Fehler beim Speichern'); return; }
+        (res.data || []).forEach(function (row) { entries.unshift({ id: row.id, userId: row.user_id, splitGroupId: row.split_group_id, player: row.player_name, type: row.type, amount: Number(row.amount), location: row.location_name, note: row.note || '', result: row.result !== null ? Number(row.result) : null, timestamp: row.timestamp }); });
+        document.getElementById('splitTotalAmount').value = ''; document.getElementById('splitTotalResult').value = ''; document.getElementById('splitNote').value = '';
+        resetSplitEqual(); renderSplitSliders(); showToast('Split gespeichert');
       });
     });
   </script>
