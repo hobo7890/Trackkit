@@ -94,6 +94,7 @@
     }
     input[type='number'] {
       -moz-appearance: textfield;
+      appearance: textfield;
     }
 
     /* Edel directional slide transitions for tabs */
@@ -581,16 +582,11 @@
       var DEFAULT_GAMES = [
         'Blackjack',
         'Roulette',
-        'Poker Cash',
         'Book of Ra',
         'Book of Dead',
         'Eye of Horus',
         'Gates of Olympus',
-        'Sweet Bonanza',
-        'Big Bass Bonanza',
-        'Crazy Time',
-        'Lightning Roulette',
-        'Slots'
+        'Sweet Bonanza'
       ];
 
       function safeRead(key, fallback) {
