@@ -226,7 +226,7 @@
               Einzel
             </button>
             <button type="button" id="modeSplitBtn" class="rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">
-              Split (Gruppe)
+              Split-Balance
             </button>
           </div>
         </div>
@@ -303,7 +303,7 @@
             <div id="secondaryLocationsBox" class="hidden space-y-2.5 pt-1">
               <div id="secondaryLocationChips" class="flex flex-wrap gap-2"></div>
               <div id="inlineLocBox" class="hidden flex gap-2 pt-1">
-                <input id="inlineLocInput" type="text" placeholder="Neuer Anbieter (z. B. bwin, Spielbank)…"
+                <input id="inlineLocInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…"
                   class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0" />
                 <button type="button" id="inlineLocSaveBtn" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 md:rounded-full md:px-4">
                   OK
@@ -318,7 +318,7 @@
             <!-- Notiz / Spiel with Custom Dark-Mode Autocomplete / Typeahead -->
             <div class="relative space-y-2" id="noteAutocompleteWrap">
               <label for="entryNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
-              <input id="entryNote" type="text" autocomplete="off" placeholder="z. B. Blackjack, Book of Ra, Slots…"
+              <input id="entryNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra, Slots…"
                 class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
               <!-- Custom Autocomplete Dropdown -->
               <div id="gameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
@@ -409,14 +409,14 @@
           <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
             <div class="space-y-2">
               <label for="splitNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
-              <input id="splitNote" type="text" autocomplete="off" placeholder="z. B. Blackjack, Book of Ra…"
+              <input id="splitNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra…"
                 class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
             </div>
             <div class="space-y-2">
               <label for="splitTotalResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Ergebnis (optional)</label>
               <div class="flex items-center gap-3">
                 <div class="relative flex-1">
-                  <input id="splitTotalResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z.B. 140"
+                  <input id="splitTotalResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="140"
                     class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
                   <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-0">€</span>
                 </div>
@@ -469,13 +469,13 @@
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
             <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
-            <p id="statGroupDeposit" class="mt-2 text-2xl font-semibold tracking-tight text-emerald-300 tabular-nums">0,00 €</p>
+            <p id="statGroupDeposit" class="mt-2 text-2xl font-semibold tracking-tight text-sky-400 tabular-nums">0,00 €</p>
             <p id="statGroupCount" class="mt-1 text-[11px] text-zinc-500">0 Einträge</p>
           </div>
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
-            <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Ergebnisse</p>
-            <p id="statGroupResults" class="mt-2 text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">0,00 €</p>
-            <p class="mt-1 text-[11px] text-zinc-500">Summe der Ergebnisse</p>
+            <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Auszahlungen</p>
+<p id="statGroupResults" class="mt-2 text-2xl font-semibold tracking-tight text-amber-400 tabular-nums">0,00 €</p>
+<p class="mt-1 text-[11px] text-zinc-500">Summe der Auszahlungen</p>
           </div>
         </div>
 
@@ -541,7 +541,7 @@
             <span id="primaryCountBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-400">0 / 3 Standard</span>
           </div>
           <form id="addLocationForm" class="mt-4 flex gap-2">
-            <input id="newLocationInput" type="text" placeholder="Neuer Anbieter (z. B. bwin, Spielbank)…" required
+            <input id="newLocationInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…" required
               class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
             <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
               Hinzufügen
@@ -555,7 +555,7 @@
           <h2 class="text-sm font-medium text-zinc-100">Spiele (Autocomplete)</h2>
           <p class="mt-0.5 text-xs text-zinc-500">Basis-Liste für die Vorschläge unter „Spiel“. Bereits eingetragene Spiele aus dem Verlauf werden automatisch ergänzt.</p>
           <form id="addGameForm" class="mt-4 flex gap-2">
-            <input id="newGameInput" type="text" placeholder="z. B. Gates of Olympus…" required
+            <input id="newGameInput" type="text" placeholder="z.B. Gates of Olympus…" required
               class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
             <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
               Hinzufügen
@@ -633,11 +633,10 @@
         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           <div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3">
             <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
-            <p id="pStatDeposit" class="mt-1.5 text-base font-semibold tabular-nums text-zinc-100">0,00 €</p>
+            <p id="pStatDeposit" class="mt-1.5 text-base font-semibold tabular-nums text-sky-400">0,00 €</p>
           </div>
           <div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3">
-            <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Ergebnisse</p>
-            <p id="pStatResults" class="mt-1.5 text-base font-semibold tabular-nums text-zinc-100">0,00 €</p>
+<p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Auszahlungen</p>            <p id="pStatResults" class="mt-1.5 text-base font-semibold tabular-nums text-amber-400">0,00 €</p>
           </div>
           <div class="col-span-2 rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 sm:col-span-1">
             <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Netto Profit / Verlust</p>
@@ -1678,7 +1677,7 @@
       function updateSplitPresets() {
         var count = Math.max(2, splitSelectedPlayers.length);
         var base = count * 25;
-        splitTotalAmountInput.placeholder =  base;
+        splitTotalAmountInput.placeholder = base;
         document.querySelectorAll('.split-quick-amt').forEach(function (btn, idx) {
           var val = base * (idx + 1);
           btn.setAttribute('data-split-preset', String(val));
