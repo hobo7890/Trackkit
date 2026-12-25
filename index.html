@@ -1567,19 +1567,116 @@
 
       function renderTrendSvg(targetId, badgeId, items) {
         var container = document.getElementById(targetId), badge = document.getElementById(badgeId);
-        var withRes = items.filter(function (x) { return x.result !== null && x.result !== undefined; }).slice().sort(function (a, b) { return new Date(a.timestamp) - new Date(b.timestamp); });
-        if (!withRes.length) { badge.textContent = '–'; badge.className = 'rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400'; container.innerHTML = '<div class="py-6 text-center text-xs text-zinc-500">Noch keine Einträge mit Ergebnis.</div>'; return; }
-        var cum = 0, pts = withRes.map(function (x) { cum += Number(x.result) - Number(x.amount); return cum; });
+        var withRes = items.filter(function (x) { return x.result !== null && x.result !== undefined; })
+          .slice().sort(function (a, b) { return new Date(a.timestamp) - new Date(b.timestamp); });
+
+        if (!withRes.length) {
+          badge.textContent = '–';
+          badge.className = 'rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400';
+          container.innerHTML = '<div class="py-6 text-center text-xs text-zinc-500">Noch keine Einträge mit Ergebnis.</div>';
+          return;
+        }
+
+        var cum = 0;
+        var pts = withRes.map(function (x) {
+          cum += Number(x.result) - Number(x.amount);
+          return cum;
+        });
+
         var last = pts[pts.length - 1];
         badge.textContent = formatSignedEur(last);
-        badge.className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ' + (last >= 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-rose-500/40 bg-rose-500/15 text-rose-300');
+        badge.className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ' +
+          (last >= 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-rose-500/40 bg-rose-500/15 text-rose-300');
+
         var w = 520, h = 120, padX = 12, padY = 16;
-        var minV = Math.min.apply(null, pts.concat([0])), maxV = Math.max.apply(null, pts.concat([0])), span = (maxV - minV) || 1;
-        function toX(i) { return pts.length === 1 ? w / 2 : padX + (i / (pts.length - 1)) * (w - padX * 2); }
-        function toY(v) { return padY + (1 - (v - minV) / span) * (h - padY * 2); }
-        var zeroY = toY(0), zeroPct = Math.max(0, Math.min(100, (zeroY / h) * 100)).toFixed(2) + '%', gradId = 'trendGrad_' + targetId;
-        var coords = pts.map(function (v, i) { return toX(i).toFixed(1) + ',' + toY(v).toFixed(1); }).join(' ');
-        container.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" class="h-28 w-full overflow-visible"><defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="' + h + '" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#10b981" /><stop offset="' + zeroPct + '" stop-color="#10b981" /><stop offset="' + zeroPct + '" stop-color="#f43f5e" /><stop offset="100%" stop-color="#f43f5e" /></linearGradient></defs><line x1="' + padX + '" y1="' + zeroY.toFixed(1) + '" x2="' + (w - padX) + '" y2="' + zeroY.toFixed(1) + '" stroke="#27272a" stroke-dasharray="4 4" stroke-width="1" /><polyline fill="none" stroke="url(#' + gradId + ')" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + coords + '" /></svg>';
+        var minV = Math.min.apply(null, pts.concat([0]));
+        var maxV = Math.max.apply(null, pts.concat([0]));
+        var span = (maxV - minV) || 1;
+
+        function toX(i) {
+          return pts.length === 1 ? w / 2 : padX + (i / (pts.length - 1)) * (w - padX * 2);
+        }
+        function toY(v) {
+          return padY + (1 - (v - minV) / span) * (h - padY * 2);
+        }
+
+        var coords = pts.map(function (v, i) { return { x: toX(i), y: toY(v) }; });
+        var zeroY = toY(0);
+        var zeroPct = Math.max(0, Math.min(100, (zeroY / h) * 100)).toFixed(2) + '%';
+
+        // Weicher kubischer Bezier-Pfad (Catmull-Rom zu Bezier)
+        var lineD = '';
+        if (coords.length === 1) {
+          lineD = 'M ' + coords[0].x.toFixed(1) + ',' + coords[0].y.toFixed(1) + ' L ' + (coords[0].x + 0.1).toFixed(1) + ',' + coords[0].y.toFixed(1);
+        } else {
+          lineD = 'M ' + coords[0].x.toFixed(1) + ',' + coords[0].y.toFixed(1);
+          var tension = 0.22; // 0 = eckig, 0.2-0.3 = sehr geschmeidig ohne Überschwinger
+          for (var i = 0; i < coords.length - 1; i++) {
+            var p0 = coords[i - 1] || coords[i];
+            var p1 = coords[i];
+            var p2 = coords[i + 1];
+            var p3 = coords[i + 2] || p2;
+
+            var cp1x = p1.x + (p2.x - p0.x) * tension;
+            var cp1y = p1.y + (p2.y - p0.y) * tension;
+            var cp2x = p2.x - (p3.x - p1.x) * tension;
+            var cp2y = p2.y - (p3.y - p1.y) * tension;
+
+            lineD += ' C ' + cp1x.toFixed(1) + ',' + cp1y.toFixed(1) + ' ' +
+                             cp2x.toFixed(1) + ',' + cp2y.toFixed(1) + ' ' +
+                             p2.x.toFixed(1) + ',' + p2.y.toFixed(1);
+          }
+        }
+
+        // Geschlossener Flächen-Pfad bis zur 0-€-Achse (X-Achse)
+        var firstX = coords[0].x.toFixed(1);
+        var lastX = coords[coords.length - 1].x.toFixed(1);
+        var areaD = coords.length === 1
+          ? ''
+          : lineD + ' L ' + lastX + ',' + zeroY.toFixed(1) + ' L ' + firstX + ',' + zeroY.toFixed(1) + ' Z';
+
+        var lineGradId = 'trendLineGrad_' + targetId;
+        var areaGradId = 'trendAreaGrad_' + targetId;
+
+        container.innerHTML =
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" class="h-28 w-full overflow-visible">' +
+            '<defs>' +
+              // Linien-Farbverlauf (Grün über 0, Rot unter 0)
+              '<linearGradient id="' + lineGradId + '" x1="0" y1="0" x2="0" y2="' + h + '" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#10b981" />' +
+                '<stop offset="' + zeroPct + '" stop-color="#10b981" />' +
+                '<stop offset="' + zeroPct + '" stop-color="#f43f5e" />' +
+                '<stop offset="100%" stop-color="#f43f5e" />' +
+              '</linearGradient>' +
+              // Flächen-Schattierung (fadet sauber zur 0-€-Achse hin aus)
+              '<linearGradient id="' + areaGradId + '" x1="0" y1="0" x2="0" y2="' + h + '" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#10b981" stop-opacity="0.32" />' +
+                '<stop offset="' + zeroPct + '" stop-color="#10b981" stop-opacity="0.03" />' +
+                '<stop offset="' + zeroPct + '" stop-color="#f43f5e" stop-opacity="0.03" />' +
+                '<stop offset="100%" stop-color="#f43f5e" stop-opacity="0.32" />' +
+              '</linearGradient>' +
+            '</defs>' +
+            // Gestrichelte 0-€-Achse
+            '<line x1="' + padX + '" y1="' + zeroY.toFixed(1) + '" x2="' + (w - padX) + '" y2="' + zeroY.toFixed(1) + '" stroke="#27272a" stroke-dasharray="4 4" stroke-width="1" />' +
+            // Schattierte Fläche
+            (areaD ? '<path class="trend-area-anim" d="' + areaD + '" fill="url(#' + areaGradId + ')" style="opacity:0;transition:opacity 0.9s ease 0.25s;" />' : '') +
+            // Weiche Kurve
+            '<path class="trend-line-anim" fill="none" stroke="url(#' + lineGradId + ')" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="' + lineD + '" />' +
+          '</svg>';
+
+        // Aufbau-Animation der Linie + Einblenden der Fläche
+        var line = container.querySelector('.trend-line-anim');
+        var area = container.querySelector('.trend-area-anim');
+        if (line && typeof line.getTotalLength === 'function') {
+          var len = line.getTotalLength();
+          line.style.strokeDasharray = String(len);
+          line.style.strokeDashoffset = String(len);
+          requestAnimationFrame(function () {
+            line.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(0.22, 1, 0.36, 1)';
+            line.style.strokeDashoffset = '0';
+            if (area) area.style.opacity = '1';
+          });
+        }
       }
 
       function getFilteredStatsEntries() {
