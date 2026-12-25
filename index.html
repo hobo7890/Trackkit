@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>SessionLog · Casino Tracker</title>
+  <title>Trackkit · Gambling-Tracker</title>
   <meta name="theme-color" content="#0a0a0c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -27,15 +27,22 @@
     };
   </script>
   <style>
+    @keyframes bgDrift {
+      0% { background-position: 0px 0px; }
+      100% { background-position: 700px 394px; }
+    }
+
     body {
       background-color: #0a0a0c;
       background-image: url('./monogramm_bg_trackkit.jpeg');
       background-repeat: repeat;
       background-size: 700px auto;
       background-attachment: fixed;
+      animation: bgDrift 60s linear infinite;
       color: #f4f4f5;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
     }
 
     /* Unified Active State: Emerald Green */
@@ -50,6 +57,17 @@
       border-color: #ef4444 !important;
       background-color: rgba(239, 68, 68, 0.2) !important;
       color: #f87171 !important;
+    }
+
+    /* Subtle tactile button feedback */
+    button {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.18s ease,
+                  border-color 0.18s ease,
+                  color 0.18s ease;
+    }
+    button:active {
+      transform: scale(0.97);
     }
 
     /* Minimalist dark scrollbar */
@@ -75,18 +93,45 @@
       -moz-appearance: textfield;
     }
 
-    /* Smooth tab transition */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+    /* Edel directional slide transitions for tabs */
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .tab-slide-right {
+      animation: slideInRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tab-slide-left {
+      animation: slideInLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Staggered fade-up for feed entries */
+    @keyframes itemRise {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .tab-fade {
-      animation: fadeIn 0.16s ease-out;
+    .feed-item-anim {
+      opacity: 0;
+      animation: itemRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* Safe area bottom padding for iOS */
     .pb-safe {
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Respect user reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      body { animation: none; }
+      .tab-slide-right, .tab-slide-left, .feed-item-anim {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
     }
   </style>
 </head>
@@ -96,7 +141,7 @@
   <div class="mx-auto flex min-h-screen max-w-2xl flex-col pb-24 md:pb-10">
 
     <!-- Sticky Header -->
-    <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-[#0a0a0c]/90 px-4 py-3 backdrop-blur-xl md:px-6">
+    <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-[#0a0a0c]/85 px-4 py-3 backdrop-blur-xl md:px-6">
       <div class="flex items-center justify-between gap-3">
         <!-- Brand -->
         <div class="flex items-center gap-2.5">
@@ -110,15 +155,15 @@
         </div>
 
         <!-- Desktop Navigation -->
-        <nav class="hidden items-center gap-1 rounded-xl border border-zinc-800 bg-[#111115] p-1 md:flex" aria-label="Hauptnavigation">
-          <button type="button" data-tab="add" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100">Eintragen</button>
-          <button type="button" data-tab="feed" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100">Verlauf</button>
-          <button type="button" data-tab="overview" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100">Übersicht</button>
-          <button type="button" data-tab="settings" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100">Verwalten</button>
+        <nav class="hidden items-center gap-1 rounded-xl border border-zinc-800 bg-[#111115]/90 p-1 md:flex" aria-label="Hauptnavigation">
+          <button type="button" data-tab="add" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100">Eintragen</button>
+          <button type="button" data-tab="feed" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100">Verlauf</button>
+          <button type="button" data-tab="overview" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100">Übersicht</button>
+          <button type="button" data-tab="settings" class="nav-btn rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100">Verwalten</button>
         </nav>
 
         <!-- Local Storage Status Badge -->
-        <div class="flex items-center gap-2 rounded-full border border-zinc-800 bg-[#111115] px-2.5 py-1">
+        <div class="flex items-center gap-2 rounded-full border border-zinc-800 bg-[#111115]/90 px-2.5 py-1">
           <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
           <span class="text-[11px] font-medium text-zinc-400">Bereit</span>
         </div>
@@ -129,8 +174,8 @@
     <main class="flex-1 px-4 pt-5 md:px-6">
 
       <!-- TAB 1: EINTRAGEN (Default Start Screen) -->
-      <section id="tab-add" class="tab-panel tab-fade">
-        <form id="entryForm" class="space-y-5 rounded-2xl border border-zinc-800 bg-[#111115] p-4 sm:p-5" novalidate autocomplete="off">
+      <section id="tab-add" class="tab-panel">
+        <form id="entryForm" class="space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5" novalidate autocomplete="off">
 
           <!-- Spieler (Chips) -->
           <div class="space-y-2">
@@ -149,7 +194,7 @@
           <div class="space-y-2">
             <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Buchungsart</label>
             <div class="grid grid-cols-1">
-              <button type="button" data-type="deposit" class="type-btn active-emerald w-full rounded-xl border py-2.5 text-xs font-semibold transition-all">
+              <button type="button" data-type="deposit" class="type-btn active-emerald w-full rounded-xl border py-2.5 text-xs font-semibold">
                 Einzahlung
               </button>
             </div>
@@ -160,10 +205,10 @@
           <div class="space-y-2">
             <label for="entryAmount" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Betrag (€)</label>
             <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" data-preset="25" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 transition-all hover:border-zinc-600 active:scale-[0.98]">
+              <button type="button" data-preset="25" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600">
                 25 €
               </button>
-              <button type="button" data-preset="50" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 transition-all hover:border-zinc-600 active:scale-[0.98]">
+              <button type="button" data-preset="50" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600">
                 50 €
               </button>
             </div>
@@ -179,7 +224,7 @@
             <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ort / Plattform</label>
             <div id="primaryLocationBtns" class="grid grid-cols-2 gap-2.5"></div>
             <button type="button" id="toggleMoreLocationsBtn"
-              class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 transition-all hover:border-zinc-600 hover:text-zinc-200">
+              class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200">
               <span id="toggleMoreLocationsLabel">Mehr</span>
               <svg id="toggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </button>
@@ -190,7 +235,7 @@
               <div id="inlineLocBox" class="hidden flex gap-2 pt-1">
                 <input id="inlineLocInput" type="text" placeholder="Neuer Ort (z. B. Holland Casino)…"
                   class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-                <button type="button" id="inlineLocSaveBtn" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/30">
+                <button type="button" id="inlineLocSaveBtn" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
                   OK
                 </button>
               </div>
@@ -217,7 +262,7 @@
                 <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500">€</span>
               </div>
               <button type="button" id="resultZeroBtn"
-                class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-sm font-semibold text-zinc-300 transition-all hover:border-zinc-600 active:scale-[0.98]">
+                class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600">
                 0 €
               </button>
             </div>
@@ -225,19 +270,19 @@
 
           <!-- Submit Button -->
           <button type="submit" id="submitEntryBtn"
-            class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 transition-all hover:bg-emerald-500/30 active:scale-[0.99]">
+            class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/30">
             Speichern
           </button>
         </form>
       </section>
 
       <!-- TAB 2: VERLAUF (Chronological Feed - Deposits Only) -->
-      <section id="tab-feed" class="tab-panel tab-fade hidden space-y-4">
+      <section id="tab-feed" class="tab-panel hidden space-y-4">
         <div class="grid grid-cols-2 gap-2.5">
-          <select id="feedPlayerFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115] px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+          <select id="feedPlayerFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
             <option value="all">Alle Spieler</option>
           </select>
-          <select id="feedLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115] px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+          <select id="feedLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
             <option value="all">Alle Orte</option>
           </select>
         </div>
@@ -245,26 +290,26 @@
       </section>
 
       <!-- TAB 3: ÜBERSICHT (Summary, Trend Chart & Leaderboard) -->
-      <section id="tab-overview" class="tab-panel tab-fade hidden space-y-5">
+      <section id="tab-overview" class="tab-panel hidden space-y-5">
         <div class="grid grid-cols-2 gap-2.5">
-          <select id="statsTimeFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115] px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+          <select id="statsTimeFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
             <option value="all">Alle</option>
             <option value="month">Dieser Monat</option>
             <option value="today">Heute</option>
           </select>
-          <select id="statsLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115] px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+          <select id="statsLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
             <option value="all">Alle Orte</option>
           </select>
         </div>
 
         <!-- Summary KPI Cards -->
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4">
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
             <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
             <p id="statGroupDeposit" class="mt-2 text-2xl font-semibold tracking-tight text-emerald-300 tabular-nums">0,00 €</p>
             <p id="statGroupCount" class="mt-1 text-[11px] text-zinc-500">0 Einträge</p>
           </div>
-          <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4">
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
             <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Ergebnisse</p>
             <p id="statGroupResults" class="mt-2 text-2xl font-semibold tracking-tight text-zinc-100 tabular-nums">0,00 €</p>
             <p class="mt-1 text-[11px] text-zinc-500">Summe der Ergebnisse</p>
@@ -272,7 +317,7 @@
         </div>
 
         <!-- Net Profit / Loss Banner -->
-        <div id="statResultsBanner" class="hidden rounded-2xl border border-zinc-800 bg-[#111115] p-4">
+        <div id="statResultsBanner" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto Profit / Verlust</p>
@@ -286,7 +331,7 @@
         </div>
 
         <!-- Minimalist Split Green/Red SVG Trend Line Card -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4">
+        <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
           <div class="mb-3 flex items-center justify-between gap-2">
             <div>
               <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</p>
@@ -298,7 +343,7 @@
         </div>
 
         <!-- Clickable Leaderboard -->
-        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]">
+        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 backdrop-blur-sm">
           <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
             <h2 class="text-sm font-medium text-zinc-100">Rangliste</h2>
             <span class="text-[11px] text-zinc-500">Tippen für Details</span>
@@ -308,15 +353,15 @@
       </section>
 
       <!-- TAB 4: VERWALTEN (Players, Locations, Games Autocomplete & Reset) -->
-      <section id="tab-settings" class="tab-panel tab-fade hidden space-y-5">
+      <section id="tab-settings" class="tab-panel hidden space-y-5">
         <!-- Players -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4 sm:p-5">
+        <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
           <h2 class="text-sm font-medium text-zinc-100">Spieler verwalten</h2>
           <p class="mt-0.5 text-xs text-zinc-500">Füge neue Freunde hinzu oder entferne Namen.</p>
           <form id="addPlayerForm" class="mt-4 flex gap-2">
             <input id="newPlayerInput" type="text" placeholder="Neuer Spielername…" required
               class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/30">
+            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
               Hinzufügen
             </button>
           </form>
@@ -324,13 +369,13 @@
         </div>
 
         <!-- Locations -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4 sm:p-5">
+        <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
           <h2 class="text-sm font-medium text-zinc-100">Casino-Orte & Plattformen</h2>
           <p class="mt-0.5 text-xs text-zinc-500">bwin und Tipico stehen vorne; weitere Orte erscheinen unter „Mehr“.</p>
           <form id="addLocationForm" class="mt-4 flex gap-2">
             <input id="newLocationInput" type="text" placeholder="z. B. Casino Baden-Baden…" required
               class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/30">
+            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
               Hinzufügen
             </button>
           </form>
@@ -338,13 +383,13 @@
         </div>
 
         <!-- Games (Autocomplete) -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4 sm:p-5">
+        <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
           <h2 class="text-sm font-medium text-zinc-100">Spiele (Autocomplete)</h2>
           <p class="mt-0.5 text-xs text-zinc-500">Basis-Liste für die Vorschläge unter „Notiz / Spiel“. Bereits eingetragene Spiele aus dem Verlauf werden automatisch ergänzt.</p>
           <form id="addGameForm" class="mt-4 flex gap-2">
             <input id="newGameInput" type="text" placeholder="z. B. Gates of Olympus…" required
               class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 transition-colors hover:bg-emerald-500/30">
+            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
               Hinzufügen
             </button>
           </form>
@@ -352,10 +397,10 @@
         </div>
 
         <!-- Reset All Data -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#111115] p-4 sm:p-5">
+        <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
           <h2 class="text-sm font-medium text-zinc-100">Daten zurücksetzen</h2>
           <p class="mt-0.5 text-xs text-zinc-500">Löscht alle Einträge und setzt Orte sowie Spiele auf die Standardwerte zurück (Spielerliste bleibt leer).</p>
-          <button type="button" id="resetAllBtn" class="mt-4 rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 transition-colors hover:border-rose-500/50 hover:text-rose-300">
+          <button type="button" id="resetAllBtn" class="mt-4 rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">
             Alle Daten zurücksetzen
           </button>
         </div>
@@ -367,26 +412,26 @@
   <!-- Mobile Bottom Navigation -->
   <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-800 bg-[#0a0a0c]/95 px-2 pb-safe backdrop-blur-xl md:hidden" aria-label="Mobile Navigation">
     <div class="mx-auto grid max-w-md grid-cols-4 gap-1 py-2">
-      <button type="button" data-tab="add" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400 transition-colors">
+      <button type="button" data-tab="add" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
         <span>Eintragen</span>
       </button>
-      <button type="button" data-tab="feed" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400 transition-colors">
+      <button type="button" data-tab="feed" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
         <span>Verlauf</span>
       </button>
-      <button type="button" data-tab="overview" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400 transition-colors">
+      <button type="button" data-tab="overview" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
         <span>Übersicht</span>
       </button>
-      <button type="button" data-tab="settings" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400 transition-colors">
+      <button type="button" data-tab="settings" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
         <span>Verwalten</span>
       </button>
     </div>
   </nav>
 
-  <!-- Custom Confirm Modal (no alert/confirm) -->
+  <!-- Custom Confirm Modal -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
     <div class="w-full max-w-xs rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl">
       <h3 id="confirmModalTitle" class="text-sm font-semibold text-zinc-100">Eintrag löschen?</h3>
@@ -410,14 +455,13 @@
           </div>
           <p id="playerModalSubtitle" class="mt-0.5 text-[11px] text-zinc-500">Alle · Alle Orte</p>
         </div>
-        <button type="button" id="closePlayerModalBtn" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#0a0a0c] text-zinc-400 transition-colors hover:border-zinc-700 hover:text-zinc-100" aria-label="Schließen">
+        <button type="button" id="closePlayerModalBtn" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#0a0a0c] text-zinc-400 hover:border-zinc-700 hover:text-zinc-100" aria-label="Schließen">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
       <!-- Modal Scrollable Body -->
       <div class="flex-1 space-y-5 overflow-y-auto p-5">
-        <!-- KPI Summary Grid -->
         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           <div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3">
             <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
@@ -441,7 +485,6 @@
           </div>
         </div>
 
-        <!-- Player Split Green/Red SVG Trend Line -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</h4>
@@ -450,13 +493,11 @@
           <div id="playerTrendChart" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3"></div>
         </div>
 
-        <!-- Breakdown by Ort / Plattform -->
         <div class="space-y-2">
           <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Nach Ort / Plattform</h4>
           <div id="playerLocationBreakdown" class="divide-y divide-zinc-800/80 overflow-hidden rounded-xl border border-zinc-800 bg-[#0a0a0c]"></div>
         </div>
 
-        <!-- Recent Entries for Player -->
         <div class="space-y-2">
           <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Letzte Einträge</h4>
           <div id="playerRecentEntries" class="space-y-2"></div>
@@ -465,7 +506,7 @@
 
       <!-- Modal Footer -->
       <div class="shrink-0 border-t border-zinc-800 bg-[#111115] px-5 py-3 pb-safe">
-        <button type="button" id="closePlayerModalFooterBtn" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-xs font-semibold text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800">
+        <button type="button" id="closePlayerModalFooterBtn" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-xs font-semibold text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800">
           Schließen
         </button>
       </div>
@@ -479,13 +520,13 @@
     document.addEventListener('DOMContentLoaded', function () {
       'use strict';
 
-      // --- Storage Keys ---
       var STORAGE_KEY_PLAYERS = 'sessionlog_players_v1';
       var STORAGE_KEY_LOCATIONS = 'sessionlog_locations_v1';
       var STORAGE_KEY_GAMES = 'sessionlog_games_v1';
       var STORAGE_KEY_ENTRIES = 'sessionlog_entries_v1';
 
-      // --- Defaults (neutral / no pre-populated names) ---
+      var TAB_ORDER = ['add', 'feed', 'overview', 'settings'];
+
       var DEFAULT_PLAYERS = [];
       var PRIMARY_LOCATIONS = ['bwin', 'Tipico'];
       var DEFAULT_LOCATIONS = [
@@ -512,11 +553,6 @@
         'Slots'
       ];
 
-      function buildSeedEntries() {
-        return [];
-      }
-
-      // --- Helpers ---
       function safeRead(key, fallback) {
         try {
           var raw = localStorage.getItem(key);
@@ -531,9 +567,7 @@
       function safeWrite(key, value) {
         try {
           localStorage.setItem(key, JSON.stringify(value));
-        } catch (err) {
-          // ignore storage quota errors
-        }
+        } catch (err) {}
       }
 
       function formatEur(val) {
@@ -545,6 +579,20 @@
         var num = Number(val) || 0;
         var sign = num > 0 ? '+' : '';
         return sign + formatEur(num);
+      }
+
+      function animateNumber(el, targetVal, signed) {
+        if (!el) return;
+        var start = performance.now();
+        var duration = 450;
+        function tick(now) {
+          var p = Math.min((now - start) / duration, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          var current = targetVal * eased;
+          el.textContent = signed ? formatSignedEur(current) : formatEur(current);
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
       }
 
       function formatDateTime(iso) {
@@ -565,11 +613,10 @@
           .replace(/"/g, '&quot;');
       }
 
-      // --- State ---
       var players = safeRead(STORAGE_KEY_PLAYERS, DEFAULT_PLAYERS.slice());
       var locations = safeRead(STORAGE_KEY_LOCATIONS, DEFAULT_LOCATIONS.slice());
       var games = safeRead(STORAGE_KEY_GAMES, DEFAULT_GAMES.slice());
-      var entries = safeRead(STORAGE_KEY_ENTRIES, buildSeedEntries());
+      var entries = safeRead(STORAGE_KEY_ENTRIES, []);
 
       var activeTab = 'add';
       var selectedPlayer = players.length ? players[0] : '';
@@ -577,10 +624,8 @@
       var selectedLocation = PRIMARY_LOCATIONS[0];
       var moreLocationsOpen = false;
       var inlineLocOpen = false;
-      var activeModalPlayer = null;
       var pendingConfirmCallback = null;
 
-      // --- DOM Refs ---
       var playerChipsEl = document.getElementById('playerChips');
       var noPlayersHintEl = document.getElementById('noPlayersHint');
       var goToSettingsPlayersBtn = document.getElementById('goToSettingsPlayersBtn');
@@ -644,11 +689,24 @@
         if (typeof cb === 'function') cb();
       });
 
-      // --- Tabs ---
+      // --- Directional Smooth Slide Tabs ---
       function switchTab(tab) {
+        if (tab === activeTab && !document.getElementById('tab-' + tab).classList.contains('hidden')) {
+          return;
+        }
+        var oldIdx = TAB_ORDER.indexOf(activeTab);
+        var newIdx = TAB_ORDER.indexOf(tab);
+        var slideClass = newIdx >= oldIdx ? 'tab-slide-right' : 'tab-slide-left';
+
         activeTab = tab;
         document.querySelectorAll('.tab-panel').forEach(function (sec) {
-          sec.classList.toggle('hidden', sec.id !== 'tab-' + tab);
+          var isTarget = sec.id === 'tab-' + tab;
+          sec.classList.remove('tab-slide-right', 'tab-slide-left');
+          sec.classList.toggle('hidden', !isTarget);
+          if (isTarget) {
+            void sec.offsetWidth; // trigger reflow for smooth restart
+            sec.classList.add(slideClass);
+          }
         });
         document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
           var isActive = btn.getAttribute('data-tab') === tab;
@@ -673,7 +731,6 @@
         }, 60);
       });
 
-      // --- Players Chips ---
       function renderPlayerChips() {
         if (!players.length) {
           playerChipsEl.innerHTML = '';
@@ -689,7 +746,7 @@
         entryPlayerInput.value = selectedPlayer;
         playerChipsEl.innerHTML = players.map(function (p) {
           var active = p === selectedPlayer ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
-          return '<button type="button" data-player="' + escapeHtml(p) + '" class="player-chip rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ' + active + '">' + escapeHtml(p) + '</button>';
+          return '<button type="button" data-player="' + escapeHtml(p) + '" class="player-chip rounded-xl border px-3.5 py-2 text-xs font-semibold ' + active + '">' + escapeHtml(p) + '</button>';
         }).join('');
       }
 
@@ -700,7 +757,6 @@
         renderPlayerChips();
       });
 
-      // --- Locations ---
       function renderLocationButtons() {
         if (!selectedLocation || locations.indexOf(selectedLocation) === -1) {
           selectedLocation = locations[0] || 'bwin';
@@ -709,7 +765,7 @@
 
         primaryLocationBtnsEl.innerHTML = PRIMARY_LOCATIONS.map(function (loc) {
           var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-200 hover:border-zinc-600';
-          return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn rounded-xl border py-3 text-sm font-semibold transition-all ' + active + '">' + escapeHtml(loc) + '</button>';
+          return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn rounded-xl border py-3 text-sm font-semibold ' + active + '">' + escapeHtml(loc) + '</button>';
         }).join('');
 
         var extraLocs = locations.filter(function (l) {
@@ -718,7 +774,7 @@
 
         secondaryLocationChipsEl.innerHTML = extraLocs.map(function (loc) {
           var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
-          return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn rounded-xl border px-3 py-1.5 text-xs font-medium transition-all ' + active + '">' + escapeHtml(loc) + '</button>';
+          return '<button type="button" data-loc="' + escapeHtml(loc) + '" class="loc-btn rounded-xl border px-3 py-1.5 text-xs font-medium ' + active + '">' + escapeHtml(loc) + '</button>';
         }).join('') +
           '<button type="button" id="openInlineLocBtn" class="rounded-xl border border-dashed border-zinc-700 bg-[#0a0a0c] px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-emerald-500 hover:text-emerald-300">+ Ort</button>';
 
@@ -765,7 +821,6 @@
         showToast('Ort hinzugefügt');
       });
 
-      // --- Amount Presets & Result 0 € ---
       function syncPresetButtons() {
         document.querySelectorAll('.quick-amt').forEach(function (btn) {
           var p = Number(btn.getAttribute('data-preset'));
@@ -800,7 +855,6 @@
 
       entryResultInput.addEventListener('input', syncResultZeroButton);
 
-      // --- Games Autocomplete ---
       function getAllGames() {
         var map = {};
         games.forEach(function (g) { if (g) map[g] = true; });
@@ -837,7 +891,6 @@
         }
       });
 
-      // --- Submit Entry ---
       entryForm.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!selectedPlayer) {
@@ -884,7 +937,6 @@
         showToast('Gespeichert');
       });
 
-      // --- Filters ---
       function syncLocationFilters() {
         var opts = '<option value="all">Alle Orte</option>' + locations.map(function (l) {
           return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
@@ -913,7 +965,6 @@
       document.getElementById('statsTimeFilter').addEventListener('change', renderOverview);
       document.getElementById('statsLocationFilter').addEventListener('change', renderOverview);
 
-      // --- Feed ---
       function renderFeed() {
         var pFilter = document.getElementById('feedPlayerFilter').value;
         var lFilter = document.getElementById('feedLocationFilter').value;
@@ -925,19 +976,20 @@
 
         var container = document.getElementById('feedList');
         if (!list.length) {
-          container.innerHTML = '<div class="rounded-2xl border border-zinc-800 bg-[#111115] p-6 text-center text-xs text-zinc-500">Noch keine Einträge vorhanden.</div>';
+          container.innerHTML = '<div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Einträge vorhanden.</div>';
           return;
         }
 
-        container.innerHTML = list.map(function (item) {
+        container.innerHTML = list.map(function (item, idx) {
           var resHtml = '';
           if (item.result !== null && item.result !== undefined) {
             var diff = Number(item.result) - Number(item.amount);
             var cls = diff >= 0 ? 'text-emerald-300' : 'text-rose-300';
             resHtml = '<span class="text-xs font-semibold tabular-nums ' + cls + '">Ergebnis: ' + formatEur(item.result) + ' (' + formatSignedEur(diff) + ')</span>';
           }
+          var delay = Math.min(idx * 40, 400);
           return (
-            '<div class="flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115] p-3.5">' +
+            '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
               '<div class="min-w-0">' +
                 '<div class="flex flex-wrap items-center gap-2">' +
                   '<span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span>' +
@@ -967,7 +1019,7 @@
         });
       });
 
-      // --- SVG Trend Line ---
+      // --- Self-Drawing SVG Trend Line ---
       function renderTrendSvg(targetId, badgeId, items) {
         var container = document.getElementById(targetId);
         var badge = document.getElementById(badgeId);
@@ -1009,11 +1061,21 @@
         container.innerHTML =
           '<svg viewBox="0 0 ' + w + ' ' + h + '" class="h-28 w-full overflow-visible">' +
             '<line x1="' + padX + '" y1="' + zeroY.toFixed(1) + '" x2="' + (w - padX) + '" y2="' + zeroY.toFixed(1) + '" stroke="#27272a" stroke-dasharray="4 4" stroke-width="1" />' +
-            '<polyline fill="none" stroke="' + strokeColor + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + coords + '" />' +
+            '<polyline class="trend-line-anim" fill="none" stroke="' + strokeColor + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + coords + '" />' +
           '</svg>';
+
+        var line = container.querySelector('.trend-line-anim');
+        if (line && typeof line.getTotalLength === 'function') {
+          var len = line.getTotalLength();
+          line.style.strokeDasharray = String(len);
+          line.style.strokeDashoffset = String(len);
+          requestAnimationFrame(function () {
+            line.style.transition = 'stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+            line.style.strokeDashoffset = '0';
+          });
+        }
       }
 
-      // --- Overview & Leaderboard ---
       function getFilteredStatsEntries() {
         var tFilter = document.getElementById('statsTimeFilter').value;
         var lFilter = document.getElementById('statsLocationFilter').value;
@@ -1043,18 +1105,18 @@
           }
         });
 
-        document.getElementById('statGroupDeposit').textContent = formatEur(totalDep);
+        animateNumber(document.getElementById('statGroupDeposit'), totalDep, false);
         document.getElementById('statGroupCount').textContent = list.length + (list.length === 1 ? ' Eintrag' : ' Einträge');
-        document.getElementById('statGroupResults').textContent = formatEur(totalRes);
+        animateNumber(document.getElementById('statGroupResults'), totalRes, false);
 
         var banner = document.getElementById('statResultsBanner');
         if (hasRes) {
           banner.classList.remove('hidden');
           var net = totalRes - baseDep;
           var netEl = document.getElementById('statResultsNet');
-          netEl.textContent = formatSignedEur(net);
           netEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
-          document.getElementById('statResultsBase').textContent = formatEur(baseDep);
+          animateNumber(netEl, net, true);
+          animateNumber(document.getElementById('statResultsBase'), baseDep, false);
         } else {
           banner.classList.add('hidden');
         }
@@ -1085,7 +1147,7 @@
           var net = r.res - r.base;
           var cls = net >= 0 ? 'text-emerald-300' : 'text-rose-300';
           return (
-            '<button type="button" data-player-stats="' + escapeHtml(r.name) + '" class="player-stat-row flex w-full items-center justify-between px-4 py-3.5 text-left transition-colors hover:bg-zinc-800/50">' +
+            '<button type="button" data-player-stats="' + escapeHtml(r.name) + '" class="player-stat-row flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-zinc-800/50">' +
               '<div class="flex items-center gap-3">' +
                 '<span class="w-5 text-xs font-semibold text-zinc-500">' + (idx + 1) + '.</span>' +
                 '<div>' +
@@ -1099,9 +1161,7 @@
         }).join('');
       }
 
-      // --- Player Detail Modal ---
       function openPlayerModal(name) {
-        activeModalPlayer = name;
         var list = getFilteredStatsEntries().filter(function (x) { return x.player === name; });
         var dep = 0, res = 0, base = 0;
         var byLoc = {};
@@ -1118,13 +1178,13 @@
         });
         var net = res - base;
         document.getElementById('playerModalName').textContent = name;
-        document.getElementById('pStatDeposit').textContent = formatEur(dep);
-        document.getElementById('pStatResults').textContent = formatEur(res);
+        animateNumber(document.getElementById('pStatDeposit'), dep, false);
+        animateNumber(document.getElementById('pStatResults'), res, false);
         var netEl = document.getElementById('pStatNet');
-        netEl.textContent = formatSignedEur(net);
         netEl.className = 'mt-1.5 text-base font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
+        animateNumber(netEl, net, true);
         document.getElementById('pStatCount').textContent = String(list.length);
-        document.getElementById('pStatAvg').textContent = formatEur(list.length ? dep / list.length : 0);
+        animateNumber(document.getElementById('pStatAvg'), list.length ? dep / list.length : 0, false);
 
         renderTrendSvg('playerTrendChart', 'playerChartBadge', list);
 
@@ -1151,7 +1211,6 @@
       function closePlayerModal() {
         playerStatsModal.classList.add('hidden');
         playerStatsModal.classList.remove('flex');
-        activeModalPlayer = null;
       }
 
       document.getElementById('leaderboardList').addEventListener('click', function (e) {
@@ -1165,7 +1224,6 @@
         if (e.target === playerStatsModal) closePlayerModal();
       });
 
-      // --- Settings ---
       function renderSettings() {
         document.getElementById('settingsPlayersList').innerHTML = players.length ? players.map(function (p) {
           return '<li class="flex items-center justify-between py-2.5 text-xs">' +
@@ -1294,7 +1352,9 @@
       renderLocationButtons();
       syncPlayerFilter();
       syncLocationFilters();
-      switchTab('add');
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
+        btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === 'add');
+      });
     });
   </script>
 </body>
