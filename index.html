@@ -1075,13 +1075,18 @@
         await loadAllData();
       }
 
-      // Check existing session on page load
-      (async function initAuth() {
-        var sess = await sb.auth.getSession();
-        if (sess.data && sess.data.session && sess.data.session.user) {
-          await onSignedIn(sess.data.session.user);
-        }
-      })();
+      // Auth-Listener statt nur einmaligem getSession()
+sb.auth.onAuthStateChange(async function (event, session) {
+  if (session && session.user) {
+    if (!currentUser || currentUser.id !== session.user.id) {
+      await onSignedIn(session.user);
+    }
+  } else if (event === 'SIGNED_OUT') {
+    currentUser = null;
+    appShell.classList.add('hidden');
+    authScreen.classList.remove('hidden');
+  }
+});
 
       // --- Confirm Modal ---
       function openConfirm(title, desc, onConfirm) {
