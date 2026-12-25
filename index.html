@@ -914,12 +914,45 @@
       })();
 
       // --- FRIENDS LOGIC ---
-      document.getElementById('copyFriendCodeBtn').addEventListener('click', function () {
-        var code = (myProfile && myProfile.friend_code) || '';
-        if (!code) return;
-        navigator.clipboard && navigator.clipboard.writeText(code);
-        showToast('Code kopiert: ' + code);
-      });
+      document.getElementById('copyFriendCodeBtn').addEventListener('click', async function () {
+  var code = ((myProfile && myProfile.friend_code) || document.getElementById('myFriendCodeDisplay').textContent || '').trim();
+  if (!code || code.indexOf('-') === -1 && code.indexOf('TRK') === -1) {
+    showToast('Kein Code verfügbar');
+    return;
+  }
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(code);
+      showToast('Code kopiert: ' + code);
+      return;
+    }
+  } catch (err) {
+    // Fallback unten nutzen
+  }
+
+  // Fallback über temporäres Textfeld (execCommand)
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = code;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = document.execCommand('copy');
+    ta.remove();
+    if (ok) {
+      showToast('Code kopiert: ' + code);
+    } else {
+      showToast('Kopieren blockiert – bitte manuell markieren');
+    }
+  } catch (err2) {
+    showToast('Kopieren nicht möglich');
+  }
+});
 
       document.getElementById('addFriendForm').addEventListener('submit', async function (e) {
         e.preventDefault();
