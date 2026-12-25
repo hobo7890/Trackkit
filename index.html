@@ -586,9 +586,22 @@
             <p class="text-[11px] text-zinc-500">Darstellung, Konto & persönliche Präferenzen</p>
           </div>
 
+          <!-- Sprache -->
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
-            <h3 class="text-sm font-medium text-zinc-100">Platzhalter</h3>
-            <p class="mt-0.5 text-xs text-zinc-500">Hier bauen wir jetzt deine gewünschten Einstellungen rein.</p>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 data-i18n="pref_lang_title" class="text-sm font-medium text-zinc-100">Sprache</h3>
+                <p data-i18n="pref_lang_desc" class="mt-0.5 text-xs text-zinc-500">Wähle die Sprache für die Benutzeroberfläche.</p>
+              </div>
+              <div class="inline-flex rounded-full border border-zinc-800 bg-[#0a0a0c] p-1">
+                <button type="button" id="langBtnDe" class="active-emerald rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-300">
+                  Deutsch
+                </button>
+                <button type="button" id="langBtnEn" class="rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">
+                  English
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1977,6 +1990,221 @@
         document.getElementById('splitTotalAmount').value = ''; document.getElementById('splitTotalResult').value = ''; document.getElementById('splitNote').value = '';
         resetSplitEqual(); renderSplitSliders(); showToast('Split gespeichert');
       });
+      // --- SPRACH-UMSCHALTER (DE / EN) - VOLLAUSBAU ---
+      var LS_LANG = 'trackkit_lang_v1';
+      var currentLang = safeReadLS(LS_LANG, 'de') === 'en' ? 'en' : 'de';
+
+      var I18N = {
+        de: {
+          pref_title: 'Einstellungen',
+          pref_subtitle: 'Darstellung, Konto & persönliche Präferenzen',
+          pref_lang_title: 'Sprache',
+          pref_lang_desc: 'Wähle die Sprache für die Benutzeroberfläche.',
+          nav_add: 'Eintragen',
+          nav_feed: 'Verlauf',
+          nav_overview: 'Übersicht',
+          nav_friends: 'Freunde',
+          nav_settings: 'Verwalten',
+          mode_single: 'Einzel',
+          mode_split: 'Split-Balance',
+          save: 'Speichern',
+          save_split: 'Split speichern',
+          logout: 'Logout',
+          // Texte nach exaktem Match (DE -> DE)
+          map: {}
+        },
+        en: {
+          pref_title: 'Settings',
+          pref_subtitle: 'Appearance, account & personal preferences',
+          pref_lang_title: 'Language',
+          pref_lang_desc: 'Choose the display language for the interface.',
+          nav_add: 'Log Entry',
+          nav_feed: 'History',
+          nav_overview: 'Overview',
+          nav_friends: 'Friends',
+          nav_settings: 'Manage',
+          mode_single: 'Single',
+          mode_split: 'Split Balance',
+          save: 'Save',
+          save_split: 'Save Split',
+          logout: 'Log out',
+          // Texte nach exaktem Match (DE -> EN)
+          map: {
+            // Navigation & Auth
+            'Eintragen': 'Log Entry',
+            'Verlauf': 'History',
+            'Übersicht': 'Overview',
+            'Freunde': 'Friends',
+            'Verwalten': 'Manage',
+            'Einstellungen': 'Settings',
+            'Anmelden': 'Sign in',
+            'Registrieren': 'Sign up',
+            'Konto erstellen': 'Create account',
+            'Anzeigename': 'Display name',
+            'Passwort': 'Password',
+            'Dein privater Gambling-Tracker': 'Your private gambling tracker',
+
+            // Eintragen (Einzel & Split)
+            'Spieler': 'Player',
+            'Noch keine Spieler angelegt.': 'No players added yet.',
+            'Jetzt anlegen': 'Add now',
+            'Buchungsart': 'Type',
+            'Einzahlung': 'Deposit',
+            'Betrag': 'Amount',
+            'Anbieter': 'Provider',
+            'Noch keine Anbieter angelegt.': 'No providers added yet.',
+            'Mehr': 'More',
+            'Weniger': 'Less',
+            'Spiel': 'Game',
+            'Ergebnis der Einzahlung': 'Payout / Result',
+            'Spieler (mind. 2 wählen)': 'Players (select min. 2)',
+            'Gesamtbetrag im Topf': 'Total pot amount',
+            'Aufteilung': 'Split ratio',
+            'Gleichmäßig teilen': 'Split equally',
+            'Bitte oben mindestens 2 Spieler auswählen.': 'Please select at least 2 players above.',
+            'Gesamt-Ergebnis (optional)': 'Total payout (optional)',
+
+            // Filter & Verlauf
+            'Alle Spieler': 'All players',
+            'Alle Anbieter': 'All providers',
+            'Alle': 'All time',
+            'Dieser Monat': 'This month',
+            'Heute': 'Today',
+            'Löschen': 'Delete',
+            'Abbrechen': 'Cancel',
+            'Schließen': 'Close',
+
+            // Übersicht & Stats
+            'Gesamt Einzahlungen': 'Total Deposits',
+            'Erfasste Auszahlungen': 'Recorded Payouts',
+            'Summe der Auszahlungen': 'Sum of payouts',
+            'Netto Profit / Verlust': 'Net Profit / Loss',
+            'Basis (Einzahlungen mit Ergebnis)': 'Basis (deposits with payout)',
+            'Netto-Verlauf': 'Net Trend',
+            'Kumuliert aus Einzahlungen mit Ergebnis': 'Cumulative from deposits with payout',
+            'Rangliste': 'Leaderboard',
+            'Tippen für Details': 'Tap for details',
+            'Anzahl Einträge': 'Entries',
+            'Ø Einzahlung': 'Avg. Deposit',
+            'Nach Anbieter': 'By Provider',
+            'Letzte Aktivitäten': 'Recent Activity',
+            'Statistik': 'Stats',
+
+            // Freunde
+            'Gesamt-Statistiken über alle bestätigten Freunde': 'Combined stats across all confirmed friends',
+            'Gesamt Einzahlungen (Freunde)': 'Total Deposits (Friends)',
+            'Erfasste Auszahlungen (Freunde)': 'Recorded Payouts (Friends)',
+            'Netto Profit / Verlust (Alle Freunde)': 'Net Profit / Loss (All Friends)',
+            'Netto-Verlauf (Alle Freunde)': 'Net Trend (All Friends)',
+            'Freunde & Rangliste': 'Friends & Leaderboard',
+            'Tippen für komplette Stats, Anbieter & Aktivitäten': 'Tap for full stats, providers & activity',
+            'Freunde hinzufügen': 'Add Friends',
+            'Dein persönlicher Code & offene Freundschaftsanfragen': 'Your personal code & pending friend requests',
+            'Dein Freundes-Code': 'Your Friend Code',
+            'Teile diesen Code, damit Freunde dich anfragen können.': 'Share this code so friends can send you a request.',
+            'Kopieren': 'Copy',
+            'Freund hinzufügen': 'Add Friend',
+            'Freundschaften müssen vom Empfänger bestätigt werden.': 'Friend requests must be accepted by the recipient.',
+            'Anfragen': 'Send Request',
+            'Annehmen': 'Accept',
+            'Ablehnen': 'Decline',
+            'Zurückziehen': 'Cancel',
+
+            // Verwalten
+            'Spieler verwalten': 'Manage Players',
+            'Füge neue Freunde hinzu oder entferne Namen.': 'Add new friends or remove names.',
+            'Hinzufügen': 'Add',
+            'Entfernen': 'Remove',
+            'Anbieter verwalten': 'Manage Providers',
+            'Markiere bis zu 3 Anbieter als Standard – sie erscheinen zentriert direkt beim Eintragen.': 'Pin up to 3 providers as default – they appear centered when logging.',
+            '★ Standard': '★ Default',
+            '☆ Als Standard': '☆ Set Default',
+            'Spiele (Autocomplete)': 'Games (Autocomplete)',
+            'Basis-Liste für die Vorschläge unter „Spiel“. Bereits eingetragene Spiele aus dem Verlauf werden automatisch ergänzt.': 'Base list for suggestions under "Game". Games from history are added automatically.',
+            'Backup & Daten zurücksetzen': 'Backup & Reset Data',
+            'Deine Daten liegen sicher in deinem privaten Cloud-Account (Supabase).': 'Your data is safely stored in your private cloud account (Supabase).',
+            'Backup exportieren (JSON)': 'Export Backup (JSON)',
+            'Backup importieren': 'Import Backup',
+            'Alle Daten zurücksetzen': 'Reset All Data'
+          }
+        }
+      };
+
+      // Umgekehrte Map für den Rückweg (EN -> DE) automatisch erzeugen
+      var REVERSE_MAP = {};
+      Object.keys(I18N.en.map).forEach(function (deText) {
+        REVERSE_MAP[I18N.en.map[deText]] = deText;
+      });
+
+      function t(key) {
+        return (I18N[currentLang] && I18N[currentLang][key]) || (I18N.de && I18N.de[key]) || key;
+      }
+
+      function translateStaticTexts() {
+        var dict = currentLang === 'en' ? I18N.en.map : REVERSE_MAP;
+        var selector = 'h1, h2, h3, h4, p, label, button, span, option';
+        document.querySelectorAll(selector).forEach(function (el) {
+          // Nur Elemente übersetzen, die reinen Text haben (keine SVGs/Kind-Elemente kaputtmachen)
+          if (el.children.length > 0) return;
+          var txt = el.textContent.trim();
+          if (dict[txt]) {
+            el.textContent = dict[txt];
+          }
+        });
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = currentLang;
+
+        var btnDe = document.getElementById('langBtnDe');
+        var btnEn = document.getElementById('langBtnEn');
+        if (btnDe && btnEn) {
+          btnDe.classList.toggle('active-emerald', currentLang === 'de');
+          btnEn.classList.toggle('active-emerald', currentLang === 'en');
+        }
+
+        // Alle data-i18n Elemente
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          el.textContent = t(el.getAttribute('data-i18n'));
+        });
+
+        // Restliche statische UI-Texte automatisch übersetzen
+        translateStaticTexts();
+
+        // Haupt-Buttons & Nav explizit sichern
+        var el;
+        if ((el = document.getElementById('modeSingleBtn'))) el.textContent = t('mode_single');
+        if ((el = document.getElementById('modeSplitBtn'))) el.textContent = t('mode_split');
+        if ((el = document.getElementById('submitEntryBtn'))) el.textContent = t('save');
+        if ((el = document.getElementById('submitSplitBtn'))) el.textContent = t('save_split');
+        if ((el = document.getElementById('logoutBtnDesktop'))) el.textContent = t('logout');
+        var mobOut = document.querySelector('#logoutBtnMobile span:last-child');
+        if (mobOut) mobOut.textContent = t('logout');
+
+        var prefTitle = document.querySelector('#tab-preferences h2');
+        var prefSub = document.querySelector('#tab-preferences > div > p');
+        if (prefTitle) prefTitle.textContent = t('pref_title');
+        if (prefSub) prefSub.textContent = t('pref_subtitle');
+      }
+
+      function setLanguage(lang) {
+        currentLang = lang === 'en' ? 'en' : 'de';
+        try { localStorage.setItem(LS_LANG, JSON.stringify(currentLang)); } catch (e) {}
+        applyLanguage();
+        // Dynamisch gerenderte Listen direkt mit aktualisieren
+        if (typeof renderFeed === 'function' && activeTab === 'feed') renderFeed();
+        if (typeof renderOverview === 'function' && activeTab === 'overview') renderOverview();
+        if (typeof renderFriendsTab === 'function' && (activeTab === 'friends' || activeTab === 'friends-manage')) renderFriendsTab();
+        if (typeof renderSettings === 'function' && activeTab === 'settings') renderSettings();
+        showToast(currentLang === 'en' ? 'Language set to English' : 'Sprache auf Deutsch gestellt');
+      }
+
+      var langBtnDeEl = document.getElementById('langBtnDe');
+      var langBtnEnEl = document.getElementById('langBtnEn');
+      if (langBtnDeEl) langBtnDeEl.addEventListener('click', function () { setLanguage('de'); });
+      if (langBtnEnEl) langBtnEnEl.addEventListener('click', function () { setLanguage('en'); });
+
+      applyLanguage();
     });
   </script>
 </body>
