@@ -13,6 +13,8 @@
   <link rel="apple-touch-icon" href="./icon.jpeg" />
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -150,476 +152,526 @@
 </head>
 <body class="min-h-screen text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Desktop Left Sidebar (visible from md breakpoint) -->
-  <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-zinc-800/90 bg-[#0a0a0c]/90 px-4 py-6 backdrop-blur-xl md:flex">
-    <!-- Top: Large Brand Icon + Name -->
-    <div class="flex items-center gap-3 px-1">
-      <img src="./icon.jpeg" alt="Trackkit Logo" class="h-12 w-12 shrink-0 rounded-2xl border border-zinc-800 object-cover shadow-lg" />
-      <div class="min-w-0">
-        <h1 class="truncate text-base font-semibold tracking-tight text-zinc-100">Trackkit</h1>
-        <p class="truncate text-xs text-zinc-500">Gambling-Tracker</p>
+  <!-- AUTH SCREEN (visible when logged out) -->
+  <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0c]/95 p-4 backdrop-blur-md">
+    <div class="w-full max-w-sm rounded-3xl border border-zinc-800 bg-[#111115] p-6 shadow-2xl sm:p-8">
+      <div class="flex flex-col items-center text-center">
+        <img src="./icon.jpeg" alt="Trackkit Logo" class="h-14 w-14 rounded-2xl border border-zinc-800 object-cover shadow-lg" />
+        <h1 class="mt-4 text-xl font-semibold tracking-tight text-zinc-100">Trackkit</h1>
+        <p class="mt-1 text-xs text-zinc-500">Dein privater Gambling-Tracker</p>
       </div>
+
+      <!-- Auth Mode Toggle -->
+      <div class="mt-6 grid grid-cols-2 rounded-full border border-zinc-800 bg-[#0a0a0c] p-1">
+        <button type="button" id="authTabLogin" class="active-emerald rounded-full border border-transparent py-1.5 text-xs font-semibold text-zinc-300">
+          Anmelden
+        </button>
+        <button type="button" id="authTabRegister" class="rounded-full border border-transparent py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">
+          Registrieren
+        </button>
+      </div>
+
+      <form id="authForm" class="mt-5 space-y-3.5" novalidate>
+        <div id="authNameWrap" class="hidden space-y-1.5">
+          <label for="authName" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anzeigename</label>
+          <input id="authName" type="text" placeholder="z.B. Luis"
+            class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+        </div>
+        <div class="space-y-1.5">
+          <label for="authEmail" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">E-Mail</label>
+          <input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.de" required
+            class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+        </div>
+        <div class="space-y-1.5">
+          <label for="authPassword" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Passwort</label>
+          <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mind. 6 Zeichen" required
+            class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+        </div>
+
+        <p id="authError" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></p>
+        <p id="authSuccess" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300"></p>
+
+        <button type="submit" id="authSubmitBtn"
+          class="w-full rounded-xl border border-emerald-500 bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400">
+          Anmelden
+        </button>
+      </form>
     </div>
-
-    <!-- Middle: 4 Navigation Tabs -->
-    <nav class="mt-8 flex flex-col gap-1.5" aria-label="Hauptnavigation">
-      <button type="button" data-tab="add" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-        <span>Eintragen</span>
-      </button>
-      <button type="button" data-tab="feed" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
-        <span>Verlauf</span>
-      </button>
-      <button type="button" data-tab="overview" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-        <span>Übersicht</span>
-      </button>
-      <button type="button" data-tab="settings" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>Verwalten</span>
-      </button>
-    </nav>
-
-    <!-- Bottom: Ready Status Badge -->
-    <div class="mt-auto pt-4">
-      <div class="flex items-center gap-2.5 rounded-xl border border-zinc-800 bg-[#111115]/90 px-3.5 py-2.5">
-        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-        <span class="text-xs font-medium text-zinc-400">Bereit</span>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Main App Wrapper (Offset right on Desktop for Sidebar) -->
-  <div class="flex min-h-screen flex-col pb-24 md:pb-0 md:pl-64">
-
-    <!-- Mobile Top Header (hidden on Desktop) -->
-    <header class="sticky top-0 z-30 w-full border-b border-zinc-800/90 bg-[#0a0a0c]/85 px-4 py-3 backdrop-blur-xl md:hidden">
-      <div class="flex items-center justify-between gap-3">
-        <!-- Brand -->
-        <div class="flex items-center gap-2.5">
-          <img src="./icon.jpeg" alt="Trackkit Logo" class="h-8 w-8 rounded-xl border border-zinc-800 object-cover" />
-          <div>
-            <h1 class="text-sm font-semibold tracking-tight text-zinc-100">Trackkit</h1>
-            <p class="text-[11px] text-zinc-500">Gambling-Tracker</p>
-          </div>
-        </div>
-
-        <!-- Local Storage Status Badge -->
-        <div class="flex items-center gap-2 rounded-full border border-zinc-800 bg-[#111115]/90 px-2.5 py-1">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-          <span class="text-[11px] font-medium text-zinc-400">Bereit</span>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Content (Spacious & Centered on Desktop, 100% on Mobile) -->
-    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-5 md:px-10 md:py-8 lg:px-12">
-
-      <!-- TAB 1: EINTRAGEN (Default Start Screen) -->
-      <section id="tab-add" class="tab-panel">
-
-        <!-- Modus-Umschalter: Einzel | Split -->
-        <div class="mb-4 flex justify-center md:justify-start">
-          <div class="inline-flex rounded-full border border-zinc-800 bg-[#111115]/95 p-1">
-            <button type="button" id="modeSingleBtn" class="active-emerald rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-300">
-              Einzel
-            </button>
-            <button type="button" id="modeSplitBtn" class="rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">
-              Split-Balance
-            </button>
-          </div>
-        </div>
-
-        <form id="entryForm" class="flex flex-col space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6 md:min-h-[calc(100vh-4rem)] md:space-y-0 md:rounded-3xl md:border-zinc-800/70 md:bg-[#111115]/90 md:p-10" novalidate autocomplete="off">
-
-          <!-- Spieler (Chips) -->
-          <div class="space-y-2 md:border-b md:border-zinc-800/70 md:pb-6">
-            <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spieler</label>
-            <div id="playerChips" class="flex flex-wrap gap-2"></div>
-            <div id="noPlayersHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
-              <span>Noch keine Spieler angelegt.</span>
-              <button type="button" id="goToSettingsPlayersBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
-                Jetzt anlegen
-              </button>
-            </div>
-            <input type="hidden" id="entryPlayer" />
-          </div>
-
-          <!-- Buchungsart (ONLY Einzahlung on Mobile, hidden on Desktop for clean Open Canvas) -->
-          <div class="space-y-2 md:hidden">
-            <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Buchungsart</label>
-            <div class="grid grid-cols-1">
-              <button type="button" data-type="deposit" class="type-btn active-emerald w-full rounded-xl border py-2.5 text-xs font-semibold">
-                Einzahlung
-              </button>
-            </div>
-            <input type="hidden" id="entryType" value="deposit" />
-          </div>
-
-          <!-- Betrag (Mobile: 2x2 presets + input | Desktop: centered hero number + floating pills) -->
-          <div class="space-y-2 md:flex md:flex-col md:items-center md:border-b md:border-zinc-800/70 md:py-10">
-            <label for="entryAmount" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Betrag</label>
-            <div class="grid grid-cols-2 gap-2.5 md:order-3 md:mt-4 md:flex md:flex-wrap md:justify-center md:gap-2">
-              <button type="button" data-preset="25" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">
-                25 €
-              </button>
-              <button type="button" data-preset="50" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">
-                50 €
-              </button>
-              <button type="button" data-preset="75" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">
-                75 €
-              </button>
-              <button type="button" data-preset="100" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">
-                100 €
-              </button>
-            </div>
-            <div class="relative md:order-2 md:mt-2 md:w-full md:max-w-xs">
-              <input id="entryAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="25"
-                class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:pr-0 md:text-center md:text-6xl md:font-bold md:tracking-tight md:placeholder-zinc-700" />
-              <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-6 md:top-5 md:translate-y-0 md:text-2xl md:text-zinc-500">€</span>
-            </div>
-          </div>
-
-          <!-- Anbieter (0, 1, 2 or 3 centered primary defaults + Mehr toggle) -->
-          <div class="space-y-2 md:border-b md:border-zinc-800/70 md:py-6">
-            <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anbieter</label>
-
-            <div id="noLocationsHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
-              <span>Noch keine Anbieter angelegt.</span>
-              <button type="button" id="goToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
-                Jetzt anlegen
-              </button>
-            </div>
-
-            <div id="primaryLocationBtns" class="hidden grid gap-2.5 md:flex md:flex-wrap md:justify-center md:gap-2"></div>
-            <button type="button" id="toggleMoreLocationsBtn"
-              class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 md:mx-auto md:w-auto md:rounded-full md:bg-transparent md:px-4 md:py-1.5">
-              <span id="toggleMoreLocationsLabel">Mehr</span>
-              <svg id="toggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-
-            <!-- Collapsible Secondary Locations -->
-            <div id="secondaryLocationsBox" class="hidden space-y-2.5 pt-1">
-              <div id="secondaryLocationChips" class="flex flex-wrap gap-2"></div>
-              <div id="inlineLocBox" class="hidden flex gap-2 pt-1">
-                <input id="inlineLocInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…"
-                  class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0" />
-                <button type="button" id="inlineLocSaveBtn" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 md:rounded-full md:px-4">
-                  OK
-                </button>
-              </div>
-            </div>
-            <input type="hidden" id="entryLocation" />
-          </div>
-
-          <!-- Spiel & Ergebnis (Mobile: stacked boxes | Desktop: 2 columns with minimal bottom borders) -->
-          <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
-            <!-- Notiz / Spiel with Custom Dark-Mode Autocomplete / Typeahead -->
-            <div class="relative space-y-2" id="noteAutocompleteWrap">
-              <label for="entryNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
-              <input id="entryNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra, Slots…"
-                class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
-              <!-- Custom Autocomplete Dropdown -->
-              <div id="gameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
-            </div>
-
-            <!-- Ergebnis der Einzahlung -->
-            <div class="space-y-2">
-              <label for="entryResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ergebnis der Einzahlung</label>
-              <div class="grid grid-cols-2 gap-2.5 md:flex md:items-center md:gap-3">
-                <div class="relative md:flex-1">
-                  <input id="entryResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z.B. 50"
-                    class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
-                  <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-0">€</span>
-                </div>
-                <button type="button" id="resultZeroBtn"
-                  class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:w-auto md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5 md:text-sm md:font-semibold">
-                  0 €
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Submit Button (Desktop: solid emerald button anchored at bottom) -->
-          <div class="md:mt-auto md:pt-4">
-            <button type="submit" id="submitEntryBtn"
-              class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/30 md:border-emerald-500 md:bg-emerald-500 md:text-zinc-950 md:hover:bg-emerald-400">
-              Speichern
-            </button>
-          </div>
-        </form>
-
-        <!-- SPLIT-MASKE (Eigenständig, standardmäßig versteckt) -->
-        <form id="splitForm" class="hidden flex-col space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6 md:min-h-[calc(100vh-8rem)] md:space-y-0 md:rounded-3xl md:border-zinc-800/70 md:bg-[#111115]/90 md:p-10" novalidate autocomplete="off">
-
-          <!-- 1. Spieler auswählen (2 oder mehr) -->
-          <div class="space-y-2 md:border-b md:border-zinc-800/70 md:pb-6">
-            <div class="flex items-center justify-between gap-2">
-              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spieler (mind. 2 wählen)</label>
-              <span id="splitPlayerCountBadge" class="text-[11px] font-medium text-emerald-400">0 gewählt</span>
-            </div>
-            <div id="splitPlayerChips" class="flex flex-wrap gap-2"></div>
-            <div id="splitNoPlayersHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
-              <span>Noch keine Spieler angelegt.</span>
-              <button type="button" id="splitGoToSettingsPlayersBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
-                Jetzt anlegen
-              </button>
-            </div>
-          </div>
-
-          <!-- 2. Gesamtbetrag -->
-          <div class="space-y-2 md:flex md:flex-col md:items-center md:border-b md:border-zinc-800/70 md:py-8">
-            <label for="splitTotalAmount" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamtbetrag im Topf</label>
-            <div class="grid grid-cols-2 gap-2.5 md:order-3 md:mt-4 md:flex md:flex-wrap md:justify-center md:gap-2">
-              <button type="button" data-split-preset="50" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">50 €</button>
-              <button type="button" data-split-preset="100" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">100 €</button>
-              <button type="button" data-split-preset="150" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">150 €</button>
-              <button type="button" data-split-preset="200" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">200 €</button>
-            </div>
-            <div class="relative md:order-2 md:mt-2 md:w-full md:max-w-xs">
-              <input id="splitTotalAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="50"
-                class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:pr-0 md:text-center md:text-6xl md:font-bold md:tracking-tight md:placeholder-zinc-700" />
-              <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-6 md:top-5 md:translate-y-0 md:text-2xl md:text-zinc-500">€</span>
-            </div>
-          </div>
-
-          <!-- 3. Split-Verteilung (Schieberegler) -->
-          <div class="space-y-3 md:border-b md:border-zinc-800/70 md:py-6">
-            <div class="flex items-center justify-between gap-2">
-              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Aufteilung</label>
-              <button type="button" id="splitResetEqualBtn" class="text-[11px] font-medium text-emerald-400 hover:text-emerald-300">Gleichmäßig teilen</button>
-            </div>
-            <div id="splitSlidersContainer" class="space-y-3 rounded-xl border border-zinc-800/80 bg-[#0a0a0c]/70 p-4 text-xs text-zinc-400">
-              Bitte oben mindestens 2 Spieler auswählen.
-            </div>
-          </div>
-
-          <!-- 4. Anbieter (Standard + Mehr-Button) -->
-          <div class="space-y-2 md:border-b md:border-zinc-800/70 md:py-6">
-            <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anbieter</label>
-            <div id="splitNoLocationsHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
-              <span>Noch keine Anbieter angelegt.</span>
-              <button type="button" id="splitGoToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
-                Jetzt anlegen
-              </button>
-            </div>
-            <div id="splitPrimaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
-
-            <button type="button" id="splitToggleMoreLocationsBtn"
-              class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 md:mx-auto md:w-auto md:rounded-full md:bg-transparent md:px-4 md:py-1.5">
-              <span id="splitToggleMoreLocationsLabel">Mehr</span>
-              <svg id="splitToggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-            </button>
-
-            <div id="splitSecondaryLocationsBox" class="hidden pt-1">
-              <div id="splitSecondaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
-            </div>
-          </div>
-
-          <!-- 5. Spiel & Gesamt-Ergebnis -->
-          <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
-            <div class="relative space-y-2" id="splitNoteAutocompleteWrap">
-              <label for="splitNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
-              <input id="splitNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra…"
-                class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
-              <div id="splitGameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
-            </div>
-            <div class="space-y-2">
-              <label for="splitTotalResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Ergebnis (optional)</label>
-              <div class="flex items-center gap-3">
-                <div class="relative flex-1">
-                  <input id="splitTotalResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="140"
-                    class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
-                  <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-0">€</span>
-                </div>
-                <button type="button" id="splitResultZeroBtn"
-                  class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-4 py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5">
-                  0 €
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Speichern -->
-          <div class="md:mt-auto md:pt-4">
-            <button type="submit" id="submitSplitBtn"
-              class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/30 md:bg-emerald-500 md:text-zinc-950 md:hover:bg-emerald-400">
-              Split speichern
-            </button>
-          </div>
-        </form>
-
-      </section>
-
-      <!-- TAB 2: VERLAUF (Chronological Feed - Deposits Only) -->
-      <section id="tab-feed" class="tab-panel hidden space-y-4">
-        <div class="grid grid-cols-2 gap-2.5">
-          <select id="feedPlayerFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-            <option value="all">Alle Spieler</option>
-          </select>
-          <select id="feedLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-            <option value="all">Alle Anbieter</option>
-          </select>
-        </div>
-        <div id="feedList" class="space-y-2.5"></div>
-      </section>
-
-      <!-- TAB 3: ÜBERSICHT (Summary, Trend Chart & Leaderboard) -->
-      <section id="tab-overview" class="tab-panel hidden space-y-5">
-        <div class="grid grid-cols-2 gap-2.5">
-          <select id="statsTimeFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-            <option value="all">Alle</option>
-            <option value="month">Dieser Monat</option>
-            <option value="today">Heute</option>
-          </select>
-          <select id="statsLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-            <option value="all">Alle Anbieter</option>
-          </select>
-        </div>
-
-        <!-- Summary KPI Cards -->
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
-            <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
-            <p id="statGroupDeposit" class="mt-2 text-2xl font-semibold tracking-tight text-sky-400 tabular-nums">0,00 €</p>
-            <p id="statGroupCount" class="mt-1 text-[11px] text-zinc-500">0 Einträge</p>
-          </div>
-          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
-            <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Auszahlungen</p>
-            <p id="statGroupResults" class="mt-2 text-2xl font-semibold tracking-tight text-amber-400 tabular-nums">0,00 €</p>
-            <p class="mt-1 text-[11px] text-zinc-500">Summe der Auszahlungen</p>
-          </div>
-        </div>
-
-        <!-- Net Profit / Loss Banner -->
-        <div id="statResultsBanner" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto Profit / Verlust</p>
-              <p id="statResultsNet" class="mt-1 text-lg font-semibold tabular-nums text-zinc-100">0,00 €</p>
-            </div>
-            <div class="text-right">
-              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Basis (Einzahlungen mit Ergebnis)</p>
-              <p id="statResultsBase" class="mt-1 text-sm font-medium tabular-nums text-zinc-400">0,00 €</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Minimalist Split Green/Red SVG Trend Line Card -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
-          <div class="mb-3 flex items-center justify-between gap-2">
-            <div>
-              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</p>
-              <p class="text-[11px] text-zinc-500">Kumuliert aus Einzahlungen mit Ergebnis</p>
-            </div>
-            <span id="groupChartBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
-          </div>
-          <div id="groupTrendChart" class="w-full"></div>
-        </div>
-
-        <!-- Clickable Leaderboard -->
-        <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 backdrop-blur-sm">
-          <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
-            <h2 class="text-sm font-medium text-zinc-100">Rangliste</h2>
-            <span class="text-[11px] text-zinc-500">Tippen für Details</span>
-          </div>
-          <div id="leaderboardList" class="divide-y divide-zinc-800/80"></div>
-        </div>
-      </section>
-
-      <!-- TAB 4: VERWALTEN (Players, Providers, Games Autocomplete, Backup & Reset) -->
-      <section id="tab-settings" class="tab-panel hidden space-y-5">
-        <!-- Players -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
-          <h2 class="text-sm font-medium text-zinc-100">Spieler verwalten</h2>
-          <p class="mt-0.5 text-xs text-zinc-500">Füge neue Freunde hinzu oder entferne Namen.</p>
-          <form id="addPlayerForm" class="mt-4 flex gap-2">
-            <input id="newPlayerInput" type="text" placeholder="Neuer Spielername…" required
-              class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
-              Hinzufügen
-            </button>
-          </form>
-          <ul id="settingsPlayersList" class="mt-4 divide-y divide-zinc-800/80"></ul>
-        </div>
-
-        <!-- Providers -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-medium text-zinc-100">Anbieter verwalten</h2>
-              <p class="mt-0.5 text-xs text-zinc-500">Markiere bis zu 3 Anbieter als Standard – sie erscheinen zentriert direkt beim Eintragen.</p>
-            </div>
-            <span id="primaryCountBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-400">0 / 3 Standard</span>
-          </div>
-          <form id="addLocationForm" class="mt-4 flex gap-2">
-            <input id="newLocationInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…" required
-              class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
-              Hinzufügen
-            </button>
-          </form>
-          <ul id="settingsLocationsList" class="mt-4 divide-y divide-zinc-800/80"></ul>
-        </div>
-
-        <!-- Games (Autocomplete) -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
-          <h2 class="text-sm font-medium text-zinc-100">Spiele (Autocomplete)</h2>
-          <p class="mt-0.5 text-xs text-zinc-500">Basis-Liste für die Vorschläge unter „Spiel“. Bereits eingetragene Spiele aus dem Verlauf werden automatisch ergänzt.</p>
-          <form id="addGameForm" class="mt-4 flex gap-2">
-            <input id="newGameInput" type="text" placeholder="z.B. Gates of Olympus…" required
-              class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-            <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
-              Hinzufügen
-            </button>
-          </form>
-          <ul id="settingsGamesList" class="mt-4 max-h-64 divide-y divide-zinc-800/80 overflow-y-auto pr-1"></ul>
-        </div>
-
-        <!-- Backup (Export / Import) & Reset All Data -->
-        <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
-          <h2 class="text-sm font-medium text-zinc-100">Backup & Daten zurücksetzen</h2>
-          <p class="mt-0.5 text-xs text-zinc-500">Daten liegen lokal im Browser (`localStorage`). Sichere sie bei Bedarf als JSON-Datei oder lösche alles.</p>
-          <div class="mt-4 flex flex-wrap gap-2">
-            <button type="button" id="exportBackupBtn" class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">
-              Backup exportieren (JSON)
-            </button>
-            <button type="button" id="importBackupBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500">
-              Backup importieren
-            </button>
-            <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
-            <button type="button" id="resetAllBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">
-              Alle Daten zurücksetzen
-            </button>
-          </div>
-        </div>
-      </section>
-
-    </main>
   </div>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-800 bg-[#0a0a0c]/95 px-2 pb-safe backdrop-blur-xl md:hidden" aria-label="Mobile Navigation">
-    <div class="mx-auto grid max-w-md grid-cols-4 gap-1 py-2">
-      <button type="button" data-tab="add" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
-        <span>Eintragen</span>
-      </button>
-      <button type="button" data-tab="feed" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
-        <span>Verlauf</span>
-      </button>
-      <button type="button" data-tab="overview" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-        <span>Übersicht</span>
-      </button>
-      <button type="button" data-tab="settings" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>Verwalten</span>
-      </button>
+  <!-- APP SHELL (hidden until logged in) -->
+  <div id="appShell" class="hidden">
+
+    <!-- Desktop Left Sidebar (visible from md breakpoint) -->
+    <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-zinc-800/90 bg-[#0a0a0c]/90 px-4 py-6 backdrop-blur-xl md:flex">
+      <!-- Top: Large Brand Icon + Name -->
+      <div class="flex items-center gap-3 px-1">
+        <img src="./icon.jpeg" alt="Trackkit Logo" class="h-12 w-12 shrink-0 rounded-2xl border border-zinc-800 object-cover shadow-lg" />
+        <div class="min-w-0">
+          <h1 class="truncate text-base font-semibold tracking-tight text-zinc-100">Trackkit</h1>
+          <p class="truncate text-xs text-zinc-500">Gambling-Tracker</p>
+        </div>
+      </div>
+
+      <!-- Middle: 4 Navigation Tabs -->
+      <nav class="mt-8 flex flex-col gap-1.5" aria-label="Hauptnavigation">
+        <button type="button" data-tab="add" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+          <span>Eintragen</span>
+        </button>
+        <button type="button" data-tab="feed" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
+          <span>Verlauf</span>
+        </button>
+        <button type="button" data-tab="overview" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Übersicht</span>
+        </button>
+        <button type="button" data-tab="settings" class="nav-btn flex w-full items-center gap-3 rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Verwalten</span>
+        </button>
+      </nav>
+
+      <!-- Bottom: User Account + Logout -->
+      <div class="mt-auto space-y-2 pt-4">
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-[#111115]/90 px-3.5 py-2.5">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"></span>
+            <span id="sidebarUserName" class="truncate text-xs font-medium text-zinc-200">Account</span>
+          </div>
+          <button type="button" id="logoutBtnDesktop" class="shrink-0 text-[11px] font-medium text-zinc-500 hover:text-rose-300" title="Abmelden">
+            Logout
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main App Wrapper (Offset right on Desktop for Sidebar) -->
+    <div class="flex min-h-screen flex-col pb-24 md:pb-0 md:pl-64">
+
+      <!-- Mobile Top Header (hidden on Desktop) -->
+      <header class="sticky top-0 z-30 w-full border-b border-zinc-800/90 bg-[#0a0a0c]/85 px-4 py-3 backdrop-blur-xl md:hidden">
+        <div class="flex items-center justify-between gap-3">
+          <!-- Brand -->
+          <div class="flex items-center gap-2.5">
+            <img src="./icon.jpeg" alt="Trackkit Logo" class="h-8 w-8 rounded-xl border border-zinc-800 object-cover" />
+            <div>
+              <h1 class="text-sm font-semibold tracking-tight text-zinc-100">Trackkit</h1>
+              <p id="mobileUserName" class="text-[11px] text-zinc-500">Gambling-Tracker</p>
+            </div>
+          </div>
+
+          <!-- Mobile Logout Button -->
+          <button type="button" id="logoutBtnMobile" class="flex items-center gap-1.5 rounded-full border border-zinc-800 bg-[#111115]/90 px-3 py-1 text-[11px] font-medium text-zinc-300 hover:border-rose-500/40 hover:text-rose-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content (Spacious & Centered on Desktop, 100% on Mobile) -->
+      <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-5 md:px-10 md:py-8 lg:px-12">
+
+        <!-- TAB 1: EINTRAGEN (Default Start Screen) -->
+        <section id="tab-add" class="tab-panel">
+
+          <!-- Modus-Umschalter: Einzel | Split -->
+          <div class="mb-4 flex justify-center md:justify-start">
+            <div class="inline-flex rounded-full border border-zinc-800 bg-[#111115]/95 p-1">
+              <button type="button" id="modeSingleBtn" class="active-emerald rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-300">
+                Einzel
+              </button>
+              <button type="button" id="modeSplitBtn" class="rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">
+                Split-Balance
+              </button>
+            </div>
+          </div>
+
+          <form id="entryForm" class="flex flex-col space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6 md:min-h-[calc(100vh-4rem)] md:space-y-0 md:rounded-3xl md:border-zinc-800/70 md:bg-[#111115]/90 md:p-10" novalidate autocomplete="off">
+
+            <!-- Spieler (Chips) -->
+            <div class="space-y-2 md:border-b md:border-zinc-800/70 md:pb-6">
+              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spieler</label>
+              <div id="playerChips" class="flex flex-wrap gap-2"></div>
+              <div id="noPlayersHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
+                <span>Noch keine Spieler angelegt.</span>
+                <button type="button" id="goToSettingsPlayersBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
+                  Jetzt anlegen
+                </button>
+              </div>
+              <input type="hidden" id="entryPlayer" />
+            </div>
+
+            <!-- Buchungsart (ONLY Einzahlung on Mobile, hidden on Desktop for clean Open Canvas) -->
+            <div class="space-y-2 md:hidden">
+              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Buchungsart</label>
+              <div class="grid grid-cols-1">
+                <button type="button" data-type="deposit" class="type-btn active-emerald w-full rounded-xl border py-2.5 text-xs font-semibold">
+                  Einzahlung
+                </button>
+              </div>
+              <input type="hidden" id="entryType" value="deposit" />
+            </div>
+
+            <!-- Betrag -->
+            <div class="space-y-2 md:flex md:flex-col md:items-center md:border-b md:border-zinc-800/70 md:py-10">
+              <label for="entryAmount" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Betrag</label>
+              <div class="grid grid-cols-2 gap-2.5 md:order-3 md:mt-4 md:flex md:flex-wrap md:justify-center md:gap-2">
+                <button type="button" data-preset="25" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">25 €</button>
+                <button type="button" data-preset="50" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">50 €</button>
+                <button type="button" data-preset="75" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">75 €</button>
+                <button type="button" data-preset="100" class="quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3.5 text-lg font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">100 €</button>
+              </div>
+              <div class="relative md:order-2 md:mt-2 md:w-full md:max-w-xs">
+                <input id="entryAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="25"
+                  class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:pr-0 md:text-center md:text-6xl md:font-bold md:tracking-tight md:placeholder-zinc-700" />
+                <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-6 md:top-5 md:translate-y-0 md:text-2xl md:text-zinc-500">€</span>
+              </div>
+            </div>
+
+            <!-- Anbieter -->
+            <div class="space-y-2 md:border-b md:border-zinc-800/70 md:py-6">
+              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anbieter</label>
+
+              <div id="noLocationsHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
+                <span>Noch keine Anbieter angelegt.</span>
+                <button type="button" id="goToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
+                  Jetzt anlegen
+                </button>
+              </div>
+
+              <div id="primaryLocationBtns" class="hidden grid gap-2.5 md:flex md:flex-wrap md:justify-center md:gap-2"></div>
+              <button type="button" id="toggleMoreLocationsBtn"
+                class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 md:mx-auto md:w-auto md:rounded-full md:bg-transparent md:px-4 md:py-1.5">
+                <span id="toggleMoreLocationsLabel">Mehr</span>
+                <svg id="toggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+
+              <!-- Collapsible Secondary Locations -->
+              <div id="secondaryLocationsBox" class="hidden space-y-2.5 pt-1">
+                <div id="secondaryLocationChips" class="flex flex-wrap gap-2"></div>
+                <div id="inlineLocBox" class="hidden flex gap-2 pt-1">
+                  <input id="inlineLocInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…"
+                    class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0" />
+                  <button type="button" id="inlineLocSaveBtn" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 md:rounded-full md:px-4">
+                    OK
+                  </button>
+                </div>
+              </div>
+              <input type="hidden" id="entryLocation" />
+            </div>
+
+            <!-- Spiel & Ergebnis -->
+            <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
+              <div class="relative space-y-2" id="noteAutocompleteWrap">
+                <label for="entryNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
+                <input id="entryNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra, Slots…"
+                  class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
+                <div id="gameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
+              </div>
+
+              <div class="space-y-2">
+                <label for="entryResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ergebnis der Einzahlung</label>
+                <div class="grid grid-cols-2 gap-2.5 md:flex md:items-center md:gap-3">
+                  <div class="relative md:flex-1">
+                    <input id="entryResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z.B. 50"
+                      class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
+                    <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-0">€</span>
+                  </div>
+                  <button type="button" id="resultZeroBtn"
+                    class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:w-auto md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5 md:text-sm md:font-semibold">
+                    0 €
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="md:mt-auto md:pt-4">
+              <button type="submit" id="submitEntryBtn"
+                class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/30 md:border-emerald-500 md:bg-emerald-500 md:text-zinc-950 md:hover:bg-emerald-400">
+                Speichern
+              </button>
+            </div>
+          </form>
+
+          <!-- SPLIT-MASKE -->
+          <form id="splitForm" class="hidden flex-col space-y-5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-6 md:min-h-[calc(100vh-8rem)] md:space-y-0 md:rounded-3xl md:border-zinc-800/70 md:bg-[#111115]/90 md:p-10" novalidate autocomplete="off">
+
+            <div class="space-y-2 md:border-b md:border-zinc-800/70 md:pb-6">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spieler (mind. 2 wählen)</label>
+                <span id="splitPlayerCountBadge" class="text-[11px] font-medium text-emerald-400">0 gewählt</span>
+              </div>
+              <div id="splitPlayerChips" class="flex flex-wrap gap-2"></div>
+              <div id="splitNoPlayersHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
+                <span>Noch keine Spieler angelegt.</span>
+                <button type="button" id="splitGoToSettingsPlayersBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
+                  Jetzt anlegen
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2 md:flex md:flex-col md:items-center md:border-b md:border-zinc-800/70 md:py-8">
+              <label for="splitTotalAmount" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamtbetrag im Topf</label>
+              <div class="grid grid-cols-2 gap-2.5 md:order-3 md:mt-4 md:flex md:flex-wrap md:justify-center md:gap-2">
+                <button type="button" data-split-preset="50" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">50 €</button>
+                <button type="button" data-split-preset="100" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">100 €</button>
+                <button type="button" data-split-preset="150" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">150 €</button>
+                <button type="button" data-split-preset="200" class="split-quick-amt rounded-xl border border-zinc-800 bg-[#0a0a0c] py-3 text-base font-semibold text-zinc-200 hover:border-zinc-600 md:rounded-full md:bg-transparent md:px-5 md:py-1.5 md:text-xs md:font-medium">200 €</button>
+              </div>
+              <div class="relative md:order-2 md:mt-2 md:w-full md:max-w-xs">
+                <input id="splitTotalAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="50"
+                  class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:pr-0 md:text-center md:text-6xl md:font-bold md:tracking-tight md:placeholder-zinc-700" />
+                <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-6 md:top-5 md:translate-y-0 md:text-2xl md:text-zinc-500">€</span>
+              </div>
+            </div>
+
+            <div class="space-y-3 md:border-b md:border-zinc-800/70 md:py-6">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Aufteilung</label>
+                <button type="button" id="splitResetEqualBtn" class="text-[11px] font-medium text-emerald-400 hover:text-emerald-300">Gleichmäßig teilen</button>
+              </div>
+              <div id="splitSlidersContainer" class="space-y-3 rounded-xl border border-zinc-800/80 bg-[#0a0a0c]/70 p-4 text-xs text-zinc-400">
+                Bitte oben mindestens 2 Spieler auswählen.
+              </div>
+            </div>
+
+            <div class="space-y-2 md:border-b md:border-zinc-800/70 md:py-6">
+              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Anbieter</label>
+              <div id="splitNoLocationsHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
+                <span>Noch keine Anbieter angelegt.</span>
+                <button type="button" id="splitGoToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">
+                  Jetzt anlegen
+                </button>
+              </div>
+              <div id="splitPrimaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
+
+              <button type="button" id="splitToggleMoreLocationsBtn"
+                class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 md:mx-auto md:w-auto md:rounded-full md:bg-transparent md:px-4 md:py-1.5">
+                <span id="splitToggleMoreLocationsLabel">Mehr</span>
+                <svg id="splitToggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+
+              <div id="splitSecondaryLocationsBox" class="hidden pt-1">
+                <div id="splitSecondaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
+              </div>
+            </div>
+
+            <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
+              <div class="relative space-y-2" id="splitNoteAutocompleteWrap">
+                <label for="splitNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
+                <input id="splitNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra…"
+                  class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
+                <div id="splitGameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
+              </div>
+              <div class="space-y-2">
+                <label for="splitTotalResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Ergebnis (optional)</label>
+                <div class="flex items-center gap-3">
+                  <div class="relative flex-1">
+                    <input id="splitTotalResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="140"
+                      class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
+                    <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-0">€</span>
+                  </div>
+                  <button type="button" id="splitResultZeroBtn"
+                    class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-4 py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5">
+                    0 €
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="md:mt-auto md:pt-4">
+              <button type="submit" id="submitSplitBtn"
+                class="w-full rounded-xl border border-emerald-500 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/30 md:bg-emerald-500 md:text-zinc-950 md:hover:bg-emerald-400">
+                Split speichern
+              </button>
+            </div>
+          </form>
+
+        </section>
+
+        <!-- TAB 2: VERLAUF -->
+        <section id="tab-feed" class="tab-panel hidden space-y-4">
+          <div class="grid grid-cols-2 gap-2.5">
+            <select id="feedPlayerFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+              <option value="all">Alle Spieler</option>
+            </select>
+            <select id="feedLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+              <option value="all">Alle Anbieter</option>
+            </select>
+          </div>
+          <div id="feedList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- TAB 3: ÜBERSICHT -->
+        <section id="tab-overview" class="tab-panel hidden space-y-5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <select id="statsTimeFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+              <option value="all">Alle</option>
+              <option value="month">Dieser Monat</option>
+              <option value="today">Heute</option>
+            </select>
+            <select id="statsLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+              <option value="all">Alle Anbieter</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
+              <p id="statGroupDeposit" class="mt-2 text-2xl font-semibold tracking-tight text-sky-400 tabular-nums">0,00 €</p>
+              <p id="statGroupCount" class="mt-1 text-[11px] text-zinc-500">0 Einträge</p>
+            </div>
+            <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Auszahlungen</p>
+              <p id="statGroupResults" class="mt-2 text-2xl font-semibold tracking-tight text-amber-400 tabular-nums">0,00 €</p>
+              <p class="mt-1 text-[11px] text-zinc-500">Summe der Auszahlungen</p>
+            </div>
+          </div>
+
+          <div id="statResultsBanner" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto Profit / Verlust</p>
+                <p id="statResultsNet" class="mt-1 text-lg font-semibold tabular-nums text-zinc-100">0,00 €</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Basis (Einzahlungen mit Ergebnis)</p>
+                <p id="statResultsBase" class="mt-1 text-sm font-medium tabular-nums text-zinc-400">0,00 €</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</p>
+                <p class="text-[11px] text-zinc-500">Kumuliert aus Einzahlungen mit Ergebnis</p>
+              </div>
+              <span id="groupChartBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
+            </div>
+            <div id="groupTrendChart" class="w-full"></div>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 backdrop-blur-sm">
+            <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
+              <h2 class="text-sm font-medium text-zinc-100">Rangliste</h2>
+              <span class="text-[11px] text-zinc-500">Tippen für Details</span>
+            </div>
+            <div id="leaderboardList" class="divide-y divide-zinc-800/80"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: VERWALTEN -->
+        <section id="tab-settings" class="tab-panel hidden space-y-5">
+
+          <!-- Optionaler Einmal-Import für alte lokale Daten -->
+          <div id="localImportBanner" class="hidden rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5">
+            <h2 class="text-sm font-semibold text-emerald-300">Alte lokale Daten gefunden</h2>
+            <p class="mt-0.5 text-xs text-zinc-300">In diesem Browser liegen noch Trackkit-Daten im localStorage. Willst du sie einmalig in deinen Cloud-Account importieren?</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button type="button" id="importLocalBtn" class="rounded-xl border border-emerald-500 bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400">
+                Jetzt in Cloud übernehmen
+              </button>
+              <button type="button" id="dismissLocalBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-zinc-500">
+                Ausblenden
+              </button>
+            </div>
+          </div>
+
+          <!-- Players -->
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <h2 class="text-sm font-medium text-zinc-100">Spieler verwalten</h2>
+            <p class="mt-0.5 text-xs text-zinc-500">Füge neue Freunde hinzu oder entferne Namen.</p>
+            <form id="addPlayerForm" class="mt-4 flex gap-2">
+              <input id="newPlayerInput" type="text" placeholder="Neuer Spielername…" required
+                class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+              <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
+                Hinzufügen
+              </button>
+            </form>
+            <ul id="settingsPlayersList" class="mt-4 divide-y divide-zinc-800/80"></ul>
+          </div>
+
+          <!-- Providers -->
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-medium text-zinc-100">Anbieter verwalten</h2>
+                <p class="mt-0.5 text-xs text-zinc-500">Markiere bis zu 3 Anbieter als Standard – sie erscheinen zentriert direkt beim Eintragen.</p>
+              </div>
+              <span id="primaryCountBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-400">0 / 3 Standard</span>
+            </div>
+            <form id="addLocationForm" class="mt-4 flex gap-2">
+              <input id="newLocationInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…" required
+                class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+              <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
+                Hinzufügen
+              </button>
+            </form>
+            <ul id="settingsLocationsList" class="mt-4 divide-y divide-zinc-800/80"></ul>
+          </div>
+
+          <!-- Games (Autocomplete) -->
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <h2 class="text-sm font-medium text-zinc-100">Spiele (Autocomplete)</h2>
+            <p class="mt-0.5 text-xs text-zinc-500">Basis-Liste für die Vorschläge unter „Spiel“. Bereits eingetragene Spiele aus dem Verlauf werden automatisch ergänzt.</p>
+            <form id="addGameForm" class="mt-4 flex gap-2">
+              <input id="newGameInput" type="text" placeholder="z.B. Gates of Olympus…" required
+                class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+              <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30">
+                Hinzufügen
+              </button>
+            </form>
+            <ul id="settingsGamesList" class="mt-4 max-h-64 divide-y divide-zinc-800/80 overflow-y-auto pr-1"></ul>
+          </div>
+
+          <!-- Backup (Export / Import) & Reset All Data -->
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <h2 class="text-sm font-medium text-zinc-100">Backup & Daten zurücksetzen</h2>
+            <p class="mt-0.5 text-xs text-zinc-500">Deine Daten liegen sicher in deinem privaten Cloud-Account (Supabase). Exportiere oder importiere sie jederzeit als JSON.</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button type="button" id="exportBackupBtn" class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">
+                Backup exportieren (JSON)
+              </button>
+              <button type="button" id="importBackupBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500">
+                Backup importieren
+              </button>
+              <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
+              <button type="button" id="resetAllBtn" class="rounded-xl border border-zinc-700 bg-[#0a0a0c] px-4 py-2 text-xs font-medium text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">
+                Alle Daten zurücksetzen
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
     </div>
-  </nav>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-800 bg-[#0a0a0c]/95 px-2 pb-safe backdrop-blur-xl md:hidden" aria-label="Mobile Navigation">
+      <div class="mx-auto grid max-w-md grid-cols-4 gap-1 py-2">
+        <button type="button" data-tab="add" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+          <span>Eintragen</span>
+        </button>
+        <button type="button" data-tab="feed" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 6h18"/><path d="M3 18h18"/></svg>
+          <span>Verlauf</span>
+        </button>
+        <button type="button" data-tab="overview" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Übersicht</span>
+        </button>
+        <button type="button" data-tab="settings" class="mobile-nav-btn flex flex-col items-center gap-1 rounded-xl border border-transparent py-1.5 text-[10px] font-medium text-zinc-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Verwalten</span>
+        </button>
+      </div>
+    </nav>
+  </div>
 
   <!-- Custom Confirm Modal -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
@@ -636,7 +688,6 @@
   <!-- Player Detail Modal -->
   <div id="playerStatsModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="playerModalName">
     <div id="playerStatsCard" class="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-zinc-800 bg-[#111115] shadow-2xl sm:rounded-2xl">
-      <!-- Modal Header -->
       <div class="flex shrink-0 items-center justify-between border-b border-zinc-800 px-5 py-4">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
@@ -650,7 +701,6 @@
         </button>
       </div>
 
-      <!-- Modal Scrollable Body -->
       <div class="flex-1 space-y-5 overflow-y-auto p-5">
         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           <div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3">
@@ -694,7 +744,6 @@
         </div>
       </div>
 
-      <!-- Modal Footer -->
       <div class="shrink-0 border-t border-zinc-800 bg-[#111115] px-5 py-3 pb-safe">
         <button type="button" id="closePlayerModalFooterBtn" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-xs font-semibold text-zinc-200 hover:border-zinc-700 hover:bg-zinc-800">
           Schließen
@@ -710,18 +759,20 @@
     document.addEventListener('DOMContentLoaded', function () {
       'use strict';
 
-      var STORAGE_KEY_PLAYERS = 'sessionlog_players_v1';
-      var STORAGE_KEY_LOCATIONS = 'sessionlog_locations_v2';
-      var STORAGE_KEY_PRIMARY_LOCATIONS = 'sessionlog_primary_locations_v1';
-      var STORAGE_KEY_GAMES = 'sessionlog_games_v1';
-      var STORAGE_KEY_ENTRIES = 'sessionlog_entries_v1';
+      // --- SUPABASE KONFIGURATION ---
+      var SUPABASE_URL = 'https://jboyyffvjfnmydhtnnmr.supabase.co';
+      var SUPABASE_KEY = 'sb_publishable_RhElKjca_0ZYL-uErHxz0Q_T1AdT4gw';
+      var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      // Alte LocalStorage-Keys (nur für optionalen Einmal-Import)
+      var LS_PLAYERS = 'sessionlog_players_v1';
+      var LS_LOCATIONS = 'sessionlog_locations_v2';
+      var LS_PRIMARY = 'sessionlog_primary_locations_v1';
+      var LS_GAMES = 'sessionlog_games_v1';
+      var LS_ENTRIES = 'sessionlog_entries_v1';
 
       var TAB_ORDER = ['add', 'feed', 'overview', 'settings'];
       var MAX_PRIMARY_LOCATIONS = 3;
-
-      var DEFAULT_PLAYERS = [];
-      var DEFAULT_LOCATIONS = [];
-      var DEFAULT_PRIMARY_LOCATIONS = [];
       var DEFAULT_GAMES = [
         'Blackjack',
         'Roulette',
@@ -732,7 +783,25 @@
         'Sweet Bonanza'
       ];
 
-      function safeRead(key, fallback) {
+      // --- App State ---
+      var currentUser = null;
+      var authMode = 'login'; // 'login' | 'register'
+      var players = [];
+      var locations = [];
+      var primaryLocations = [];
+      var games = DEFAULT_GAMES.slice();
+      var entries = [];
+
+      var activeTab = 'add';
+      var selectedPlayer = '';
+      var selectedAmount = null;
+      var selectedLocation = '';
+      var moreLocationsOpen = false;
+      var inlineLocOpen = false;
+      var pendingConfirmCallback = null;
+
+      // --- Helpers ---
+      function safeReadLS(key, fallback) {
         try {
           var raw = localStorage.getItem(key);
           if (raw === null) return fallback;
@@ -741,12 +810,6 @@
         } catch (err) {
           return fallback;
         }
-      }
-
-      function safeWrite(key, value) {
-        try {
-          localStorage.setItem(key, JSON.stringify(value));
-        } catch (err) {}
       }
 
       function roundCents(val) {
@@ -796,21 +859,19 @@
           .replace(/"/g, '&quot;');
       }
 
-      var players = safeRead(STORAGE_KEY_PLAYERS, DEFAULT_PLAYERS.slice());
-      var locations = safeRead(STORAGE_KEY_LOCATIONS, DEFAULT_LOCATIONS.slice());
-      var primaryLocations = safeRead(STORAGE_KEY_PRIMARY_LOCATIONS, DEFAULT_PRIMARY_LOCATIONS.slice())
-        .filter(function (l) { return locations.indexOf(l) !== -1; })
-        .slice(0, MAX_PRIMARY_LOCATIONS);
-      var games = safeRead(STORAGE_KEY_GAMES, DEFAULT_GAMES.slice());
-      var entries = safeRead(STORAGE_KEY_ENTRIES, []);
-
-      var activeTab = 'add';
-      var selectedPlayer = players.length ? players[0] : '';
-      var selectedAmount = null;
-      var selectedLocation = primaryLocations[0] || locations[0] || '';
-      var moreLocationsOpen = false;
-      var inlineLocOpen = false;
-      var pendingConfirmCallback = null;
+      // --- DOM Refs ---
+      var authScreen = document.getElementById('authScreen');
+      var appShell = document.getElementById('appShell');
+      var authTabLogin = document.getElementById('authTabLogin');
+      var authTabRegister = document.getElementById('authTabRegister');
+      var authNameWrap = document.getElementById('authNameWrap');
+      var authNameInput = document.getElementById('authName');
+      var authEmailInput = document.getElementById('authEmail');
+      var authPasswordInput = document.getElementById('authPassword');
+      var authError = document.getElementById('authError');
+      var authSuccess = document.getElementById('authSuccess');
+      var authSubmitBtn = document.getElementById('authSubmitBtn');
+      var authForm = document.getElementById('authForm');
 
       var playerChipsEl = document.getElementById('playerChips');
       var noPlayersHintEl = document.getElementById('noPlayersHint');
@@ -853,9 +914,176 @@
         toastTimer = setTimeout(function () {
           toastEl.classList.remove('opacity-100', 'translate-y-0');
           toastEl.classList.add('opacity-0', 'translate-y-2');
-        }, 1800);
+        }, 2000);
       }
 
+      // --- AUTH LOGIC ---
+      function setAuthMode(mode) {
+        authMode = mode;
+        var isReg = mode === 'register';
+        authTabLogin.classList.toggle('active-emerald', !isReg);
+        authTabRegister.classList.toggle('active-emerald', isReg);
+        authNameWrap.classList.toggle('hidden', !isReg);
+        authSubmitBtn.textContent = isReg ? 'Konto erstellen' : 'Anmelden';
+        authPasswordInput.setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+        authError.classList.add('hidden');
+        authSuccess.classList.add('hidden');
+      }
+
+      authTabLogin.addEventListener('click', function () { setAuthMode('login'); });
+      authTabRegister.addEventListener('click', function () { setAuthMode('register'); });
+
+      authForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        authError.classList.add('hidden');
+        authSuccess.classList.add('hidden');
+
+        var email = (authEmailInput.value || '').trim();
+        var password = authPasswordInput.value || '';
+        var displayName = (authNameInput.value || '').trim();
+
+        if (!email || password.length < 6) {
+          authError.textContent = 'Bitte gültige E-Mail und Passwort (mind. 6 Zeichen) eingeben.';
+          authError.classList.remove('hidden');
+          return;
+        }
+
+        authSubmitBtn.disabled = true;
+        authSubmitBtn.textContent = 'Bitte warten…';
+
+        try {
+          if (authMode === 'register') {
+            var res = await sb.auth.signUp({
+              email: email,
+              password: password,
+              options: { data: { display_name: displayName || email.split('@')[0] } }
+            });
+            if (res.error) throw res.error;
+
+            if (res.data.session) {
+              await ensureProfile(res.data.user, displayName || email.split('@')[0]);
+              await onSignedIn(res.data.user);
+            } else {
+              authSuccess.textContent = 'Konto erstellt! Bitte bestätige kurz deine E-Mail-Adresse und melde dich danach an.';
+              authSuccess.classList.remove('hidden');
+              setAuthMode('login');
+            }
+          } else {
+            var loginRes = await sb.auth.signInWithPassword({ email: email, password: password });
+            if (loginRes.error) throw loginRes.error;
+            await onSignedIn(loginRes.data.user);
+          }
+        } catch (err) {
+          authError.textContent = err && err.message ? err.message : 'Anmeldung fehlgeschlagen.';
+          authError.classList.remove('hidden');
+        } finally {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = authMode === 'register' ? 'Konto erstellen' : 'Anmelden';
+        }
+      });
+
+      async function handleLogout() {
+        await sb.auth.signOut();
+        currentUser = null;
+        players = [];
+        locations = [];
+        primaryLocations = [];
+        games = DEFAULT_GAMES.slice();
+        entries = [];
+        appShell.classList.add('hidden');
+        authScreen.classList.remove('hidden');
+        authPasswordInput.value = '';
+        showToast('Abgemeldet');
+      }
+
+      document.getElementById('logoutBtnDesktop').addEventListener('click', handleLogout);
+      document.getElementById('logoutBtnMobile').addEventListener('click', handleLogout);
+
+      async function ensureProfile(user, fallbackName) {
+        var existing = await sb.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
+        if (!existing.data) {
+          var name = fallbackName || (user.user_metadata && user.user_metadata.display_name) || user.email.split('@')[0];
+          await sb.from('profiles').upsert({ id: user.id, display_name: name });
+          return name;
+        }
+        return existing.data.display_name || user.email.split('@')[0];
+      }
+
+      // --- CLOUD SYNC: LOAD ALL DATA ---
+      async function loadAllData() {
+        if (!currentUser) return;
+        var uid = currentUser.id;
+
+        var [pRes, lRes, gRes, eRes] = await Promise.all([
+          sb.from('players').select('name').eq('user_id', uid).order('created_at', { ascending: true }),
+          sb.from('locations').select('name, is_primary').eq('user_id', uid).order('created_at', { ascending: true }),
+          sb.from('games').select('name').eq('user_id', uid).order('created_at', { ascending: false }),
+          sb.from('entries').select('*').eq('user_id', uid).order('timestamp', { ascending: false })
+        ]);
+
+        players = (pRes.data || []).map(function (x) { return x.name; });
+        locations = (lRes.data || []).map(function (x) { return x.name; });
+        primaryLocations = (lRes.data || []).filter(function (x) { return x.is_primary; }).map(function (x) { return x.name; }).slice(0, MAX_PRIMARY_LOCATIONS);
+        games = (gRes.data && gRes.data.length) ? gRes.data.map(function (x) { return x.name; }) : DEFAULT_GAMES.slice();
+
+        entries = (eRes.data || []).map(function (row) {
+          return {
+            id: row.id,
+            player: row.player_name,
+            type: row.type || 'deposit',
+            amount: Number(row.amount),
+            location: row.location_name,
+            note: row.note || '',
+            result: row.result !== null && row.result !== undefined ? Number(row.result) : null,
+            splitGroupId: row.split_group_id || null,
+            timestamp: row.timestamp
+          };
+        });
+
+        selectedPlayer = players[0] || '';
+        selectedLocation = primaryLocations[0] || locations[0] || '';
+
+        renderPlayerChips();
+        renderLocationButtons();
+        syncPlayerFilter();
+        syncLocationFilters();
+        renderSettings();
+        if (activeTab === 'feed') renderFeed();
+        if (activeTab === 'overview') renderOverview();
+
+        checkLocalImportBanner();
+      }
+
+      function checkLocalImportBanner() {
+        var banner = document.getElementById('localImportBanner');
+        var lsEntries = safeReadLS(LS_ENTRIES, []);
+        var lsPlayers = safeReadLS(LS_PLAYERS, []);
+        var lsLocs = safeReadLS(LS_LOCATIONS, []);
+        var hasLocal = lsEntries.length > 0 || lsPlayers.length > 0 || lsLocs.length > 0;
+        var cloudEmpty = entries.length === 0 && players.length === 0 && locations.length === 0;
+        banner.classList.toggle('hidden', !(hasLocal && cloudEmpty));
+      }
+
+      async function onSignedIn(user) {
+        currentUser = user;
+        var displayName = await ensureProfile(user);
+        document.getElementById('sidebarUserName').textContent = displayName;
+        document.getElementById('mobileUserName').textContent = displayName;
+
+        authScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+        await loadAllData();
+      }
+
+      // Check existing session on page load
+      (async function initAuth() {
+        var sess = await sb.auth.getSession();
+        if (sess.data && sess.data.session && sess.data.session.user) {
+          await onSignedIn(sess.data.session.user);
+        }
+      })();
+
+      // --- Confirm Modal ---
       function openConfirm(title, desc, onConfirm) {
         confirmModalTitle.textContent = title;
         confirmModalDesc.textContent = desc;
@@ -877,7 +1105,7 @@
         if (typeof cb === 'function') cb();
       });
 
-      // --- Directional Smooth Slide Tabs ---
+      // --- Tabs ---
       function switchTab(tab) {
         if (tab === activeTab && !document.getElementById('tab-' + tab).classList.contains('hidden')) {
           return;
@@ -897,8 +1125,7 @@
           }
         });
         document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
-          var isActive = btn.getAttribute('data-tab') === tab;
-          btn.classList.toggle('active-emerald', isActive);
+          btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === tab);
         });
         if (tab === 'feed') renderFeed();
         if (tab === 'overview') renderOverview();
@@ -913,20 +1140,15 @@
 
       goToSettingsPlayersBtn.addEventListener('click', function () {
         switchTab('settings');
-        setTimeout(function () {
-          var inp = document.getElementById('newPlayerInput');
-          if (inp) inp.focus();
-        }, 60);
+        setTimeout(function () { document.getElementById('newPlayerInput').focus(); }, 60);
       });
 
       goToSettingsLocationsBtn.addEventListener('click', function () {
         switchTab('settings');
-        setTimeout(function () {
-          var inp = document.getElementById('newLocationInput');
-          if (inp) inp.focus();
-        }, 60);
+        setTimeout(function () { document.getElementById('newLocationInput').focus(); }, 60);
       });
 
+      // --- Players UI ---
       function renderPlayerChips() {
         if (!players.length) {
           playerChipsEl.innerHTML = '';
@@ -953,7 +1175,7 @@
         renderPlayerChips();
       });
 
-      // --- Providers (0, 1, 2 or 3 centered primary defaults) ---
+      // --- Locations UI ---
       function renderLocationButtons() {
         if (!locations.length) {
           noLocationsHintEl.classList.remove('hidden');
@@ -967,7 +1189,6 @@
         }
 
         noLocationsHintEl.classList.add('hidden');
-
         if (!selectedLocation || locations.indexOf(selectedLocation) === -1) {
           selectedLocation = primaryLocations[0] || locations[0] || '';
         }
@@ -979,10 +1200,7 @@
 
         if (activePrimaries.length > 0) {
           primaryLocationBtnsEl.classList.remove('hidden');
-          var gridColsClass = 'grid-cols-1';
-          if (activePrimaries.length === 2) gridColsClass = 'grid-cols-2';
-          if (activePrimaries.length >= 3) gridColsClass = 'grid-cols-3';
-
+          var gridColsClass = activePrimaries.length === 2 ? 'grid-cols-2' : (activePrimaries.length >= 3 ? 'grid-cols-3' : 'grid-cols-1');
           primaryLocationBtnsEl.className = 'grid gap-2.5 ' + gridColsClass + ' md:flex md:flex-wrap md:justify-center md:gap-2';
           primaryLocationBtnsEl.innerHTML = activePrimaries.map(function (loc) {
             var active = loc === selectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-200 hover:border-zinc-600';
@@ -993,10 +1211,7 @@
           primaryLocationBtnsEl.innerHTML = '';
         }
 
-        var extraLocs = locations.filter(function (l) {
-          return activePrimaries.indexOf(l) === -1;
-        });
-
+        var extraLocs = locations.filter(function (l) { return activePrimaries.indexOf(l) === -1; });
         var shouldForceOpen = activePrimaries.length === 0;
         if (shouldForceOpen) {
           toggleMoreLocationsBtn.classList.add('hidden');
@@ -1043,12 +1258,13 @@
         renderLocationButtons();
       });
 
-      inlineLocSaveBtn.addEventListener('click', function () {
+      inlineLocSaveBtn.addEventListener('click', async function () {
         var val = (inlineLocInput.value || '').trim();
-        if (!val) return;
+        if (!val || !currentUser) return;
         if (locations.indexOf(val) === -1) {
+          var res = await sb.from('locations').insert({ user_id: currentUser.id, name: val, is_primary: false });
+          if (res.error) { showToast('Fehler beim Speichern'); return; }
           locations.push(val);
-          safeWrite(STORAGE_KEY_LOCATIONS, locations);
         }
         selectedLocation = val;
         inlineLocInput.value = '';
@@ -1058,6 +1274,7 @@
         showToast('Anbieter hinzugefügt');
       });
 
+      // --- Amount & Result helpers ---
       function syncPresetButtons() {
         document.querySelectorAll('.quick-amt').forEach(function (btn) {
           var p = Number(btn.getAttribute('data-preset'));
@@ -1081,8 +1298,7 @@
       });
 
       function syncResultZeroButton() {
-        var isZero = entryResultInput.value.trim() === '0';
-        resultZeroBtn.classList.toggle('active-red', isZero);
+        resultZeroBtn.classList.toggle('active-red', entryResultInput.value.trim() === '0');
       }
 
       resultZeroBtn.addEventListener('click', function () {
@@ -1101,13 +1317,8 @@
 
       function renderGameSuggestions() {
         var q = (entryNoteInput.value || '').trim().toLowerCase();
-        var list = getAllGames().filter(function (g) {
-          return !q || g.toLowerCase().indexOf(q) !== -1;
-        }).slice(0, 6);
-        if (!list.length) {
-          gameSuggestionsBox.classList.add('hidden');
-          return;
-        }
+        var list = getAllGames().filter(function (g) { return !q || g.toLowerCase().indexOf(q) !== -1; }).slice(0, 6);
+        if (!list.length) { gameSuggestionsBox.classList.add('hidden'); return; }
         gameSuggestionsBox.innerHTML = list.map(function (g) {
           return '<button type="button" data-game="' + escapeHtml(g) + '" class="game-sug block w-full px-3.5 py-2 text-left text-xs text-zinc-200 hover:bg-zinc-800/80">' + escapeHtml(g) + '</button>';
         }).join('');
@@ -1123,70 +1334,80 @@
         gameSuggestionsBox.classList.add('hidden');
       });
       document.addEventListener('click', function (e) {
-        if (!e.target.closest('#noteAutocompleteWrap')) {
-          gameSuggestionsBox.classList.add('hidden');
-        }
+        if (!e.target.closest('#noteAutocompleteWrap')) gameSuggestionsBox.classList.add('hidden');
       });
 
-      entryForm.addEventListener('submit', function (e) {
+      // --- Submit Single Entry (Supabase) ---
+      entryForm.addEventListener('submit', async function (e) {
         e.preventDefault();
-        if (!selectedPlayer) {
-          showToast('Bitte zuerst einen Spieler anlegen');
-          switchTab('settings');
-          return;
-        }
-        if (!selectedLocation) {
-          showToast('Bitte zuerst einen Anbieter anlegen');
-          switchTab('settings');
-          return;
-        }
+        if (!currentUser) return;
+        if (!selectedPlayer) { showToast('Bitte zuerst einen Spieler anlegen'); switchTab('settings'); return; }
+        if (!selectedLocation) { showToast('Bitte zuerst einen Anbieter anlegen'); switchTab('settings'); return; }
+
         var amount = parseFloat(entryAmountInput.value);
-        if (isNaN(amount) || amount <= 0) {
-          showToast('Bitte einen Betrag eingeben');
-          entryAmountInput.focus();
-          return;
-        }
+        if (isNaN(amount) || amount <= 0) { showToast('Bitte einen Betrag eingeben'); entryAmountInput.focus(); return; }
         var rawRes = entryResultInput.value.trim();
         var result = rawRes === '' ? null : parseFloat(rawRes);
-        if (result !== null && (isNaN(result) || result < 0)) {
-          showToast('Ungültiges Ergebnis');
-          return;
-        }
+        if (result !== null && (isNaN(result) || result < 0)) { showToast('Ungültiges Ergebnis'); return; }
         var note = (entryNoteInput.value || '').trim();
-        if (note && games.indexOf(note) === -1) {
-          games.unshift(note);
-          safeWrite(STORAGE_KEY_GAMES, games);
+
+        var submitBtn = document.getElementById('submitEntryBtn');
+        submitBtn.disabled = true;
+
+        try {
+          if (note && games.indexOf(note) === -1) {
+            await sb.from('games').insert({ user_id: currentUser.id, name: note });
+            games.unshift(note);
+          }
+
+          var payload = {
+            user_id: currentUser.id,
+            player_name: selectedPlayer,
+            type: 'deposit',
+            amount: roundCents(amount),
+            location_name: selectedLocation,
+            note: note,
+            result: result !== null ? roundCents(result) : null,
+            timestamp: new Date().toISOString()
+          };
+
+          var res = await sb.from('entries').insert(payload).select().single();
+          if (res.error) throw res.error;
+
+          entries.unshift({
+            id: res.data.id,
+            player: res.data.player_name,
+            type: res.data.type,
+            amount: Number(res.data.amount),
+            location: res.data.location_name,
+            note: res.data.note || '',
+            result: res.data.result !== null && res.data.result !== undefined ? Number(res.data.result) : null,
+            splitGroupId: res.data.split_group_id || null,
+            timestamp: res.data.timestamp
+          });
+
+          entryAmountInput.value = '';
+          entryNoteInput.value = '';
+          entryResultInput.value = '';
+          selectedAmount = null;
+          syncPresetButtons();
+          syncResultZeroButton();
+          showToast('Gespeichert');
+        } catch (err) {
+          showToast('Fehler beim Speichern');
+        } finally {
+          submitBtn.disabled = false;
         }
-
-        entries.unshift({
-          id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          player: selectedPlayer,
-          type: 'deposit',
-          amount: roundCents(amount),
-          location: selectedLocation,
-          note: note,
-          result: result !== null ? roundCents(result) : null,
-          timestamp: new Date().toISOString()
-        });
-        safeWrite(STORAGE_KEY_ENTRIES, entries);
-
-        entryAmountInput.value = '';
-        entryNoteInput.value = '';
-        entryResultInput.value = '';
-        selectedAmount = null;
-        syncPresetButtons();
-        syncResultZeroButton();
-        showToast('Gespeichert');
       });
 
+      // --- Filters ---
       function syncLocationFilters() {
         var opts = '<option value="all">Alle Anbieter</option>' + locations.map(function (l) {
           return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
         }).join('');
         var fLoc = document.getElementById('feedLocationFilter');
         var sLoc = document.getElementById('statsLocationFilter');
-        var prevF = fLoc.value;
-        var prevS = sLoc.value;
+        var prevF = fLoc.value, prevS = sLoc.value;
         fLoc.innerHTML = opts;
         sLoc.innerHTML = opts;
         if (locations.indexOf(prevF) !== -1) fLoc.value = prevF;
@@ -1207,6 +1428,7 @@
       document.getElementById('statsTimeFilter').addEventListener('change', renderOverview);
       document.getElementById('statsLocationFilter').addEventListener('change', renderOverview);
 
+      // --- Feed ---
       function renderFeed() {
         var pFilter = document.getElementById('feedPlayerFilter').value;
         var lFilter = document.getElementById('feedLocationFilter').value;
@@ -1222,7 +1444,6 @@
           return;
         }
 
-        // Einzel- und Split-Gruppen (anhand splitGroupId) zusammenfassen
         var groups = [];
         var groupMap = {};
         list.forEach(function (item) {
@@ -1239,7 +1460,6 @@
 
         container.innerHTML = groups.map(function (grp, idx) {
           var delay = Math.min(idx * 40, 400);
-
           if (!grp.isSplit) {
             var item = grp.item;
             var resHtml = '';
@@ -1268,7 +1488,6 @@
             );
           }
 
-          // Gruppierte Split-Karte
           var first = grp.items[0];
           var totalAmt = grp.items.reduce(function (acc, x) { return acc + (Number(x.amount) || 0); }, 0);
           var hasRes = grp.items.some(function (x) { return x.result !== null && x.result !== undefined; });
@@ -1289,8 +1508,7 @@
               '<div class="flex items-center justify-between text-[11px] text-zinc-400">' +
                 '<span class="font-medium text-zinc-300">' + escapeHtml(x.player) + '</span>' +
                 '<div class="flex items-center gap-3 tabular-nums">' +
-                  '<span class="text-sky-400">-' + formatEur(x.amount) + '</span>' +
-                  mRes +
+                  '<span class="text-sky-400">-' + formatEur(x.amount) + '</span>' + mRes +
                 '</div>' +
               '</div>'
             );
@@ -1324,30 +1542,30 @@
         var grpBtn = e.target.closest('.del-group');
         if (grpBtn) {
           var gid = grpBtn.getAttribute('data-del-group');
-          openConfirm('Split-Gruppe löschen?', 'Alle zusammengehörigen Einträge dieser Split-Session werden entfernt.', function () {
+          openConfirm('Split-Gruppe löschen?', 'Alle zusammengehörigen Einträge dieser Split-Session werden entfernt.', async function () {
+            var res = await sb.from('entries').delete().eq('split_group_id', gid).eq('user_id', currentUser.id);
+            if (res.error) { showToast('Fehler beim Löschen'); return; }
             entries = entries.filter(function (x) { return x.splitGroupId !== gid; });
-            safeWrite(STORAGE_KEY_ENTRIES, entries);
             renderFeed();
-            if (!document.getElementById('tab-overview').classList.contains('hidden')) {
-              renderOverview();
-            }
+            if (!document.getElementById('tab-overview').classList.contains('hidden')) renderOverview();
+            showToast('Gelöscht');
           });
           return;
         }
         var btn = e.target.closest('.del-entry');
         if (!btn) return;
         var id = btn.getAttribute('data-del');
-        openConfirm('Eintrag löschen?', 'Dieser Eintrag wird dauerhaft entfernt.', function () {
+        openConfirm('Eintrag löschen?', 'Dieser Eintrag wird dauerhaft entfernt.', async function () {
+          var res = await sb.from('entries').delete().eq('id', id).eq('user_id', currentUser.id);
+          if (res.error) { showToast('Fehler beim Löschen'); return; }
           entries = entries.filter(function (x) { return x.id !== id; });
-          safeWrite(STORAGE_KEY_ENTRIES, entries);
           renderFeed();
-          if (!document.getElementById('tab-overview').classList.contains('hidden')) {
-            renderOverview();
-          }
+          if (!document.getElementById('tab-overview').classList.contains('hidden')) renderOverview();
+          showToast('Gelöscht');
         });
       });
 
-      // --- Self-Drawing SVG Trend Line with dynamic Green/Red split at 0 ---
+      // --- Overview & Charts ---
       function renderTrendSvg(targetId, badgeId, items) {
         var container = document.getElementById(targetId);
         var badge = document.getElementById(badgeId);
@@ -1362,10 +1580,7 @@
         }
 
         var cum = 0;
-        var pts = withRes.map(function (x) {
-          cum += Number(x.result) - Number(x.amount);
-          return cum;
-        });
+        var pts = withRes.map(function (x) { cum += Number(x.result) - Number(x.amount); return cum; });
         var last = pts[pts.length - 1];
         badge.textContent = formatSignedEur(last);
         badge.className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ' +
@@ -1375,15 +1590,8 @@
         var minV = Math.min.apply(null, pts.concat([0]));
         var maxV = Math.max.apply(null, pts.concat([0]));
         var span = (maxV - minV) || 1;
-
-        function toX(i) {
-          if (pts.length === 1) return w / 2;
-          return padX + (i / (pts.length - 1)) * (w - padX * 2);
-        }
-        function toY(v) {
-          return padY + (1 - (v - minV) / span) * (h - padY * 2);
-        }
-
+        function toX(i) { return pts.length === 1 ? w / 2 : padX + (i / (pts.length - 1)) * (w - padX * 2); }
+        function toY(v) { return padY + (1 - (v - minV) / span) * (h - padY * 2); }
         var zeroY = toY(0);
         var zeroPct = Math.max(0, Math.min(100, (zeroY / h) * 100)).toFixed(2) + '%';
         var gradId = 'trendGrad_' + targetId;
@@ -1422,8 +1630,7 @@
         return entries.filter(function (item) {
           if (lFilter !== 'all' && item.location !== lFilter) return false;
           if (tFilter === 'today') {
-            var d = new Date(item.timestamp);
-            if (d.toDateString() !== now.toDateString()) return false;
+            if (new Date(item.timestamp).toDateString() !== now.toDateString()) return false;
           } else if (tFilter === 'month') {
             var d2 = new Date(item.timestamp);
             if (d2.getMonth() !== now.getMonth() || d2.getFullYear() !== now.getFullYear()) return false;
@@ -1502,8 +1709,7 @@
 
       function openPlayerModal(name) {
         var list = getFilteredStatsEntries().filter(function (x) { return x.player === name; });
-        var dep = 0, res = 0, base = 0;
-        var byLoc = {};
+        var dep = 0, res = 0, base = 0, byLoc = {};
         list.forEach(function (x) {
           dep += Number(x.amount) || 0;
           if (!byLoc[x.location]) byLoc[x.location] = { dep: 0, res: 0, base: 0 };
@@ -1524,7 +1730,6 @@
         animateNumber(netEl, net, true);
         document.getElementById('pStatCount').textContent = String(list.length);
         animateNumber(document.getElementById('pStatAvg'), list.length ? dep / list.length : 0, false);
-
         renderTrendSvg('playerTrendChart', 'playerChartBadge', list);
 
         var locKeys = Object.keys(byLoc);
@@ -1554,8 +1759,7 @@
 
       document.getElementById('leaderboardList').addEventListener('click', function (e) {
         var row = e.target.closest('.player-stat-row');
-        if (!row) return;
-        openPlayerModal(row.getAttribute('data-player-stats'));
+        if (row) openPlayerModal(row.getAttribute('data-player-stats'));
       });
       document.getElementById('closePlayerModalBtn').addEventListener('click', closePlayerModal);
       document.getElementById('closePlayerModalFooterBtn').addEventListener('click', closePlayerModal);
@@ -1563,6 +1767,7 @@
         if (e.target === playerStatsModal) closePlayerModal();
       });
 
+      // --- Settings ---
       function renderSettings() {
         document.getElementById('settingsPlayersList').innerHTML = players.length ? players.map(function (p) {
           return '<li class="flex items-center justify-between py-2.5 text-xs">' +
@@ -1602,14 +1807,15 @@
         }).join('');
       }
 
-      document.getElementById('addPlayerForm').addEventListener('submit', function (e) {
+      document.getElementById('addPlayerForm').addEventListener('submit', async function (e) {
         e.preventDefault();
         var inp = document.getElementById('newPlayerInput');
         var name = (inp.value || '').trim();
-        if (!name) return;
+        if (!name || !currentUser) return;
         if (players.indexOf(name) === -1) {
+          var res = await sb.from('players').insert({ user_id: currentUser.id, name: name });
+          if (res.error) { showToast('Fehler beim Speichern'); return; }
           players.push(name);
-          safeWrite(STORAGE_KEY_PLAYERS, players);
           if (!selectedPlayer) selectedPlayer = name;
         }
         inp.value = '';
@@ -1619,26 +1825,28 @@
         showToast('Spieler hinzugefügt');
       });
 
-      document.getElementById('settingsPlayersList').addEventListener('click', function (e) {
+      document.getElementById('settingsPlayersList').addEventListener('click', async function (e) {
         var btn = e.target.closest('.rm-player');
-        if (!btn) return;
+        if (!btn || !currentUser) return;
         var name = btn.getAttribute('data-rm-player');
+        var res = await sb.from('players').delete().eq('user_id', currentUser.id).eq('name', name);
+        if (res.error) { showToast('Fehler beim Entfernen'); return; }
         players = players.filter(function (p) { return p !== name; });
-        safeWrite(STORAGE_KEY_PLAYERS, players);
         if (selectedPlayer === name) selectedPlayer = players[0] || '';
         renderPlayerChips();
         syncPlayerFilter();
         renderSettings();
       });
 
-      document.getElementById('addLocationForm').addEventListener('submit', function (e) {
+      document.getElementById('addLocationForm').addEventListener('submit', async function (e) {
         e.preventDefault();
         var inp = document.getElementById('newLocationInput');
         var loc = (inp.value || '').trim();
-        if (!loc) return;
+        if (!loc || !currentUser) return;
         if (locations.indexOf(loc) === -1) {
+          var res = await sb.from('locations').insert({ user_id: currentUser.id, name: loc, is_primary: false });
+          if (res.error) { showToast('Fehler beim Speichern'); return; }
           locations.push(loc);
-          safeWrite(STORAGE_KEY_LOCATIONS, locations);
           if (!selectedLocation) selectedLocation = loc;
         }
         inp.value = '';
@@ -1648,23 +1856,21 @@
         showToast('Anbieter hinzugefügt');
       });
 
-      document.getElementById('settingsLocationsList').addEventListener('click', function (e) {
+      document.getElementById('settingsLocationsList').addEventListener('click', async function (e) {
+        if (!currentUser) return;
         var toggleBtn = e.target.closest('.toggle-primary');
         if (toggleBtn) {
           var targetLoc = toggleBtn.getAttribute('data-toggle-primary');
           var idx = primaryLocations.indexOf(targetLoc);
-          if (idx !== -1) {
-            primaryLocations.splice(idx, 1);
-            showToast('Standard entfernt');
-          } else {
-            if (primaryLocations.length >= MAX_PRIMARY_LOCATIONS) {
-              showToast('Maximal 3 Standard-Anbieter möglich');
-              return;
-            }
-            primaryLocations.push(targetLoc);
-            showToast('Als Standard festgelegt');
+          var newVal = idx === -1;
+          if (newVal && primaryLocations.length >= MAX_PRIMARY_LOCATIONS) {
+            showToast('Maximal 3 Standard-Anbieter möglich');
+            return;
           }
-          safeWrite(STORAGE_KEY_PRIMARY_LOCATIONS, primaryLocations);
+          var res = await sb.from('locations').update({ is_primary: newVal }).eq('user_id', currentUser.id).eq('name', targetLoc);
+          if (res.error) { showToast('Fehler beim Aktualisieren'); return; }
+          if (newVal) { primaryLocations.push(targetLoc); showToast('Als Standard festgelegt'); }
+          else { primaryLocations.splice(idx, 1); showToast('Standard entfernt'); }
           renderLocationButtons();
           renderSettings();
           return;
@@ -1673,40 +1879,107 @@
         var btn = e.target.closest('.rm-loc');
         if (!btn) return;
         var loc = btn.getAttribute('data-rm-loc');
+        var delRes = await sb.from('locations').delete().eq('user_id', currentUser.id).eq('name', loc);
+        if (delRes.error) { showToast('Fehler beim Entfernen'); return; }
         locations = locations.filter(function (l) { return l !== loc; });
         primaryLocations = primaryLocations.filter(function (l) { return l !== loc; });
-        safeWrite(STORAGE_KEY_LOCATIONS, locations);
-        safeWrite(STORAGE_KEY_PRIMARY_LOCATIONS, primaryLocations);
         if (selectedLocation === loc) selectedLocation = primaryLocations[0] || locations[0] || '';
         renderLocationButtons();
         syncLocationFilters();
         renderSettings();
       });
 
-      document.getElementById('addGameForm').addEventListener('submit', function (e) {
+      document.getElementById('addGameForm').addEventListener('submit', async function (e) {
         e.preventDefault();
         var inp = document.getElementById('newGameInput');
         var g = (inp.value || '').trim();
-        if (!g) return;
+        if (!g || !currentUser) return;
         if (games.indexOf(g) === -1) {
+          var res = await sb.from('games').insert({ user_id: currentUser.id, name: g });
+          if (res.error) { showToast('Fehler beim Speichern'); return; }
           games.unshift(g);
-          safeWrite(STORAGE_KEY_GAMES, games);
         }
         inp.value = '';
         renderSettings();
         showToast('Spiel hinzugefügt');
       });
 
-      document.getElementById('settingsGamesList').addEventListener('click', function (e) {
+      document.getElementById('settingsGamesList').addEventListener('click', async function (e) {
         var btn = e.target.closest('.rm-game');
-        if (!btn) return;
+        if (!btn || !currentUser) return;
         var g = btn.getAttribute('data-rm-game');
+        await sb.from('games').delete().eq('user_id', currentUser.id).eq('name', g);
         games = games.filter(function (x) { return x !== g; });
-        safeWrite(STORAGE_KEY_GAMES, games);
         renderSettings();
       });
 
-      // --- Backup Export / Import ---
+      // --- Upload Helper for JSON Import & LocalStorage Migration ---
+      async function importDatasetToSupabase(data) {
+        if (!currentUser) return;
+        var uid = currentUser.id;
+        var pList = Array.isArray(data.players) ? data.players : [];
+        var lList = Array.isArray(data.locations) ? data.locations : [];
+        var primList = Array.isArray(data.primaryLocations) ? data.primaryLocations.slice(0, MAX_PRIMARY_LOCATIONS) : [];
+        var gList = Array.isArray(data.games) ? data.games : DEFAULT_GAMES.slice();
+        var eList = Array.isArray(data.entries) ? data.entries : [];
+
+        if (pList.length) {
+          await sb.from('players').insert(pList.map(function (name) { return { user_id: uid, name: name }; }));
+        }
+        if (lList.length) {
+          await sb.from('locations').insert(lList.map(function (name) {
+            return { user_id: uid, name: name, is_primary: primList.indexOf(name) !== -1 };
+          }));
+        }
+        if (gList.length) {
+          await sb.from('games').insert(gList.map(function (name) { return { user_id: uid, name: name }; }));
+        }
+        if (eList.length) {
+          var mapped = eList.map(function (x) {
+            return {
+              user_id: uid,
+              player_name: x.player || x.player_name || 'Spieler',
+              type: x.type || 'deposit',
+              amount: roundCents(x.amount || 0),
+              location_name: x.location || x.location_name || 'Anbieter',
+              note: x.note || '',
+              result: (x.result !== null && x.result !== undefined) ? roundCents(x.result) : null,
+              split_group_id: x.splitGroupId || x.split_group_id || null,
+              timestamp: x.timestamp || new Date().toISOString()
+            };
+          });
+          await sb.from('entries').insert(mapped);
+        }
+        await loadAllData();
+      }
+
+      document.getElementById('dismissLocalBtn').addEventListener('click', function () {
+        document.getElementById('localImportBanner').classList.add('hidden');
+      });
+
+      document.getElementById('importLocalBtn').addEventListener('click', async function () {
+        var btn = document.getElementById('importLocalBtn');
+        btn.disabled = true;
+        btn.textContent = 'Importiere…';
+        try {
+          await importDatasetToSupabase({
+            players: safeReadLS(LS_PLAYERS, []),
+            locations: safeReadLS(LS_LOCATIONS, []),
+            primaryLocations: safeReadLS(LS_PRIMARY, []),
+            games: safeReadLS(LS_GAMES, DEFAULT_GAMES.slice()),
+            entries: safeReadLS(LS_ENTRIES, [])
+          });
+          document.getElementById('localImportBanner').classList.add('hidden');
+          showToast('Alte Daten in Cloud übernommen!');
+        } catch (err) {
+          showToast('Import fehlgeschlagen');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Jetzt in Cloud übernehmen';
+        }
+      });
+
+      // --- Backup Export / Import / Reset ---
       document.getElementById('exportBackupBtn').addEventListener('click', function () {
         var payload = {
           version: 1,
@@ -1737,35 +2010,12 @@
         var file = e.target.files && e.target.files[0];
         if (!file) return;
         var reader = new FileReader();
-        reader.onload = function () {
+        reader.onload = async function () {
           try {
             var data = JSON.parse(String(reader.result || '{}'));
-            if (!Array.isArray(data.entries)) {
-              showToast('Ungültiges Backup-Format');
-              return;
-            }
-            players = Array.isArray(data.players) ? data.players : [];
-            locations = Array.isArray(data.locations) ? data.locations : [];
-            primaryLocations = Array.isArray(data.primaryLocations)
-              ? data.primaryLocations.filter(function (l) { return locations.indexOf(l) !== -1; }).slice(0, MAX_PRIMARY_LOCATIONS)
-              : [];
-            games = Array.isArray(data.games) ? data.games : DEFAULT_GAMES.slice();
-            entries = data.entries;
-            selectedPlayer = players[0] || '';
-            selectedLocation = primaryLocations[0] || locations[0] || '';
-
-            safeWrite(STORAGE_KEY_PLAYERS, players);
-            safeWrite(STORAGE_KEY_LOCATIONS, locations);
-            safeWrite(STORAGE_KEY_PRIMARY_LOCATIONS, primaryLocations);
-            safeWrite(STORAGE_KEY_GAMES, games);
-            safeWrite(STORAGE_KEY_ENTRIES, entries);
-
-            renderPlayerChips();
-            renderLocationButtons();
-            syncPlayerFilter();
-            syncLocationFilters();
-            renderSettings();
-            showToast('Backup importiert');
+            if (!Array.isArray(data.entries)) { showToast('Ungültiges Backup-Format'); return; }
+            await importDatasetToSupabase(data);
+            showToast('Backup in Cloud importiert');
           } catch (err) {
             showToast('Backup konnte nicht gelesen werden');
           }
@@ -1775,38 +2025,26 @@
       });
 
       document.getElementById('resetAllBtn').addEventListener('click', function () {
-        openConfirm('Alle Daten zurücksetzen?', 'Alle Einträge, Spieler und Anbieter werden gelöscht.', function () {
-          players = [];
-          locations = [];
-          primaryLocations = [];
-          games = DEFAULT_GAMES.slice();
-          entries = [];
-          selectedPlayer = '';
-          selectedLocation = '';
-          safeWrite(STORAGE_KEY_PLAYERS, players);
-          safeWrite(STORAGE_KEY_LOCATIONS, locations);
-          safeWrite(STORAGE_KEY_PRIMARY_LOCATIONS, primaryLocations);
-          safeWrite(STORAGE_KEY_GAMES, games);
-          safeWrite(STORAGE_KEY_ENTRIES, entries);
-          renderPlayerChips();
-          renderLocationButtons();
-          syncPlayerFilter();
-          syncLocationFilters();
-          renderSettings();
+        openConfirm('Alle Cloud-Daten löschen?', 'Alle Einträge, Spieler, Anbieter und Spiele dieses Accounts werden gelöscht.', async function () {
+          if (!currentUser) return;
+          var uid = currentUser.id;
+          await Promise.all([
+            sb.from('entries').delete().eq('user_id', uid),
+            sb.from('players').delete().eq('user_id', uid),
+            sb.from('locations').delete().eq('user_id', uid),
+            sb.from('games').delete().eq('user_id', uid)
+          ]);
+          await loadAllData();
           showToast('Zurückgesetzt');
         });
       });
 
-      // --- Initial Render ---
-      renderPlayerChips();
-      renderLocationButtons();
-      syncPlayerFilter();
-      syncLocationFilters();
+      // Highlight default tab
       document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) {
         btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === 'add');
       });
 
-      // --- MODULARES SPLIT-FEATURE (einfach entfernbar) ---
+      // --- MODULARES SPLIT-FEATURE ---
       var modeSingleBtn = document.getElementById('modeSingleBtn');
       var modeSplitBtn = document.getElementById('modeSplitBtn');
       var splitForm = document.getElementById('splitForm');
@@ -1833,29 +2071,17 @@
 
       splitGoToSettingsPlayersBtn.addEventListener('click', function () {
         switchTab('settings');
-        setTimeout(function () {
-          var inp = document.getElementById('newPlayerInput');
-          if (inp) inp.focus();
-        }, 60);
+        setTimeout(function () { document.getElementById('newPlayerInput').focus(); }, 60);
       });
-
       splitGoToSettingsLocationsBtn.addEventListener('click', function () {
         switchTab('settings');
-        setTimeout(function () {
-          var inp = document.getElementById('newLocationInput');
-          if (inp) inp.focus();
-        }, 60);
+        setTimeout(function () { document.getElementById('newLocationInput').focus(); }, 60);
       });
 
       function renderSplitGameSuggestions() {
         var q = (splitNoteInput.value || '').trim().toLowerCase();
-        var list = getAllGames().filter(function (g) {
-          return !q || g.toLowerCase().indexOf(q) !== -1;
-        }).slice(0, 6);
-        if (!list.length) {
-          splitGameSuggestionsBox.classList.add('hidden');
-          return;
-        }
+        var list = getAllGames().filter(function (g) { return !q || g.toLowerCase().indexOf(q) !== -1; }).slice(0, 6);
+        if (!list.length) { splitGameSuggestionsBox.classList.add('hidden'); return; }
         splitGameSuggestionsBox.innerHTML = list.map(function (g) {
           return '<button type="button" data-game="' + escapeHtml(g) + '" class="split-game-sug block w-full px-3.5 py-2 text-left text-xs text-zinc-200 hover:bg-zinc-800/80">' + escapeHtml(g) + '</button>';
         }).join('');
@@ -1871,14 +2097,12 @@
         splitGameSuggestionsBox.classList.add('hidden');
       });
       document.addEventListener('click', function (e) {
-        if (!e.target.closest('#splitNoteAutocompleteWrap')) {
-          splitGameSuggestionsBox.classList.add('hidden');
-        }
+        if (!e.target.closest('#splitNoteAutocompleteWrap')) splitGameSuggestionsBox.classList.add('hidden');
       });
 
       var splitSelectedPlayers = [];
       var splitShares = {};
-      var splitSelectedLocation = primaryLocations[0] || locations[0] || '';
+      var splitSelectedLocation = '';
 
       function setEntryMode(mode) {
         var isSplit = mode === 'split';
@@ -1918,7 +2142,6 @@
 
       function renderSplitUI() {
         updateSplitPresets();
-
         splitPlayerCountBadge.textContent = splitSelectedPlayers.length + ' gewählt';
         if (!players.length) {
           splitPlayerChipsEl.innerHTML = '';
@@ -1926,9 +2149,7 @@
         } else {
           splitNoPlayersHintEl.classList.add('hidden');
           splitPlayerChipsEl.innerHTML = players.map(function (p) {
-            var active = splitSelectedPlayers.indexOf(p) !== -1
-              ? 'active-emerald'
-              : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
+            var active = splitSelectedPlayers.indexOf(p) !== -1 ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
             return '<button type="button" data-split-player="' + escapeHtml(p) + '" class="split-p-chip rounded-full border px-3.5 py-2 text-xs font-semibold ' + active + '">' + escapeHtml(p) + '</button>';
           }).join('');
         }
@@ -1940,18 +2161,11 @@
           splitSecondaryLocationsBoxEl.classList.add('hidden');
         } else {
           splitNoLocationsHintEl.classList.add('hidden');
-          var activeSplitPrimaries = primaryLocations.filter(function (l) {
-            return locations.indexOf(l) !== -1;
-          }).slice(0, MAX_PRIMARY_LOCATIONS);
-
-          var extraSplitLocs = locations.filter(function (l) {
-            return activeSplitPrimaries.indexOf(l) === -1;
-          });
+          var activeSplitPrimaries = primaryLocations.filter(function (l) { return locations.indexOf(l) !== -1; }).slice(0, MAX_PRIMARY_LOCATIONS);
+          var extraSplitLocs = locations.filter(function (l) { return activeSplitPrimaries.indexOf(l) === -1; });
 
           splitPrimaryLocationChipsEl.innerHTML = activeSplitPrimaries.map(function (l) {
-            var active = l === splitSelectedLocation
-              ? 'active-emerald'
-              : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
+            var active = l === splitSelectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
             return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip rounded-full border px-4 py-2 text-xs font-semibold ' + active + '">' + escapeHtml(l) + '</button>';
           }).join('');
 
@@ -1969,13 +2183,10 @@
           }
 
           splitSecondaryLocationChipsEl.innerHTML = extraSplitLocs.map(function (l) {
-            var active = l === splitSelectedLocation
-              ? 'active-emerald'
-              : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
+            var active = l === splitSelectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600';
             return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip rounded-full border px-3.5 py-1.5 text-xs font-medium ' + active + '">' + escapeHtml(l) + '</button>';
           }).join('');
         }
-
         renderSplitSliders();
       }
 
@@ -1985,10 +2196,8 @@
           splitSlidersContainer.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte oben mindestens 2 Spieler auswählen.</div>';
           return;
         }
-
         if (splitSelectedPlayers.length === 2) {
-          var p1 = splitSelectedPlayers[0];
-          var p2 = splitSelectedPlayers[1];
+          var p1 = splitSelectedPlayers[0], p2 = splitSelectedPlayers[1];
           var pct1 = Math.round(splitShares[p1] !== undefined ? splitShares[p1] : 50);
           var pct2 = 100 - pct1;
           var amt1 = roundCents((total * pct1) / 100);
@@ -2014,9 +2223,7 @@
         var allocated = 0;
         splitSlidersContainer.innerHTML = splitSelectedPlayers.map(function (p, i) {
           var normPct = ((splitShares[p] || 0) / sum) * 100;
-          var amt = i === splitSelectedPlayers.length - 1
-            ? roundCents(total - allocated)
-            : roundCents((total * normPct) / 100);
+          var amt = i === splitSelectedPlayers.length - 1 ? roundCents(total - allocated) : roundCents((total * normPct) / 100);
           allocated = roundCents(allocated + amt);
           return (
             '<div class="space-y-1">' +
@@ -2031,8 +2238,7 @@
 
         splitSlidersContainer.querySelectorAll('.split-multi-slider').forEach(function (inp) {
           inp.addEventListener('input', function (e) {
-            var name = e.target.getAttribute('data-sp-slider');
-            splitShares[name] = Number(e.target.value);
+            splitShares[e.target.getAttribute('data-sp-slider')] = Number(e.target.value);
             renderSplitSliders();
           });
         });
@@ -2043,8 +2249,7 @@
         if (!btn) return;
         var p = btn.getAttribute('data-split-player');
         var idx = splitSelectedPlayers.indexOf(p);
-        if (idx === -1) splitSelectedPlayers.push(p);
-        else splitSelectedPlayers.splice(idx, 1);
+        if (idx === -1) splitSelectedPlayers.push(p); else splitSelectedPlayers.splice(idx, 1);
         resetSplitEqual();
         renderSplitUI();
       });
@@ -2057,7 +2262,6 @@
       }
       splitPrimaryLocationChipsEl.addEventListener('click', handleSplitLocationClick);
       splitSecondaryLocationChipsEl.addEventListener('click', handleSplitLocationClick);
-
       splitToggleMoreLocationsBtn.addEventListener('click', function () {
         splitMoreLocationsOpen = !splitMoreLocationsOpen;
         renderSplitUI();
@@ -2071,84 +2275,93 @@
       });
 
       splitTotalAmountInput.addEventListener('input', renderSplitSliders);
-      splitResetEqualBtn.addEventListener('click', function () {
-        resetSplitEqual();
-        renderSplitSliders();
-      });
-
+      splitResetEqualBtn.addEventListener('click', function () { resetSplitEqual(); renderSplitSliders(); });
       splitResultZeroBtn.addEventListener('click', function () {
         splitTotalResultInput.value = splitTotalResultInput.value.trim() === '0' ? '' : '0';
         splitResultZeroBtn.classList.toggle('active-red', splitTotalResultInput.value.trim() === '0');
       });
 
-      splitForm.addEventListener('submit', function (e) {
+      splitForm.addEventListener('submit', async function (e) {
         e.preventDefault();
-        if (splitSelectedPlayers.length < 2) {
-          showToast('Bitte mindestens 2 Spieler wählen');
-          return;
-        }
-        if (!splitSelectedLocation) {
-          showToast('Bitte einen Anbieter wählen');
-          return;
-        }
+        if (!currentUser) return;
+        if (splitSelectedPlayers.length < 2) { showToast('Bitte mindestens 2 Spieler wählen'); return; }
+        if (!splitSelectedLocation) { showToast('Bitte einen Anbieter wählen'); return; }
         var totalAmt = parseFloat(splitTotalAmountInput.value);
-        if (isNaN(totalAmt) || totalAmt <= 0) {
-          showToast('Bitte einen Gesamtbetrag eingeben');
-          return;
-        }
+        if (isNaN(totalAmt) || totalAmt <= 0) { showToast('Bitte einen Gesamtbetrag eingeben'); return; }
         var rawRes = splitTotalResultInput.value.trim();
         var totalRes = rawRes === '' ? null : parseFloat(rawRes);
-        if (totalRes !== null && (isNaN(totalRes) || totalRes < 0)) {
-          showToast('Ungültiges Gesamt-Ergebnis');
-          return;
-        }
+        if (totalRes !== null && (isNaN(totalRes) || totalRes < 0)) { showToast('Ungültiges Gesamt-Ergebnis'); return; }
+
         var noteBase = (splitNoteInput.value || '').trim();
         var note = noteBase ? noteBase + ' (Split)' : 'Split';
         var ts = new Date().toISOString();
         var sum = splitSelectedPlayers.reduce(function (acc, p) { return acc + (splitShares[p] || 0); }, 0) || 1;
         var splitGroupId = 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
-        if (noteBase && games.indexOf(noteBase) === -1) {
-          games.unshift(noteBase);
-          safeWrite(STORAGE_KEY_GAMES, games);
-        }
+        var submitBtn = document.getElementById('submitSplitBtn');
+        submitBtn.disabled = true;
 
-        var allocatedAmt = 0;
-        var allocatedRes = 0;
-
-        splitSelectedPlayers.forEach(function (p, i) {
-          var isLast = i === splitSelectedPlayers.length - 1;
-          var ratio = (splitShares[p] || 0) / sum;
-          var pAmt = isLast ? roundCents(totalAmt - allocatedAmt) : roundCents(totalAmt * ratio);
-          allocatedAmt = roundCents(allocatedAmt + pAmt);
-
-          var pRes = null;
-          if (totalRes !== null) {
-            pRes = isLast ? roundCents(totalRes - allocatedRes) : roundCents(totalRes * ratio);
-            allocatedRes = roundCents(allocatedRes + pRes);
+        try {
+          if (noteBase && games.indexOf(noteBase) === -1) {
+            await sb.from('games').insert({ user_id: currentUser.id, name: noteBase });
+            games.unshift(noteBase);
           }
 
-          entries.unshift({
-            id: 'e_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
-            splitGroupId: splitGroupId,
-            player: p,
-            type: 'deposit',
-            amount: pAmt,
-            location: splitSelectedLocation,
-            note: note,
-            result: pRes,
-            timestamp: ts
-          });
-        });
+          var allocatedAmt = 0, allocatedRes = 0;
+          var rowsToInsert = splitSelectedPlayers.map(function (p, i) {
+            var isLast = i === splitSelectedPlayers.length - 1;
+            var ratio = (splitShares[p] || 0) / sum;
+            var pAmt = isLast ? roundCents(totalAmt - allocatedAmt) : roundCents(totalAmt * ratio);
+            allocatedAmt = roundCents(allocatedAmt + pAmt);
 
-        safeWrite(STORAGE_KEY_ENTRIES, entries);
-        splitTotalAmountInput.value = '';
-        splitTotalResultInput.value = '';
-        splitNoteInput.value = '';
-        splitResultZeroBtn.classList.remove('active-red');
-        resetSplitEqual();
-        renderSplitSliders();
-        showToast('Split gespeichert');
+            var pRes = null;
+            if (totalRes !== null) {
+              pRes = isLast ? roundCents(totalRes - allocatedRes) : roundCents(totalRes * ratio);
+              allocatedRes = roundCents(allocatedRes + pRes);
+            }
+
+            return {
+              user_id: currentUser.id,
+              split_group_id: splitGroupId,
+              player_name: p,
+              type: 'deposit',
+              amount: pAmt,
+              location_name: splitSelectedLocation,
+              note: note,
+              result: pRes,
+              timestamp: ts
+            };
+          });
+
+          var res = await sb.from('entries').insert(rowsToInsert).select();
+          if (res.error) throw res.error;
+
+          (res.data || []).forEach(function (row) {
+            entries.unshift({
+              id: row.id,
+              splitGroupId: row.split_group_id || null,
+              player: row.player_name,
+              type: row.type,
+              amount: Number(row.amount),
+              location: row.location_name,
+              note: row.note || '',
+              result: row.result !== null && row.result !== undefined ? Number(row.result) : null,
+              timestamp: row.timestamp
+            });
+          });
+
+          splitTotalAmountInput.value = '';
+          splitTotalResultInput.value = '';
+          splitNoteInput.value = '';
+          splitResultZeroBtn.classList.remove('active-red');
+          resetSplitEqual();
+          renderSplitSliders();
+          showToast('Split gespeichert');
+        } catch (err) {
+          showToast('Fehler beim Speichern');
+        } finally {
+          submitBtn.disabled = false;
+        }
       });
     });
   </script>
