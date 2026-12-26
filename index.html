@@ -195,12 +195,11 @@
         <div class="flex w-full items-center gap-1">
           <button type="button" data-tab="groups" class="nav-btn flex flex-1 items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
             <span class="flex items-center gap-3">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-              <span>Gruppen</span>
+<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="14" rx="2" transform="rotate(-10 8 12)"/><rect x="11" y="5" width="10" height="14" rx="2" transform="rotate(10 16 12)" fill="#0a0a0c"/></svg>              <span>Casino Trips</span>
             </span>
             <span id="groupInviteBadgeDesktop" class="hidden rounded-full border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">0</span>
           </button>
-          <button type="button" id="openGroupsManageBtn" title="Gruppe erstellen / Leute einladen" aria-label="Gruppe erstellen" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/90 text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
+          <button type="button" id="openGroupsManageBtn" title="Casino Trip erstellen / Leute einladen" aria-label="Casino Trip erstellen" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/90 text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
           </button>
         </div>
@@ -573,17 +572,17 @@
         <section id="tab-groups" class="tab-panel hidden space-y-5">
           <div class="flex items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-semibold text-zinc-100">Gruppen</h2>
-              <p class="text-[11px] text-zinc-500">Wähle eine Gruppe aus, um Stats, Graph & Rangliste zu öffnen</p>
+              <h2 class="text-base font-semibold text-zinc-100">Casino Trips</h2>
+              <p class="text-[11px] text-zinc-500">Wähle einen Trip aus, um Stats, Graph & Rangliste zu öffnen</p>
             </div>
             <button type="button" id="openGroupsManageBtnMobile" class="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-              <span>Neue Gruppe</span>
+              <span>Neuer Casino Trip</span>
             </button>
           </div>
           <!-- Offene Gruppen-Einladungen -->
           <div id="groupInvitesCard" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
-            <h2 class="text-sm font-medium text-zinc-100">Gruppen-Einladungen</h2>
+            <h2 class="text-sm font-medium text-zinc-100">Casino Trip-Einladungen</h2>
             <div id="groupInvitesList" class="mt-3 divide-y divide-zinc-800/80"></div>
           </div>
           <div id="groupsSelectionList" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
@@ -596,8 +595,8 @@
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
             </button>
             <div>
-              <h2 class="text-base font-semibold text-zinc-100">Gruppe erstellen</h2>
-              <p class="text-[11px] text-zinc-500">Gib der Gruppe einen Namen & wähle Freunde zum Einladen</p>
+              <h2 class="text-base font-semibold text-zinc-100">Casino Trip erstellen</h2>
+              <p class="text-[11px] text-zinc-500">Gib dem Casino Trip einen Namen & wähle Freunde zum Einladen</p>
             </div>
           </div>
 
@@ -664,7 +663,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
                 <span>Mitglied</span>
               </button>
-              <button type="button" id="deleteGroupBtn" class="hidden shrink-0 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-1.5 text-[11px] font-medium text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Gruppe löschen
+              <button type="button" id="deleteGroupBtn" class="hidden shrink-0 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-1.5 text-[11px] font-medium text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Trip löschen
               </button>
               <button type="button" id="openEndTripModalBtn" class="hidden shrink-0 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25"> Trip beenden 
              </button>
@@ -697,7 +696,7 @@
 
           <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 backdrop-blur-sm">
             <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
-              <h2 class="text-sm font-medium text-zinc-100">Gruppen-Rangliste</h2>
+              <h2 class="text-sm font-medium text-zinc-100">Trip-Rangliste</h2>
               <span id="singleGroupMembersBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">0 Mitglieder</span>
             </div>
             <div id="singleGroupLeaderboard" class="divide-y divide-zinc-800/80"></div>
@@ -710,13 +709,10 @@
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-sm font-medium text-zinc-100">Gruppen-Verlauf</h2>
+                <h2 class="text-sm font-medium text-zinc-100">Trip-Verlauf</h2>
                 <p class="text-[11px] text-zinc-500">Nur Einträge aus dieser Gruppe (syncen auch privat).</p>
               </div>
-              <button type="button" id="openGroupEntryBtn"
-                class="flex items-center gap-1.5 rounded-xl border border-emerald-500 bg-emerald-500 px-3.5 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">
-                + Eintrag
-              </button>
+              
             </div>
             <div id="groupEntriesList" class="space-y-2"></div>
           </div>
@@ -984,26 +980,34 @@
         <h3 id="groupEntryModalTitle" class="text-sm font-semibold text-zinc-100">Neuer Eintrag</h3>
         <p class="mt-0.5 text-[11px] text-zinc-500">Wird in dieser Gruppe & in deinem privaten Verlauf gespeichert.</p>
       </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div class="space-y-1">
-          <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Einzahlung (€)</label>
-          <input id="geAmount" type="number" step="0.01" min="0.01" required placeholder="50"
+      <div id="geStandardFields" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div id="geAmountWrap" class="space-y-1">
+            <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Einzahlung (€)</label>
+            <input id="geAmount" type="number" step="0.01" min="0.01" placeholder="50"
+              class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+          </div>
+          <div id="geResultWrap" class="space-y-1">
+            <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Auszahlung (opt.)</label>
+            <input id="geResult" type="number" step="0.01" min="0" placeholder="0"
+              class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div id="geLocationWrap" class="space-y-1">
+          <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Anbieter / Ort</label>
+          <input id="geLocation" type="text" placeholder="z.B. Spielbank, Stake…"
             class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
         </div>
-        <div class="space-y-1">
-          <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Auszahlung (opt.)</label>
-          <input id="geResult" type="number" step="0.01" min="0" placeholder="0"
+        <div id="geNoteWrap" class="space-y-1">
+          <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Spiel / Notiz (opt.)</label>
+          <input id="geNote" type="text" placeholder="z.B. Blackjack, Book of Ra…"
             class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
         </div>
       </div>
-      <div class="space-y-1">
-        <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Anbieter / Ort</label>
-        <input id="geLocation" type="text" required placeholder="z.B. Spielbank, Stake…"
-          class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-      </div>
-      <div class="space-y-1">
-        <label class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Spiel / Notiz (opt.)</label>
-        <input id="geNote" type="text" placeholder="z.B. Blackjack, Book of Ra…"
+
+      <div id="geSingleAmountWrap" class="hidden space-y-1">
+        <label id="geSingleAmountLabel" for="geSingleAmount" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Betrag (€)</label>
+        <input id="geSingleAmount" type="number" step="0.01" min="0" placeholder="0"
           class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
       </div>
       <div class="flex justify-end gap-2 pt-1">
@@ -2548,14 +2552,7 @@
         }).join('');
       }
 
-      document.getElementById('createGroupFriendsChips').addEventListener('click', function (e) {
-        var btn = e.target.closest('.invite-friend-chip');
-        if (!btn) return;
-        var id = btn.getAttribute('data-invite-id');
-        var idx = selectedInviteFriendIds.indexOf(id);
-        if (idx === -1) selectedInviteFriendIds.push(id); else selectedInviteFriendIds.splice(idx, 1);
-        renderCreateGroupFriends();
-      });
+      
 
       document.getElementById('cgModeChoices').addEventListener('click', function (e) {
         var btn = e.target.closest('.cg-mode-btn');
@@ -2567,50 +2564,72 @@
         });
       });
 
-      document.getElementById('createGroupForm').addEventListener('submit', async function (e) {
-        e.preventDefault();
-        if (!currentUser) return;
-        var nameInp = document.getElementById('newGroupNameInput');
-        var gName = (nameInp.value || '').trim();
-        if (!gName) return;
+      var cgModeChoices = document.getElementById('cgModeChoices');
+if (cgModeChoices) {
+  cgModeChoices.addEventListener('click', function (e) {
+    var btn = e.target.closest('.cg-mode-btn');
+    if (!btn) return;
+    var mode = btn.getAttribute('data-cg-mode') || 'trip_total';
+    var modeInput = document.getElementById('cgModeInput');
+    if (modeInput) modeInput.value = mode;
+    cgModeChoices.querySelectorAll('.cg-mode-btn').forEach(function (b) {
+      b.classList.toggle('active-emerald', b === btn);
+    });
+  });
+}
 
-        var startDate = document.getElementById('newGroupStartInput').value || null;
-        var endDate = document.getElementById('newGroupEndInput').value || null;
-        var myMode = document.getElementById('cgModeInput').value || 'trip_total';
-        var myBudget = parseFloat(document.getElementById('cgPlannedBudgetInput').value) || 0;
+var createGroupForm = document.getElementById('createGroupForm');
+if (createGroupForm) {
+  createGroupForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!currentUser) { showToast('Nicht eingeloggt'); return; }
 
-        var gIns = await sb.from('groups').insert({
-          name: gName,
-          owner_id: currentUser.id,
-          start_date: startDate,
-          end_date: endDate
-        }).select().single();
-        if (gIns.error || !gIns.data) {
-          console.error('groups insert error:', gIns.error);
-          showToast('Fehler bei Gruppe: ' + (gIns.error ? gIns.error.message : 'unbekannt'));
-          return;
-        }
-        var gid = gIns.data.id;
+    var nameInp = document.getElementById('newGroupNameInput');
+    var gName = (nameInp && nameInp.value || '').trim();
+    if (!gName) { showToast('Bitte Trip-Namen eingeben'); return; }
 
-        var gmIns = await sb.from('group_members').insert([{
-          group_id: gid,
-          user_id: currentUser.id,
-          role: 'owner',
-          status: 'accepted',
-          tracking_mode: myMode,
-          planned_budget: roundCents(myBudget)
-        }]);
-        if (gmIns.error) {
-          console.error('group_members insert error:', gmIns.error);
-          showToast('Mitglieder-Fehler: ' + gmIns.error.message);
-        }
+    var startDate = (document.getElementById('newGroupStartInput') && document.getElementById('newGroupStartInput').value) || null;
+    var endDate = (document.getElementById('newGroupEndInput') && document.getElementById('newGroupEndInput').value) || null;
+    var myMode = (document.getElementById('cgModeInput') && document.getElementById('cgModeInput').value) || 'trip_total';
+    var myBudget = parseFloat(document.getElementById('cgPlannedBudgetInput') && document.getElementById('cgPlannedBudgetInput').value) || 0;
 
-        nameInp.value = '';
-        await loadGroups();
-        activeGroupId = gid;
-        switchTab('group-detail');
-        showToast('Gruppe erstellt');
-      });
+    var submitBtn = document.getElementById('createGroupSubmitBtn');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      var gIns = await sb.from('groups').insert({
+        name: gName,
+        owner_id: currentUser.id,
+        start_date: startDate,
+        end_date: endDate
+      }).select().single();
+
+      if (gIns.error || !gIns.data) throw gIns.error || new Error('Keine Gruppe zurückgegeben');
+      var gid = gIns.data.id;
+
+      var gmIns = await sb.from('group_members').insert([{
+        group_id: gid,
+        user_id: currentUser.id,
+        role: 'owner',
+        status: 'accepted',
+        tracking_mode: myMode,
+        planned_budget: roundCents(myBudget)
+      }]);
+      if (gmIns.error) throw gmIns.error;
+
+      nameInp.value = '';
+      await loadGroups();
+      activeGroupId = gid;
+      switchTab('group-detail');
+      showToast('Casino Trip erstellt');
+    } catch (err) {
+      console.error('createGroupForm error:', err);
+      showToast('Fehler beim Erstellen: ' + (err && err.message ? err.message : 'unbekannt'));
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
 
       async function renderGroupsList() {
         await loadGroups();
@@ -2987,15 +3006,50 @@
         if (actBtn) {
           activeGroupEntryAction = actBtn.getAttribute('data-ga') || 'game_entry';
           var g = userGroups.find(function (x) { return x.id === activeGroupId; });
-          var titles = { reload: 'Reload / Over-Budget', final_cash_out: 'Restgeld am Ende', sub_session: 'Neuer Besuch', game_entry: 'Neues Spiel' };
-          document.getElementById('groupEntryModalTitle').textContent = (titles[activeGroupEntryAction] || 'Eintrag') + ' · ' + (g ? g.name : 'Trip');
-          document.getElementById('geAmount').value = '';
-          document.getElementById('geResult').value = '';
-          document.getElementById('geLocation').value = primaryLocations[0] || locations[0] || '';
-          document.getElementById('geNote').value = '';
+          var titles = {
+            reload: 'Reload / Over-Budget',
+            final_cash_out: 'Restgeld am Ende',
+            sub_session: 'Neuer Besuch',
+            game_entry: 'Neues Spiel'
+          };
+          document.getElementById('groupEntryModalTitle').textContent =
+            (titles[activeGroupEntryAction] || 'Eintrag') + ' · ' + (g ? g.name : 'Trip');
+
+          var isSingle = activeGroupEntryAction === 'reload' || activeGroupEntryAction === 'final_cash_out';
+          var stdFields = document.getElementById('geStandardFields');
+          var singleWrap = document.getElementById('geSingleAmountWrap');
+          var singleLabel = document.getElementById('geSingleAmountLabel');
+          var singleInput = document.getElementById('geSingleAmount');
+
+          stdFields.classList.toggle('hidden', isSingle);
+          singleWrap.classList.toggle('hidden', !isSingle);
+
+          if (isSingle) {
+            singleLabel.textContent = activeGroupEntryAction === 'reload'
+              ? 'Reload-Betrag (€)'
+              : 'Aktuelles Restgeld (€)';
+            singleInput.min = activeGroupEntryAction === 'reload' ? '0.01' : '0';
+            singleInput.value = '';
+            if (activeGroupEntryAction === 'final_cash_out') {
+              var mRowNow = (groupMemberRowsMap[activeGroupId] || []).find(function (m) {
+                return m.user_id === currentUser.id;
+              });
+              if (mRowNow && mRowNow.final_cash_out !== null && mRowNow.final_cash_out !== undefined) {
+                singleInput.value = String(mRowNow.final_cash_out);
+              }
+            }
+          } else {
+            document.getElementById('geAmount').value = '';
+            document.getElementById('geResult').value = '';
+            document.getElementById('geLocation').value = primaryLocations[0] || locations[0] || '';
+            document.getElementById('geNote').value = '';
+          }
+
           groupEntryModal.classList.remove('hidden');
           groupEntryModal.classList.add('flex');
-          setTimeout(function () { document.getElementById('geAmount').focus(); }, 50);
+          setTimeout(function () {
+            document.getElementById(isSingle ? 'geSingleAmount' : 'geAmount').focus();
+          }, 50);
         }
       });
 
@@ -3088,9 +3142,9 @@
         e.preventDefault();
         if (!currentUser || !activeGroupId) return;
 
-        // Modus A: Restgeld am Ende des Trips speichern
+        // Modus A: Restgeld speichern (überschreibbar)
         if (activeGroupEntryAction === 'final_cash_out') {
-          var finalVal = parseFloat(document.getElementById('geResult').value);
+          var finalVal = parseFloat(document.getElementById('geSingleAmount').value);
           if (isNaN(finalVal) || finalVal < 0) { showToast('Bitte gültiges Restgeld eingeben'); return; }
           var upd = await sb.from('group_members').update({
             final_cash_out: roundCents(finalVal)
@@ -3104,24 +3158,65 @@
           return;
         }
 
-        // Reload / Besuch / Spiel-Eintrag speichern
+        // Modus A: Reload (nur ein Betragsfeld, result: null, is_over_budget: true)
+        if (activeGroupEntryAction === 'reload') {
+          var reloadAmt = parseFloat(document.getElementById('geSingleAmount').value);
+          if (isNaN(reloadAmt) || reloadAmt <= 0) { showToast('Bitte Reload-Betrag eingeben'); return; }
+          var pNameReload = (myProfile && myProfile.display_name) || players[0] || 'Ich';
+          var rRes = await sb.from('entries').insert({
+            user_id: currentUser.id,
+            player_name: pNameReload,
+            type: 'deposit',
+            amount: roundCents(reloadAmt),
+            location_name: 'Reload',
+            note: 'Reload (Over-Budget)',
+            result: null,
+            group_id: activeGroupId,
+            entry_type: 'reload',
+            is_over_budget: true,
+            timestamp: new Date().toISOString()
+          }).select().single();
+          if (rRes.error) { showToast('Fehler: ' + rRes.error.message); return; }
+
+          entries.unshift({
+            id: rRes.data.id,
+            userId: rRes.data.user_id,
+            player: rRes.data.player_name,
+            type: rRes.data.type,
+            amount: Number(rRes.data.amount),
+            location: rRes.data.location_name,
+            note: rRes.data.note || '',
+            result: null,
+            splitGroupId: rRes.data.split_group_id || null,
+            groupId: rRes.data.group_id || null,
+            entryType: 'reload',
+            isOverBudget: true,
+            timestamp: rRes.data.timestamp
+          });
+
+          groupEntryModal.classList.add('hidden');
+          groupEntryModal.classList.remove('flex');
+          renderGroupDetail(activeGroupId);
+          showToast('Reload gespeichert');
+          return;
+        }
+
+        // Standard-Eintrag (Modus B/C: Besuch oder Spiel)
         var amount = parseFloat(document.getElementById('geAmount').value);
         if (isNaN(amount) || amount <= 0) { showToast('Bitte Betrag eingeben'); return; }
         var rawRes = document.getElementById('geResult').value.trim();
-        var result = (activeGroupEntryAction !== 'reload' && rawRes !== '') ? parseFloat(rawRes) : null;
+        var result = rawRes !== '' ? parseFloat(rawRes) : null;
         var loc = (document.getElementById('geLocation').value || '').trim() || 'Gruppe';
         var note = (document.getElementById('geNote').value || '').trim();
         var pName = (myProfile && myProfile.display_name) || players[0] || 'Ich';
-        var isOver = activeGroupEntryAction === 'reload';
+        var isOver = false;
 
-        if (!isOver) {
-          var mRow = (groupMemberRowsMap[activeGroupId] || []).find(function (m) { return m.user_id === currentUser.id; });
-          if (mRow && Number(mRow.planned_budget) > 0) {
-            var prevSum = entries
-              .filter(function (x) { return x.groupId === activeGroupId; })
-              .reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
-            if (prevSum + amount > Number(mRow.planned_budget)) isOver = true;
-          }
+        var mRow = (groupMemberRowsMap[activeGroupId] || []).find(function (m) { return m.user_id === currentUser.id; });
+        if (mRow && Number(mRow.planned_budget) > 0) {
+          var prevSum = entries
+            .filter(function (x) { return x.groupId === activeGroupId; })
+            .reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+          if (prevSum + amount > Number(mRow.planned_budget)) isOver = true;
         }
 
         var res = await sb.from('entries').insert({
