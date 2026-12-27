@@ -964,6 +964,32 @@
     </div>
   </div>
 
+  <!-- Wette auswerten Modal -->
+  <div id="settleBetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <form id="settleBetForm" class="w-full max-w-xs space-y-4 rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl">
+      <div>
+        <h3 class="text-sm font-semibold text-zinc-100">Wette auswerten</h3>
+        <p id="settleBetMeta" class="mt-0.5 text-[11px] text-zinc-500">Auszahlungsbetrag eingeben.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input id="settleBetAmount" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" required
+            class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+          <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500">€</span>
+        </div>
+        <button type="button" id="settleBetZeroBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2.5 text-xs font-semibold text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">0 €</button>
+      </div>
+      <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-xs text-zinc-300 hover:border-amber-500/40">
+        <input id="settleBetCashout" type="checkbox" class="h-4 w-4 rounded accent-amber-400" />
+        <span>Als Cashout markieren</span>
+      </label>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelSettleBetBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Abbrechen</button>
+        <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400">Speichern</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Player / Friend Detail Modal -->
   <div id="playerStatsModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="playerModalName">
     <div id="playerStatsCard" class="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-zinc-800 bg-[#111115] shadow-2xl sm:rounded-2xl">
@@ -2821,6 +2847,12 @@
               resHtml = '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(item.result) + '</span>' +
                 '<span class="text-xs font-semibold tabular-nums ' + (diff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(diff) + ')</span>';
             }
+            var isSportsEntry = isSportsbookLocation(item.location) || /^(Einzelwette|Kombiwette)\b/i.test(String(item.note || '').trim());
+            var settleBtn = isSportsEntry
+              ? '<button type="button" data-settle="' + escapeHtml(item.id) + '" class="settle-bet shrink-0 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20">' +
+                  (item.result !== null && item.result !== undefined ? 'Auswertung edit' : 'Wette auswerten') +
+                '</button>'
+              : '';
             return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
               '<div class="min-w-0">' +
                 '<div class="flex flex-wrap items-center gap-2">' +
@@ -2834,7 +2866,10 @@
                   (item.note ? '<span class="text-xs text-zinc-400">' + escapeHtml(item.note) + '</span>' : '') +
                 '</div>' +
               '</div>' +
-              '<button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+              '<div class="flex shrink-0 items-center gap-1.5">' +
+                settleBtn +
+                '<button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+              '</div>' +
             '</div>';
           }
 
@@ -2884,7 +2919,88 @@
         }).join('');
       }
 
+      var settleBetId = null;
+      var settleBetModal = document.getElementById('settleBetModal');
+      var settleBetForm = document.getElementById('settleBetForm');
+      var settleBetAmount = document.getElementById('settleBetAmount');
+      var settleBetMeta = document.getElementById('settleBetMeta');
+
+      function closeSettleBetModal() {
+        if (!settleBetModal) return;
+        settleBetModal.classList.add('hidden');
+        settleBetModal.classList.remove('flex');
+        settleBetId = null;
+      }
+
+      if (document.getElementById('cancelSettleBetBtn')) {
+        document.getElementById('cancelSettleBetBtn').addEventListener('click', closeSettleBetModal);
+      }
+      if (settleBetModal) {
+        settleBetModal.addEventListener('click', function (e) {
+          if (e.target === settleBetModal) closeSettleBetModal();
+        });
+      }
+      if (document.getElementById('settleBetZeroBtn')) {
+        document.getElementById('settleBetZeroBtn').addEventListener('click', function () {
+          if (settleBetAmount) settleBetAmount.value = '0.00';
+        });
+      }
+      if (settleBetForm) {
+        settleBetForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (!currentUser || !settleBetId) return;
+          var target = entries.find(function (x) { return x.id === settleBetId; });
+          if (!target) return;
+          var val = parseFloat(settleBetAmount && settleBetAmount.value);
+          if (isNaN(val) || val < 0) {
+            showToast('Bitte gültigen Betrag eingeben', true);
+            return;
+          }
+          var rounded = roundCents(val);
+          var cashoutCb = document.getElementById('settleBetCashout');
+          var markCashout = Boolean(cashoutCb && cashoutCb.checked);
+          var baseNote = String(target.note || '').replace(/\s*·\s*Cashout\b/gi, '').trim();
+          var nextNote = markCashout ? (baseNote ? baseNote + ' · Cashout' : 'Cashout') : baseNote;
+
+          var upd = await sb.from('entries')
+            .update({ result: rounded, note: nextNote })
+            .eq('id', target.id)
+            .eq('user_id', currentUser.id);
+          if (upd.error) {
+            showToast('Fehler beim Auswerten', true);
+            return;
+          }
+          target.result = rounded;
+          target.note = nextNote;
+          closeSettleBetModal();
+          renderFeed();
+          renderOverview();
+          showToast('Wette ausgewertet · ' + formatEur(rounded));
+        });
+      }
+
       document.getElementById('feedList').addEventListener('click', function (e) {
+        var settleBtn = e.target.closest('.settle-bet');
+        if (settleBtn) {
+          var sid = settleBtn.getAttribute('data-settle');
+          var target = entries.find(function (x) { return x.id === sid; });
+          if (!target || !settleBetModal) return;
+          settleBetId = sid;
+          if (settleBetMeta) {
+            settleBetMeta.textContent = target.location + (target.note ? ' · ' + target.note : '') + ' · Einsatz: ' + formatEur(target.amount);
+          }
+          if (settleBetAmount) {
+            settleBetAmount.value = (target.result !== null && target.result !== undefined) ? Number(target.result).toFixed(2) : '';
+          }
+          var cashoutCb = document.getElementById('settleBetCashout');
+          if (cashoutCb) {
+            cashoutCb.checked = /\bCashout\b/i.test(String(target.note || ''));
+          }
+          settleBetModal.classList.remove('hidden');
+          settleBetModal.classList.add('flex');
+          setTimeout(function () { if (settleBetAmount) settleBetAmount.focus(); }, 40);
+          return;
+        }
         var grpBtn = e.target.closest('.del-group');
         if (grpBtn) {
           var gid = grpBtn.getAttribute('data-del-group');
