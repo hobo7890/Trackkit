@@ -427,19 +427,25 @@
 
         <!-- TAB 3: ÜBERSICHT -->
         <section id="tab-overview" class="tab-panel hidden space-y-5">
-          <div class="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
-            <select id="statsTimeFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-              <option value="all">Alle Zeit</option>
-              <option value="month">Dieser Monat</option>
-              <option value="today">Heute</option>
-            </select>
-            <select id="statsLocationFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Anbieter</option></select>
-            <select id="statsGameFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Spiele</option></select>
-            <button type="button" id="resetStatsFiltersBtn" title="Filter zurücksetzen" aria-label="Filter zurücksetzen"
-              class="flex h-[34px] shrink-0 items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 text-xs font-medium text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-              <span class="hidden sm:inline">Reset</span>
-            </button>
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+              <select id="statsTimeFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none transition-colors focus:border-emerald-500">
+                <option value="all">Alle Zeit</option>
+                <option value="month">Dieser Monat</option>
+                <option value="today">Heute</option>
+              </select>
+              <select id="statsLocationFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none transition-colors focus:border-emerald-500"><option value="all">Alle Anbieter</option></select>
+              <select id="statsGameFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none transition-colors focus:border-emerald-500"><option value="all">Alle Spiele</option></select>
+              <button type="button" id="resetStatsFiltersBtn" title="Filter zurücksetzen" aria-label="Filter zurücksetzen"
+                class="flex h-[34px] shrink-0 items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 text-xs font-medium text-zinc-400 transition-colors hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span class="hidden sm:inline">Reset</span>
+              </button>
+            </div>
+            <div id="statsActiveFilterBar" class="hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] text-emerald-200">
+              <span id="statsActiveFilterSummary">Filter aktiv</span>
+              <span id="statsActiveFilterCount" class="font-semibold tabular-nums text-emerald-300">0 Treffer</span>
+            </div>
           </div>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
@@ -910,7 +916,11 @@
             <h3 id="playerModalName" class="truncate text-base font-semibold text-zinc-100">Spieler</h3>
             <span id="playerModalBadge" class="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300">Statistik</span>
           </div>
-          <p id="playerModalSubtitle" class="mt-0.5 text-[11px] text-zinc-500">Alle · Alle Anbieter</p>
+          <div id="playerModalSubtitle" class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-zinc-300">
+            <span class="rounded-md border border-zinc-700/90 bg-[#0a0a0c] px-2 py-0.5 font-medium">Alle Zeit</span>
+            <span class="rounded-md border border-zinc-700/90 bg-[#0a0a0c] px-2 py-0.5 font-medium">Alle Anbieter</span>
+            <span class="rounded-md border border-zinc-700/90 bg-[#0a0a0c] px-2 py-0.5 font-medium">Alle Spiele</span>
+          </div>
         </div>
         <button type="button" id="closePlayerModalBtn" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#0a0a0c] text-zinc-400 hover:border-zinc-700 hover:text-zinc-100" aria-label="Schließen">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -1842,7 +1852,7 @@
       });
 
       // --- MODAL ---
-      function openStatsModal(title, badgeText, list) {
+      function openStatsModal(title, badgeText, list, subtitleText) {
         var dep = 0, res = 0, base = 0, byLoc = {};
         list.forEach(function (x) {
           dep += Number(x.amount) || 0;
@@ -1858,6 +1868,16 @@
         var net = res - base;
         document.getElementById('playerModalName').textContent = title;
         document.getElementById('playerModalBadge').textContent = badgeText;
+        var subEl = document.getElementById('playerModalSubtitle');
+        if (subEl) {
+          var rawSub = subtitleText || 'Alle Zeit · Alle Anbieter · Alle Spiele';
+          var parts = String(rawSub).split('·').map(function (p) { return p.trim(); }).filter(Boolean);
+          subEl.innerHTML = parts.map(function (part) {
+            return '<span class="inline-flex items-center rounded-md border border-zinc-700/90 bg-[#0a0a0c] px-2.5 py-0.5 text-xs font-medium tracking-tight text-zinc-200">' +
+              escapeHtml(part) +
+            '</span>';
+          }).join('');
+        }
         animateNumber(document.getElementById('pStatDeposit'), dep, false);
         animateNumber(document.getElementById('pStatResults'), res, false);
         var netEl = document.getElementById('pStatNet');
@@ -2192,19 +2212,78 @@
         renderFeed();
         showToast('Filter zurückgesetzt');
       });
-      document.getElementById('statsTimeFilter').addEventListener('change', renderOverview);
-      document.getElementById('statsLocationFilter').addEventListener('change', renderOverview);
-      document.getElementById('statsGameFilter').addEventListener('change', renderOverview);
-      document.getElementById('resetStatsFiltersBtn').addEventListener('click', function () {
+      function syncStatsDependentFilters() {
         var sTime = document.getElementById('statsTimeFilter');
         var sLoc = document.getElementById('statsLocationFilter');
         var sGame = document.getElementById('statsGameFilter');
-        if (sTime) sTime.value = 'all';
-        if (sLoc) sLoc.value = 'all';
-        if (sGame) sGame.value = 'all';
-        renderOverview();
-        showToast('Filter zurückgesetzt');
-      });
+        if (!sTime || !sLoc || !sGame) return;
+
+        var tFilter = sTime.value || 'all';
+        var prevLoc = sLoc.value || 'all';
+        var prevGame = sGame.value || 'all';
+        var now = new Date();
+
+        // 1. Basis: eigene private / abgeschlossene Trip-Einträge im gewählten Zeitraum
+        var byTime = entries.filter(function (item) {
+          return isPrivateOrCompletedTripEntry(item) && matchesTimeFilter(item, tFilter, now);
+        });
+
+        // 2. Anbieter-Dropdown anhand des Zeitraums befüllen
+        var locSet = {};
+        byTime.forEach(function (item) {
+          if (item.location) locSet[item.location] = true;
+        });
+        var availLocs = Object.keys(locSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+        sLoc.innerHTML = '<option value="all">Alle Anbieter</option>' + availLocs.map(function (l) {
+          return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
+        }).join('');
+        sLoc.value = availLocs.indexOf(prevLoc) !== -1 ? prevLoc : 'all';
+
+        // 3. Spiele-Dropdown anhand von Zeitraum + gewähltem Anbieter befüllen
+        var activeLoc = sLoc.value;
+        var gameSet = {};
+        byTime.forEach(function (item) {
+          if (activeLoc !== 'all' && item.location !== activeLoc) return;
+          var cleanGame = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
+          if (cleanGame) gameSet[cleanGame] = true;
+        });
+        var availGames = Object.keys(gameSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+        sGame.innerHTML = '<option value="all">Alle Spiele</option>' + availGames.map(function (g) {
+          return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
+        }).join('');
+        sGame.value = availGames.indexOf(prevGame) !== -1 ? prevGame : 'all';
+      }
+
+      var sTimeEl = document.getElementById('statsTimeFilter');
+      var sLocEl = document.getElementById('statsLocationFilter');
+      var sGameEl = document.getElementById('statsGameFilter');
+      var resetStatsBtn = document.getElementById('resetStatsFiltersBtn');
+
+      if (sTimeEl) {
+        sTimeEl.addEventListener('change', function () {
+          syncStatsDependentFilters();
+          renderOverview();
+        });
+      }
+      if (sLocEl) {
+        sLocEl.addEventListener('change', function () {
+          syncStatsDependentFilters();
+          renderOverview();
+        });
+      }
+      if (sGameEl) {
+        sGameEl.addEventListener('change', renderOverview);
+      }
+      if (resetStatsBtn) {
+        resetStatsBtn.addEventListener('click', function () {
+          if (sTimeEl) sTimeEl.value = 'all';
+          if (sLocEl) sLocEl.value = 'all';
+          if (sGameEl) sGameEl.value = 'all';
+          syncStatsDependentFilters();
+          renderOverview();
+          showToast('Filter zurückgesetzt');
+        });
+      }
 
       function isPrivateOrCompletedTripEntry(x) {
         return !x.groupId || x.entryType === 'trip_summary';
@@ -2513,8 +2592,44 @@
         });
       }
 
+      function syncStatsFilterVisuals(filteredCount) {
+        var sTime = document.getElementById('statsTimeFilter');
+        var sLoc = document.getElementById('statsLocationFilter');
+        var sGame = document.getElementById('statsGameFilter');
+        var resetBtn = document.getElementById('resetStatsFiltersBtn');
+        var bar = document.getElementById('statsActiveFilterBar');
+        var summaryEl = document.getElementById('statsActiveFilterSummary');
+        var countEl = document.getElementById('statsActiveFilterCount');
+
+        var activeParts = [];
+        [sTime, sLoc, sGame].forEach(function (sel) {
+          if (!sel) return;
+          sel.classList.remove('active-emerald', 'border-emerald-500/60');
+          var isActive = sel.value !== 'all';
+          if (isActive && sel.selectedOptions && sel.selectedOptions[0]) {
+            activeParts.push(sel.selectedOptions[0].textContent);
+          }
+        });
+
+        var hasAnyFilter = activeParts.length > 0;
+        if (resetBtn) {
+          resetBtn.classList.remove('active-emerald', 'border-emerald-500/50', 'bg-emerald-500/15', 'text-emerald-300');
+        }
+
+        if (bar) {
+          bar.classList.toggle('hidden', !hasAnyFilter);
+          bar.classList.toggle('flex', hasAnyFilter);
+          if (hasAnyFilter) {
+            if (summaryEl) summaryEl.textContent = 'Aktiv: ' + activeParts.join(' · ');
+            if (countEl) countEl.textContent = filteredCount + (filteredCount === 1 ? ' Treffer' : ' Treffer');
+          }
+        }
+      }
+
       function renderOverview() {
+        syncStatsDependentFilters();
         var list = getFilteredStatsEntries(), totalDep = 0, totalRes = 0, baseDep = 0, hasRes = false;
+        syncStatsFilterVisuals(list.length);
         list.forEach(function (x) { totalDep += Number(x.amount) || 0; if (x.result !== null && x.result !== undefined) { hasRes = true; totalRes += Number(x.result) || 0; baseDep += Number(x.amount) || 0; } });
         animateNumber(document.getElementById('statGroupDeposit'), totalDep, false);
         document.getElementById('statGroupCount').textContent = list.length + (list.length === 1 ? ' Eintrag' : ' Einträge');
@@ -2541,11 +2656,27 @@
           return '<button type="button" data-player-stats="' + escapeHtml(r.name) + '" class="player-stat-row flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-zinc-800/50"><div class="flex items-center gap-3"><span class="w-5 text-xs font-semibold text-zinc-500">' + (idx + 1) + '.</span><div><p class="text-sm font-semibold text-zinc-100">' + escapeHtml(r.name) + '</p><p class="text-[11px] text-zinc-500">Einzahlungen: ' + formatEur(r.dep) + ' · ' + r.count + 'x</p></div></div><span class="text-sm font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + formatSignedEur(net) + '</span></button>';
         }).join('');
       }
+
       document.getElementById('leaderboardList').addEventListener('click', function (e) {
         var row = e.target.closest('.player-stat-row');
         if (!row) return;
         var name = row.getAttribute('data-player-stats');
-        openStatsModal(name, 'Statistik', getFilteredStatsEntries().filter(function (x) { return x.player === name; }));
+
+        var sTime = document.getElementById('statsTimeFilter');
+        var sLoc = document.getElementById('statsLocationFilter');
+        var sGame = document.getElementById('statsGameFilter');
+
+        var tLabel = sTime && sTime.selectedOptions[0] ? sTime.selectedOptions[0].textContent : 'Alle Zeit';
+        var lLabel = sLoc && sLoc.selectedOptions[0] ? sLoc.selectedOptions[0].textContent : 'Alle Anbieter';
+        var gLabel = sGame && sGame.selectedOptions[0] ? sGame.selectedOptions[0].textContent : 'Alle Spiele';
+        var subtitle = tLabel + ' · ' + lLabel + ' · ' + gLabel;
+
+        openStatsModal(
+          name,
+          'Statistik',
+          getFilteredStatsEntries().filter(function (x) { return x.player === name; }),
+          subtitle
+        );
       });
 
       function renderSettings() {
@@ -3763,7 +3894,7 @@ if (createGroupForm) {
             'Statistik': 'Stats',
 
             // Freunde
-            'Gesamt-Statistiken über alle bestätigten Freunde': 'Combined stats across all confirmed friends',
+            'Gesamt-Statistiken über alle Freunde': 'Combined stats across all confirmed friends',
             'Gesamt Einzahlungen (Freunde)': 'Total Deposits (Friends)',
             'Erfasste Auszahlungen (Freunde)': 'Recorded Payouts (Friends)',
             'Netto Profit / Verlust (Alle Freunde)': 'Net Profit / Loss (All Friends)',
