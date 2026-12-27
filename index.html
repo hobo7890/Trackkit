@@ -315,6 +315,11 @@
             <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
               <div class="relative space-y-2" id="noteAutocompleteWrap">
                 <label for="entryNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
+                <div id="betTypeWrap" class="hidden flex gap-2 pb-1">
+                  <button type="button" data-bet-type="Einzelwette" class="bet-type-btn active-emerald rounded-full border border-zinc-800 bg-[#0a0a0c] px-3 py-1 text-[11px] font-semibold text-zinc-300">Einzelwette</button>
+                  <button type="button" data-bet-type="Kombiwette" class="bet-type-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-3 py-1 text-[11px] font-semibold text-zinc-400 hover:border-zinc-600 hover:text-zinc-200">Kombiwette</button>
+                </div>
+                <input type="hidden" id="entryBetType" value="Einzelwette" />
                 <input id="entryNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra, Slots…" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
                 <div id="gameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
               </div>
@@ -2209,6 +2214,93 @@
         if (btn) { selectedPlayer = btn.getAttribute('data-player'); renderPlayerChips(); }
       });
 
+      function isSportsbookLocation(locName) {
+        return /sportwetten/i.test(String(locName || ''));
+      }
+
+      var selectedBetType = 'Einzelwette';
+
+      function syncEntryNoteFieldLabel(locName) {
+        var isSports = isSportsbookLocation(locName);
+        var labelEl = document.querySelector('label[for="entryNote"]');
+        var inputEl = document.getElementById('entryNote');
+        var betWrap = document.getElementById('betTypeWrap');
+
+        if (labelEl) {
+          labelEl.textContent = isSports ? 'Wette' : 'Spiel';
+        }
+        if (inputEl) {
+          inputEl.placeholder = isSports
+            ? 'z.B. BVB Sieg, Über 2.5…'
+            : (currentLang === 'en' ? 'e.g. Blackjack, Book of Ra, Slots…' : 'z.B. Blackjack, Book of Ra, Slots…');
+        }
+        if (betWrap) {
+          betWrap.classList.toggle('hidden', !isSports);
+        }
+      }
+
+      var betTypeWrapEl = document.getElementById('betTypeWrap');
+      if (betTypeWrapEl) {
+        betTypeWrapEl.addEventListener('click', function (e) {
+          var btn = e.target.closest('.bet-type-btn');
+          if (!btn) return;
+          selectedBetType = btn.getAttribute('data-bet-type') || 'Einzelwette';
+          var hiddenInp = document.getElementById('entryBetType');
+          if (hiddenInp) hiddenInp.value = selectedBetType;
+          betTypeWrapEl.querySelectorAll('.bet-type-btn').forEach(function (b) {
+            b.classList.toggle('active-emerald', b === btn);
+          });
+        });
+      }
+
+      function syncSplitNoteFieldLabel(locName) {
+        var isSports = isSportsbookLocation(locName);
+        var labelEl = document.querySelector('label[for="splitNote"]');
+        var inputEl = document.getElementById('splitNote');
+        if (labelEl) labelEl.textContent = isSports ? 'Wette' : 'Spiel';
+        if (inputEl) {
+          inputEl.placeholder = isSports
+            ? 'z.B. Bundesliga, Kombi, Einzelwette…'
+            : (currentLang === 'en' ? 'e.g. Blackjack, Book of Ra…' : 'z.B. Blackjack, Book of Ra…');
+        }
+      }
+
+      var betTypeWrapEl = document.getElementById('betTypeWrap');
+      if (betTypeWrapEl) {
+        betTypeWrapEl.addEventListener('click', function (e) {
+          var btn = e.target.closest('.bet-type-btn');
+          if (!btn) return;
+          selectedBetType = btn.getAttribute('data-bet-type') || 'Einzelwette';
+          var hiddenInp = document.getElementById('entryBetType');
+          if (hiddenInp) hiddenInp.value = selectedBetType;
+          betTypeWrapEl.querySelectorAll('.bet-type-btn').forEach(function (b) {
+            b.classList.toggle('active-emerald', b === btn);
+          });
+        });
+      }
+
+        if (labelEl) {
+          labelEl.textContent = isSports ? 'Wette' : 'Spiel';
+        }
+        if (inputEl) {
+          inputEl.placeholder = isSports
+            ? 'z.B. Bundesliga, Kombi, Einzelwette…'
+            : (currentLang === 'en' ? 'e.g. Blackjack, Book of Ra, Slots…' : 'z.B. Blackjack, Book of Ra, Slots…');
+        }
+      
+
+      function syncSplitNoteFieldLabel(locName) {
+        var isSports = isSportsbookLocation(locName);
+        var labelEl = document.querySelector('label[for="splitNote"]');
+        var inputEl = document.getElementById('splitNote');
+        if (labelEl) labelEl.textContent = isSports ? 'Wette' : 'Spiel';
+        if (inputEl) {
+          inputEl.placeholder = isSports
+            ? 'z.B. Bundesliga, Kombi, Einzelwette…'
+            : (currentLang === 'en' ? 'e.g. Blackjack, Book of Ra…' : 'z.B. Blackjack, Book of Ra…');
+        }
+      }
+
       function renderLocationButtons() {
         if (!locations.length) {
           noLocationsHintEl.classList.remove('hidden'); primaryLocationBtnsEl.classList.add('hidden'); primaryLocationBtnsEl.innerHTML = '';
@@ -2217,6 +2309,7 @@
         noLocationsHintEl.classList.add('hidden');
         if (!selectedLocation || locations.indexOf(selectedLocation) === -1) selectedLocation = primaryLocations[0] || locations[0] || '';
         entryLocationInput.value = selectedLocation;
+        syncEntryNoteFieldLabel(selectedLocation);
         var activePrimaries = primaryLocations.filter(function (l) { return locations.indexOf(l) !== -1; }).slice(0, MAX_PRIMARY_LOCATIONS);
         if (activePrimaries.length > 0) {
           primaryLocationBtnsEl.classList.remove('hidden');
@@ -2299,7 +2392,10 @@
         if (isNaN(amount) || amount <= 0) { showToast('Bitte einen Betrag eingeben'); return; }
         var rawRes = entryResultInput.value.trim();
         var result = rawRes === '' ? null : parseFloat(rawRes);
-        var note = (entryNoteInput.value || '').trim();
+        var rawNote = (entryNoteInput.value || '').trim();
+        var note = isSportsbookLocation(selectedLocation)
+          ? (rawNote ? selectedBetType + ' · ' + rawNote : selectedBetType)
+          : rawNote;
         var submitBtn = document.getElementById('submitEntryBtn');
         submitBtn.disabled = true;
         try {
@@ -3014,6 +3110,7 @@
       modeSplitBtn.addEventListener('click', function () { setEntryMode('split'); });
       function resetSplitEqual() { splitShares = {}; if (!splitSelectedPlayers.length) return; var eq = 100 / splitSelectedPlayers.length; splitSelectedPlayers.forEach(function (p) { splitShares[p] = eq; }); }
       function renderSplitUI() {
+        syncSplitNoteFieldLabel(splitSelectedLocation);
         var count = Math.max(2, splitSelectedPlayers.length), base = count * 25;
         document.getElementById('splitTotalAmount').placeholder = base;
         document.querySelectorAll('.split-quick-amt').forEach(function (btn, idx) { var v = base * (idx + 1); btn.setAttribute('data-split-preset', String(v)); btn.textContent = v + ' €'; });
