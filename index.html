@@ -2848,11 +2848,34 @@
                 '<span class="text-xs font-semibold tabular-nums ' + (diff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(diff) + ')</span>';
             }
             var isSportsEntry = isSportsbookLocation(item.location) || /^(Einzelwette|Kombiwette)\b/i.test(String(item.note || '').trim());
-            var settleBtn = isSportsEntry
-              ? '<button type="button" data-settle="' + escapeHtml(item.id) + '" class="settle-bet shrink-0 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/20">' +
-                  (item.result !== null && item.result !== undefined ? 'Auswertung edit' : 'Wette auswerten') +
-                '</button>'
-              : '';
+            var settleBtn = '';
+            if (isSportsEntry) {
+              var hasResult = item.result !== null && item.result !== undefined;
+              var maxWinFeed = getEntryPotentialWin(item);
+              var validCashoutAmount = hasResult &&
+                Number(item.result) > 0 &&
+                (maxWinFeed === null || Number(item.result) < maxWinFeed);
+              var isCashoutBet = validCashoutAmount && /\bCashout\b/i.test(String(item.note || ''));
+              var settleLabel = 'Wette auswerten';
+              var settleCls = 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20';
+
+              if (hasResult) {
+                if (isCashoutBet) {
+                  settleLabel = 'Cashout';
+                  settleCls = 'border-zinc-600/60 bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700/80';
+                } else if (Number(item.result) > Number(item.amount)) {
+                  settleLabel = 'Wette gewonnen';
+                  settleCls = 'border-amber-400/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25';
+                } else {
+                  settleLabel = 'Wette verloren';
+                  settleCls = 'border-rose-500/45 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25';
+                }
+              }
+
+              settleBtn = '<button type="button" data-settle="' + escapeHtml(item.id) + '" class="settle-bet shrink-0 rounded-lg border ' + settleCls + ' px-2.5 py-1.5 text-[11px] font-medium">' +
+                escapeHtml(settleLabel) +
+              '</button>';
+            }
             return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
               '<div class="min-w-0">' +
                 '<div class="flex flex-wrap items-center gap-2">' +
@@ -2919,6 +2942,15 @@
         }).join('');
       }
 
+      function getEntryPotentialWin(item) {
+        if (!item) return null;
+        var oddsMatch = String(item.note || '').match(/@[\s\r\n]*(\d+(?:[.,]\d+)?)/);
+        var parsedOdds = oddsMatch ? parseFloat(oddsMatch[1].replace(',', '.')) : NaN;
+        var stake = Number(item.amount) || 0;
+        if (isNaN(parsedOdds) || parsedOdds < 1.01 || stake <= 0) return null;
+        return roundCents(stake * parsedOdds);
+      }
+
       var settleBetId = null;
       var settleBetModal = document.getElementById('settleBetModal');
       var settleBetForm = document.getElementById('settleBetForm');
@@ -2966,9 +2998,40 @@
             showToast('Bitte gültigen Betrag eingeben', true);
             return;
           }
+          var maxWin = getEntryPotentialWin(target);
+          if (maxWin !== null && roundCents(val) > maxWin) {
+            showToast('Betrag darf den Gewinn-Betrag (' + formatEur(maxWin) + ') nicht überschreiten', true);
+            return;
+          }
+          if (settleBetAmount) {
+        settleBetAmount.addEventListener('input', function () {
+          if (!settleBetId) return;
+          var target = entries.find(function (x) { return x.id === settleBetId; });
+          var maxWin = getEntryPotentialWin(target);
+          if (maxWin === null) return;
+          var raw = String(settleBetAmount.value || '').trim().replace(',', '.');
+          var num = parseFloat(raw);
+          if (!isNaN(num) && num > maxWin) {
+            settleBetAmount.value = maxWin.toFixed(2);
+          }
+        });
+      }
           var rounded = roundCents(val);
           var cashoutCb = document.getElementById('settleBetCashout');
           var markCashout = Boolean(cashoutCb && cashoutCb.checked);
+          var maxWin = getEntryPotentialWin(target);
+
+          if (markCashout) {
+            if (rounded <= 0) {
+              showToast('Cashout nur möglich, wenn der Betrag größer als 0,00 € ist', true);
+              return;
+            }
+            if (maxWin !== null && rounded >= maxWin) {
+              showToast('Cashout nur möglich, wenn der Betrag unter ' + formatEur(maxWin) + ' liegt', true);
+              return;
+            }
+          }
+
           var baseNote = String(target.note || '').replace(/\s*·\s*Cashout\b/gi, '').trim();
           var nextNote = markCashout ? (baseNote ? baseNote + ' · Cashout' : 'Cashout') : baseNote;
 
