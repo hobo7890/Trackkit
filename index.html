@@ -973,7 +973,7 @@
       </div>
       <div class="flex items-center gap-2">
         <div class="relative flex-1">
-          <input id="settleBetAmount" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" required
+          <input id="settleBetAmount" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"
             class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
           <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500">€</span>
         </div>
@@ -2951,7 +2951,17 @@
           if (!currentUser || !settleBetId) return;
           var target = entries.find(function (x) { return x.id === settleBetId; });
           if (!target) return;
-          var val = parseFloat(settleBetAmount && settleBetAmount.value);
+          var rawVal = settleBetAmount ? String(settleBetAmount.value || '').trim().replace(',', '.') : '';
+          var val = rawVal !== '' ? parseFloat(rawVal) : NaN;
+
+          if (rawVal === '' && settleBetAmount) {
+            var phRaw = String(settleBetAmount.placeholder || '').trim().replace(',', '.');
+            var phVal = parseFloat(phRaw);
+            if (!isNaN(phVal) && phVal > 0) {
+              val = phVal;
+            }
+          }
+
           if (isNaN(val) || val < 0) {
             showToast('Bitte gültigen Betrag eingeben', true);
             return;
@@ -2990,7 +3000,20 @@
             settleBetMeta.textContent = target.location + (target.note ? ' · ' + target.note : '') + ' · Einsatz: ' + formatEur(target.amount);
           }
           if (settleBetAmount) {
-            settleBetAmount.value = (target.result !== null && target.result !== undefined) ? Number(target.result).toFixed(2) : '';
+            var noteStr = String(target.note || '');
+            var oddsMatch = noteStr.match(/@[\s\r\n]*(\d+(?:[.,]\d+)?)/);
+            var parsedOdds = oddsMatch ? parseFloat(oddsMatch[1].replace(',', '.')) : NaN;
+            var stake = Number(target.amount) || 0;
+            var potentialWin = (!isNaN(parsedOdds) && parsedOdds >= 1.01 && stake > 0)
+              ? roundCents(stake * parsedOdds)
+              : null;
+
+            settleBetAmount.placeholder = potentialWin !== null
+              ? potentialWin.toFixed(2)
+              : '0.00';
+            settleBetAmount.value = (target.result !== null && target.result !== undefined)
+              ? Number(target.result).toFixed(2)
+              : '';
           }
           var cashoutCb = document.getElementById('settleBetCashout');
           if (cashoutCb) {
