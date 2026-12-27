@@ -186,16 +186,16 @@
               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               <span>Freunde</span>
             </span>
-            <span id="friendRequestBadgeDesktop" class="hidden rounded-full border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">0</span>
           </button>
-          <button type="button" id="openFriendsManageBtn" title="Freund hinzufügen / Code verwalten" aria-label="Freund hinzufügen" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/90 text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
+          <button type="button" id="openFriendsManageBtn" title="Freund hinzufügen / Code verwalten" aria-label="Freund hinzufügen" class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115]/90 text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span id="friendRequestBadgeDesktop" class="hidden absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-emerald-400/50 bg-emerald-500 px-1 text-[9px] font-bold leading-none text-zinc-950">0</span>
           </button>
         </div>
         <div class="flex w-full items-center gap-1">
           <button type="button" data-tab="groups" class="nav-btn flex flex-1 items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-left text-sm font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100">
             <span class="flex items-center gap-3">
-<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="14" rx="2" transform="rotate(-10 8 12)"/><rect x="11" y="5" width="10" height="14" rx="2" transform="rotate(10 16 12)" fill="#0a0a0c"/></svg>              <span>Casino Trips</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="10" height="14" rx="2" transform="rotate(-10 8 12)"/><rect x="11" y="5" width="10" height="14" rx="2" transform="rotate(10 16 12)" fill="#0a0a0c"/></svg>              <span>Casino Trips</span>
             </span>
             <span id="groupInviteBadgeDesktop" class="hidden rounded-full border border-emerald-500/40 bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">0</span>
           </button>
@@ -475,9 +475,10 @@
               <h2 class="text-base font-semibold text-zinc-100">Freunde</h2>
               <p class="text-[11px] text-zinc-500">Gesamt-Statistiken über alle bestätigten Freunde</p>
             </div>
-            <button type="button" id="openFriendsManageBtnMobile" class="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 md:hidden">
+            <button type="button" id="openFriendsManageBtnMobile" class="relative flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 md:hidden">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
               <span>Code / Adden</span>
+              <span id="friendRequestBadgeMobileBtn" class="hidden rounded-full bg-emerald-400 px-1.5 py-0.5 text-[10px] font-bold leading-none text-zinc-950">0</span>
             </button>
           </div>
 
@@ -565,6 +566,14 @@
           <div id="friendRequestsCard" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
             <h2 class="text-sm font-medium text-zinc-100">Anfragen</h2>
             <div id="friendRequestsList" class="mt-3 divide-y divide-zinc-800/80"></div>
+          </div>
+
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-medium text-zinc-100">Freunde</h2>
+              <span id="manageFriendsCountBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-zinc-400">0</span>
+            </div>
+            <div id="manageFriendsList" class="mt-3 divide-y divide-zinc-800/80"></div>
           </div>
         </section>
 
@@ -1503,13 +1512,21 @@
 
         var badgeDesk = document.getElementById('friendRequestBadgeDesktop');
         var badgeMob = document.getElementById('friendRequestBadgeMobile');
+        var badgeMobBtn = document.getElementById('friendRequestBadgeMobileBtn');
         if (incoming.length > 0) {
-          badgeDesk.textContent = String(incoming.length);
-          badgeDesk.classList.remove('hidden');
-          badgeMob.classList.remove('hidden');
+          if (badgeDesk) {
+            badgeDesk.textContent = String(incoming.length);
+            badgeDesk.classList.remove('hidden');
+          }
+          if (badgeMob) badgeMob.classList.remove('hidden');
+          if (badgeMobBtn) {
+            badgeMobBtn.textContent = String(incoming.length);
+            badgeMobBtn.classList.remove('hidden');
+          }
         } else {
-          badgeDesk.classList.add('hidden');
-          badgeMob.classList.add('hidden');
+          if (badgeDesk) badgeDesk.classList.add('hidden');
+          if (badgeMob) badgeMob.classList.add('hidden');
+          if (badgeMobBtn) badgeMobBtn.classList.add('hidden');
         }
 
         var reqCard = document.getElementById('friendRequestsCard');
@@ -1537,6 +1554,30 @@
           reqList.innerHTML = html;
         } else {
           reqCard.classList.add('hidden');
+        }
+
+        // Befreundete Accounts im Verwalten-Tab auflisten
+        var manageFriendsListEl = document.getElementById('manageFriendsList');
+        var manageFriendsBadgeEl = document.getElementById('manageFriendsCountBadge');
+        if (manageFriendsBadgeEl) {
+          manageFriendsBadgeEl.textContent = accepted.length + (accepted.length === 1 ? ' Freund' : ' Freunde');
+        }
+        if (manageFriendsListEl) {
+          if (!accepted.length) {
+            manageFriendsListEl.innerHTML = '<div class="py-3 text-xs text-zinc-500">Noch keine bestätigten Freunde.</div>';
+          } else {
+            manageFriendsListEl.innerHTML = accepted.map(function (f) {
+              var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
+              var p = friendProfilesMap[peerId] || { display_name: 'Freund', friend_code: '' };
+              return '<div class="flex items-center justify-between gap-3 py-2.5 text-xs">' +
+                '<div class="min-w-0">' +
+                  '<span class="font-semibold text-zinc-100">' + escapeHtml(p.display_name || 'Freund') + '</span>' +
+                  ' <span class="font-mono text-[10px] text-zinc-500">' + escapeHtml(p.friend_code || '') + '</span>' +
+                '</div>' +
+                '<button type="button" data-remove-friend="' + escapeHtml(f.id) + '" data-remove-name="' + escapeHtml(p.display_name || 'Freund') + '" class="remove-friend shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Entfernen</button>' +
+              '</div>';
+            }).join('');
+          }
         }
 
         // Gesamt-Stats & Graph über alle bestätigten Freunde
@@ -1687,6 +1728,22 @@
           showToast('Anfrage zurückgezogen');
         }
       });
+
+      var manageFriendsListClickEl = document.getElementById('manageFriendsList');
+      if (manageFriendsListClickEl) {
+        manageFriendsListClickEl.addEventListener('click', function (e) {
+          var btn = e.target.closest('.remove-friend');
+          if (!btn) return;
+          var friendshipId = btn.getAttribute('data-remove-friend');
+          var name = btn.getAttribute('data-remove-name') || 'Freund';
+          openConfirm('Freund entfernen?', name + ' wird aus deiner Freundesliste entfernt.', async function () {
+            var del = await sb.from('friendships').delete().eq('id', friendshipId);
+            if (del.error) { showToast('Fehler: ' + del.error.message); return; }
+            await loadAllData();
+            showToast('Freund entfernt');
+          });
+        });
+      }
 
       document.getElementById('friendsStatsList').addEventListener('click', function (e) {
         var row = e.target.closest('.friend-stat-row');
@@ -2529,6 +2586,8 @@
         }
       }
 
+      
+
       document.getElementById('openGroupsManageBtn').addEventListener('click', function () { switchTab('groups-manage'); });
       document.getElementById('openGroupsManageBtnMobile').addEventListener('click', function () { switchTab('groups-manage'); });
       document.getElementById('backToGroupsOverviewBtn').addEventListener('click', function () { switchTab('groups'); });
@@ -3086,7 +3145,7 @@ if (createGroupForm) {
           .sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
 
         if (!list.length) {
-          listEl.innerHTML = '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-4 text-center text-xs text-zinc-500">Noch keine Einträge in dieser Gruppe. Klicke auf <strong>+ Eintrag</strong>.</div>';
+          listEl.innerHTML = '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-4 text-center text-xs text-zinc-500"> Noch keine Einträge vorhanden</strong>.</div>';
           return;
         }
 
