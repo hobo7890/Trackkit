@@ -1298,15 +1298,19 @@
       var toastEl = document.getElementById('toast');
       var toastTimer = null;
 
-      function showToast(msg) {
+      function showToast(msg, isError) {
         toastEl.textContent = msg;
+        toastEl.classList.toggle('border-emerald-500/40', !isError);
+        toastEl.classList.toggle('text-emerald-300', !isError);
+        toastEl.classList.toggle('border-rose-500/50', Boolean(isError));
+        toastEl.classList.toggle('text-rose-300', Boolean(isError));
         toastEl.classList.remove('opacity-0', 'translate-y-2');
         toastEl.classList.add('opacity-100', 'translate-y-0');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toastEl.classList.remove('opacity-100', 'translate-y-0');
           toastEl.classList.add('opacity-0', 'translate-y-2');
-        }, 2000);
+        }, 2400);
       }
 
       // --- AUTH ---
@@ -2253,6 +2257,15 @@
         return 2.00;
       }
 
+      function clearOddsError() {
+        var oddsInp = document.getElementById('entryOdds');
+        var oddsPill = oddsInp ? oddsInp.closest('.rounded-full') : null;
+        if (oddsPill) {
+          oddsPill.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500/50');
+          oddsPill.classList.add('border-zinc-800');
+        }
+      }
+
       function getPotentialPayout() {
         var amt = parseFloat(entryAmountInput && entryAmountInput.value);
         if (isNaN(amt) || amt <= 0) return null;
@@ -2325,6 +2338,11 @@
         if (stdResWrap) stdResWrap.classList.toggle('hidden', isSports);
         if (sportsResWrap) sportsResWrap.classList.toggle('hidden', !isSports);
         if (isSports) syncSportsResultButtons();
+
+        var submitBtn = document.getElementById('submitEntryBtn');
+        if (submitBtn) {
+          submitBtn.textContent = isSports ? 'Platzieren' : 'Speichern';
+        }
       }
 
       var sportsZeroBtn = document.getElementById('sportsZeroBtn');
@@ -2377,7 +2395,10 @@
 
       entryAmountInput.addEventListener('input', syncSportsResultButtons);
       document.addEventListener('input', function (e) {
-        if (e.target && e.target.id === 'entryOdds') syncSportsResultButtons();
+        if (e.target && e.target.id === 'entryOdds') {
+          clearOddsError();
+          syncSportsResultButtons();
+        }
       });
       document.addEventListener('click', function (e) {
         if (e.target && (e.target.closest('.odds-digit-btn') || e.target.closest('#oddsClearBtn') || e.target.closest('.quick-amt'))) {
@@ -2400,7 +2421,10 @@
           var btn = e.target.closest('.odds-digit-btn');
           if (!btn) return;
           var delta = parseFloat(btn.getAttribute('data-odds-delta'));
-          if (!isNaN(delta)) addBetOddsDelta(delta);
+          if (!isNaN(delta)) {
+            addBetOddsDelta(delta);
+            clearOddsError();
+          }
         });
       }
 
@@ -2532,7 +2556,21 @@
         var rawNote = (entryNoteInput.value || '').trim();
         var oddsInp = document.getElementById('entryOdds');
         var oddsVal = parseFloat(oddsInp && oddsInp.value);
-        var hasOdds = isSportsbookLocation(selectedLocation) && !isNaN(oddsVal) && oddsVal >= 1.01;
+        var isSports = isSportsbookLocation(selectedLocation);
+        var hasOdds = isSports && !isNaN(oddsVal) && oddsVal >= 1.01;
+
+        var oddsPill = oddsInp ? oddsInp.closest('.rounded-full') : null;
+        if (isSports && !hasOdds) {
+          showToast('Bitte Quote angeben (mind. 1.01)', true);
+          if (oddsPill) {
+            oddsPill.classList.add('border-rose-500', 'ring-1', 'ring-rose-500/50');
+          }
+          return;
+        }
+        if (oddsPill) {
+          oddsPill.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500/50');
+        }
+
         var oddsSuffix = hasOdds ? ' @ ' + oddsVal.toFixed(2) : '';
         var note = isSportsbookLocation(selectedLocation)
           ? (rawNote ? selectedBetType + ' · ' + rawNote + oddsSuffix : selectedBetType + oddsSuffix)
