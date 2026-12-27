@@ -504,6 +504,34 @@
             </button>
           </div>
 
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+              <select id="friendsFriendFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none transition-colors focus:border-emerald-500">
+                <option value="all">Alle Freunde</option>
+              </select>
+              <select id="friendsTimeFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none transition-colors focus:border-emerald-500">
+                <option value="all">Alle Zeit</option>
+                <option value="month">Dieser Monat</option>
+                <option value="today">Heute</option>
+              </select>
+              <select id="friendsLocationFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none transition-colors focus:border-emerald-500">
+                <option value="all">Alle Anbieter</option>
+              </select>
+              <select id="friendsGameFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none transition-colors focus:border-emerald-500">
+                <option value="all">Alle Spiele</option>
+              </select>
+              <button type="button" id="resetFriendsFiltersBtn" title="Filter zurücksetzen" aria-label="Filter zurücksetzen"
+                class="flex h-[34px] shrink-0 items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 text-xs font-medium text-zinc-400 transition-colors hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span class="hidden sm:inline">Reset</span>
+              </button>
+            </div>
+            <div id="friendsActiveFilterBar" class="hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] text-emerald-200">
+              <span id="friendsActiveFilterSummary">Filter aktiv</span>
+              <span id="friendsActiveFilterCount" class="font-semibold tabular-nums text-emerald-300">0 Treffer</span>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
               <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen (Freunde)</p>
@@ -1534,6 +1562,164 @@
         }
       });
 
+      function getAcceptedFriendsPool() {
+        var uid = currentUser ? currentUser.id : '';
+        var accepted = friendships.filter(function (f) { return f.status === 'accepted'; });
+        var acceptedIds = accepted.map(function (f) { return f.requester_id === uid ? f.addressee_id : f.requester_id; });
+        var baseEntries = friendEntries.filter(function (x) {
+          return acceptedIds.indexOf(x.userId) !== -1 && isPrivateOrCompletedTripEntry(x);
+        });
+        return { accepted: accepted, acceptedIds: acceptedIds, entries: baseEntries };
+      }
+
+      function syncFriendsDependentFilters() {
+        var fFriend = document.getElementById('friendsFriendFilter');
+        var fTime = document.getElementById('friendsTimeFilter');
+        var fLoc = document.getElementById('friendsLocationFilter');
+        var fGame = document.getElementById('friendsGameFilter');
+        if (!fFriend || !fTime || !fLoc || !fGame) return;
+
+        var pool = getAcceptedFriendsPool();
+        var prevFriend = fFriend.value || 'all';
+        var prevTime = fTime.value || 'all';
+        var prevLoc = fLoc.value || 'all';
+        var prevGame = fGame.value || 'all';
+        var now = new Date();
+
+        // 1. Freund-Dropdown (immer alle bestätigten Freunde)
+        var friendOpts = pool.acceptedIds.map(function (peerId) {
+          var prof = friendProfilesMap[peerId] || { display_name: 'Freund' };
+          return { id: peerId, name: prof.display_name || 'Freund' };
+        }).sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
+
+        fFriend.innerHTML = '<option value="all">Alle Freunde</option>' + friendOpts.map(function (fo) {
+          return '<option value="' + escapeHtml(fo.id) + '">' + escapeHtml(fo.name) + '</option>';
+        }).join('');
+        var validFriendIds = friendOpts.map(function (fo) { return fo.id; });
+        fFriend.value = validFriendIds.indexOf(prevFriend) !== -1 ? prevFriend : 'all';
+
+        // 2. Basis nach Freund
+        var activeFriend = fFriend.value;
+        var byFriend = pool.entries.filter(function (item) {
+          return activeFriend === 'all' || item.userId === activeFriend;
+        });
+
+        // Zeit-Auswahl ggf. beibehalten
+        fTime.value = (prevTime === 'today' || prevTime === 'month') ? prevTime : 'all';
+        var activeTime = fTime.value;
+
+        // 3. Basis nach Freund + Zeit
+        var byTime = byFriend.filter(function (item) {
+          return matchesTimeFilter(item, activeTime, now);
+        });
+
+        // Anbieter-Dropdown aus Freund + Zeit
+        var locSet = {};
+        byTime.forEach(function (item) {
+          if (item.location) locSet[item.location] = true;
+        });
+        var availLocs = Object.keys(locSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+        fLoc.innerHTML = '<option value="all">Alle Anbieter</option>' + availLocs.map(function (l) {
+          return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
+        }).join('');
+        fLoc.value = availLocs.indexOf(prevLoc) !== -1 ? prevLoc : 'all';
+
+        // 4. Spiele-Dropdown aus Freund + Zeit + Anbieter
+        var activeLoc = fLoc.value;
+        var gameSet = {};
+        byTime.forEach(function (item) {
+          if (activeLoc !== 'all' && item.location !== activeLoc) return;
+          var cleanGame = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
+          if (cleanGame) gameSet[cleanGame] = true;
+        });
+        var availGames = Object.keys(gameSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+        fGame.innerHTML = '<option value="all">Alle Spiele</option>' + availGames.map(function (g) {
+          return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
+        }).join('');
+        fGame.value = availGames.indexOf(prevGame) !== -1 ? prevGame : 'all';
+      }
+
+      function getFilteredFriendsEntries() {
+        var pool = getAcceptedFriendsPool();
+        var fFriend = (document.getElementById('friendsFriendFilter') && document.getElementById('friendsFriendFilter').value) || 'all';
+        var fTime = (document.getElementById('friendsTimeFilter') && document.getElementById('friendsTimeFilter').value) || 'all';
+        var fLoc = (document.getElementById('friendsLocationFilter') && document.getElementById('friendsLocationFilter').value) || 'all';
+        var fGame = (document.getElementById('friendsGameFilter') && document.getElementById('friendsGameFilter').value) || 'all';
+        var now = new Date();
+
+        return pool.entries.filter(function (item) {
+          if (fFriend !== 'all' && item.userId !== fFriend) return false;
+          if (!matchesTimeFilter(item, fTime, now)) return false;
+          if (fLoc !== 'all' && item.location !== fLoc) return false;
+          if (fGame !== 'all') {
+            var cleanGame = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
+            if (cleanGame !== fGame) return false;
+          }
+          return true;
+        });
+      }
+
+      function syncFriendsFilterVisuals(filteredCount) {
+        var fFriend = document.getElementById('friendsFriendFilter');
+        var fTime = document.getElementById('friendsTimeFilter');
+        var fLoc = document.getElementById('friendsLocationFilter');
+        var fGame = document.getElementById('friendsGameFilter');
+        var resetBtn = document.getElementById('resetFriendsFiltersBtn');
+        var bar = document.getElementById('friendsActiveFilterBar');
+        var summaryEl = document.getElementById('friendsActiveFilterSummary');
+        var countEl = document.getElementById('friendsActiveFilterCount');
+
+        var activeParts = [];
+        [fFriend, fTime, fLoc, fGame].forEach(function (sel) {
+          if (!sel) return;
+          sel.classList.remove('active-emerald', 'border-emerald-500/60');
+          if (sel.value !== 'all' && sel.selectedOptions && sel.selectedOptions[0]) {
+            activeParts.push(sel.selectedOptions[0].textContent);
+          }
+        });
+        if (resetBtn) {
+          resetBtn.classList.remove('active-emerald', 'border-emerald-500/50', 'bg-emerald-500/15', 'text-emerald-300');
+        }
+        var hasAny = activeParts.length > 0;
+        if (bar) {
+          bar.classList.toggle('hidden', !hasAny);
+          bar.classList.toggle('flex', hasAny);
+          if (hasAny) {
+            if (summaryEl) summaryEl.textContent = 'Aktiv: ' + activeParts.join(' · ');
+            if (countEl) countEl.textContent = filteredCount + (filteredCount === 1 ? ' Treffer' : ' Treffer');
+          }
+        }
+      }
+
+      ['friendsFriendFilter', 'friendsTimeFilter', 'friendsLocationFilter'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('change', function () {
+            syncFriendsDependentFilters();
+            renderFriendsTab();
+          });
+        }
+      });
+      var fGameEl = document.getElementById('friendsGameFilter');
+      if (fGameEl) fGameEl.addEventListener('change', renderFriendsTab);
+
+      var resetFriendsBtn = document.getElementById('resetFriendsFiltersBtn');
+      if (resetFriendsBtn) {
+        resetFriendsBtn.addEventListener('click', function () {
+          var fFriend = document.getElementById('friendsFriendFilter');
+          var fTime = document.getElementById('friendsTimeFilter');
+          var fLoc = document.getElementById('friendsLocationFilter');
+          var fGame = document.getElementById('friendsGameFilter');
+          if (fFriend) fFriend.value = 'all';
+          if (fTime) fTime.value = 'all';
+          if (fLoc) fLoc.value = 'all';
+          if (fGame) fGame.value = 'all';
+          syncFriendsDependentFilters();
+          renderFriendsTab();
+          showToast('Filter zurückgesetzt');
+        });
+      }
+
       function renderFriendsTab() {
         var uid = currentUser ? currentUser.id : '';
         var incoming = friendships.filter(function (f) { return f.addressee_id === uid && f.status === 'pending'; });
@@ -1657,11 +1843,20 @@
           }
         }
 
-        // Gesamt-Stats & Graph über alle bestätigten Freunde
+        syncFriendsDependentFilters();
         var acceptedIds = accepted.map(function (f) { return f.requester_id === uid ? f.addressee_id : f.requester_id; });
-        var allAcceptedEntries = friendEntries.filter(function (x) {
-          return acceptedIds.indexOf(x.userId) !== -1 && isPrivateOrCompletedTripEntry(x);
-        });        var fDep = 0, fRes = 0, fBase = 0, fHasRes = false;
+        var allAcceptedEntries = getFilteredFriendsEntries();
+        syncFriendsFilterVisuals(allAcceptedEntries.length);
+
+        var selectedFriendId = (document.getElementById('friendsFriendFilter') && document.getElementById('friendsFriendFilter').value) || 'all';
+        var visibleAccepted = selectedFriendId === 'all'
+          ? accepted
+          : accepted.filter(function (f) {
+              var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
+              return peerId === selectedFriendId;
+            });
+
+        var fDep = 0, fRes = 0, fBase = 0, fHasRes = false;
         allAcceptedEntries.forEach(function (x) {
           fDep += Number(x.amount) || 0;
           if (x.result !== null && x.result !== undefined) {
@@ -1686,19 +1881,17 @@
         }
         renderTrendSvg('friendsTrendChart', 'friendsChartBadge', allAcceptedEntries);
 
-        document.getElementById('friendsCountBadge').textContent = accepted.length + (accepted.length === 1 ? ' Freund' : ' Freunde');
+        document.getElementById('friendsCountBadge').textContent = visibleAccepted.length + (visibleAccepted.length === 1 ? ' Freund' : ' Freunde');
         var listEl = document.getElementById('friendsStatsList');
         if (!accepted.length) {
           listEl.innerHTML = '<div class="p-6 text-center text-xs text-zinc-500">Noch keine bestätigten Freunde. Nutze oben rechts das <strong>+</strong> für deinen Code oder zum Anfragen.</div>';
           return;
         }
 
-        var friendRows = accepted.map(function (f) {
+        var friendRows = visibleAccepted.map(function (f) {
           var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
           var prof = friendProfilesMap[peerId] || { id: peerId, display_name: 'Freund', friend_code: '' };
-          var items = friendEntries.filter(function (x) {
-            return x.userId === peerId && isPrivateOrCompletedTripEntry(x);
-          });
+          var items = allAcceptedEntries.filter(function (x) { return x.userId === peerId; });
           var dep = 0, res = 0, base = 0;
           items.forEach(function (x) {
             dep += Number(x.amount) || 0;
@@ -1710,10 +1903,24 @@
           return { peerId: peerId, isMe: false, prof: prof, items: items, dep: dep, res: res, net: res - base };
         });
 
-        // Dich selbst mit deinen eigenen Einträgen in die Rangliste aufnehmen
-        if (currentUser) {
+        // Dich selbst nur bei "Alle Freunde" in der Rangliste mitführen
+        if (currentUser && selectedFriendId === 'all') {
+          var fTimeVal = (document.getElementById('friendsTimeFilter') && document.getElementById('friendsTimeFilter').value) || 'all';
+          var fLocVal = (document.getElementById('friendsLocationFilter') && document.getElementById('friendsLocationFilter').value) || 'all';
+          var fGameVal = (document.getElementById('friendsGameFilter') && document.getElementById('friendsGameFilter').value) || 'all';
+          var now = new Date();
+          var myItems = entries.filter(function (x) {
+            if (!isPrivateOrCompletedTripEntry(x)) return false;
+            if (!matchesTimeFilter(x, fTimeVal, now)) return false;
+            if (fLocVal !== 'all' && x.location !== fLocVal) return false;
+            if (fGameVal !== 'all') {
+              var cleanGame = String(x.note || '').replace(/\s*\(Split\)$/i, '').trim();
+              if (cleanGame !== fGameVal) return false;
+            }
+            return true;
+          });
           var myDep = 0, myRes = 0, myBase = 0;
-          entries.filter(isPrivateOrCompletedTripEntry).forEach(function (x) {
+          myItems.forEach(function (x) {
             myDep += Number(x.amount) || 0;
             if (x.result !== null && x.result !== undefined) {
               myRes += Number(x.result) || 0;
@@ -1728,7 +1935,7 @@
               display_name: (myProfile && myProfile.display_name) || 'Du',
               friend_code: (myProfile && myProfile.friend_code) || ''
             },
-            items: entries,
+            items: myItems,
             dep: myDep,
             res: myRes,
             net: myRes - myBase
