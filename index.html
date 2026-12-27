@@ -408,22 +408,38 @@
 
         <!-- TAB 2: VERLAUF -->
         <section id="tab-feed" class="tab-panel hidden space-y-4">
-          <div class="grid grid-cols-2 gap-2.5">
-            <select id="feedPlayerFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Spieler</option></select>
-            <select id="feedLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Anbieter</option></select>
+          <div class="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+            <select id="feedTimeFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+              <option value="all">Alle Zeit</option>
+              <option value="month">Dieser Monat</option>
+              <option value="today">Heute</option>
+            </select>
+            <select id="feedLocationFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Anbieter</option></select>
+            <select id="feedGameFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Spiele</option></select>
+            <button type="button" id="resetFeedFiltersBtn" title="Filter zurücksetzen" aria-label="Filter zurücksetzen"
+              class="flex h-[34px] shrink-0 items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 text-xs font-medium text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span class="hidden sm:inline">Reset</span>
+            </button>
           </div>
           <div id="feedList" class="space-y-2.5"></div>
         </section>
 
         <!-- TAB 3: ÜBERSICHT -->
         <section id="tab-overview" class="tab-panel hidden space-y-5">
-          <div class="grid grid-cols-2 gap-2.5">
-            <select id="statsTimeFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
-              <option value="all">Alle</option>
+          <div class="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+            <select id="statsTimeFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+              <option value="all">Alle Zeit</option>
               <option value="month">Dieser Monat</option>
               <option value="today">Heute</option>
             </select>
-            <select id="statsLocationFilter" class="w-full rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Anbieter</option></select>
+            <select id="statsLocationFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Anbieter</option></select>
+            <select id="statsGameFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Spiele</option></select>
+            <button type="button" id="resetStatsFiltersBtn" title="Filter zurücksetzen" aria-label="Filter zurücksetzen"
+              class="flex h-[34px] shrink-0 items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 text-xs font-medium text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span class="hidden sm:inline">Reset</span>
+            </button>
           </div>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
@@ -2086,25 +2102,133 @@
         if (locations.indexOf(prevS) !== -1) sLoc.value = prevS;
       }
       function syncPlayerFilter() {
-        var fPlayer = document.getElementById('feedPlayerFilter'), prev = fPlayer.value;
-        fPlayer.innerHTML = '<option value="all">Alle Spieler</option>' + players.map(function (p) { return '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>'; }).join('');
-        if (players.indexOf(prev) !== -1) fPlayer.value = prev;
+        var allGames = getAllGames().sort(function (a, b) { return a.localeCompare(b, 'de'); });
+        var gameOpts = '<option value="all">Alle Spiele</option>' + allGames.map(function (g) {
+          return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
+        }).join('');
+        var fGame = document.getElementById('feedGameFilter');
+        var sGame = document.getElementById('statsGameFilter');
+        if (fGame) {
+          var prevF = fGame.value;
+          fGame.innerHTML = gameOpts;
+          if (allGames.indexOf(prevF) !== -1) fGame.value = prevF;
+        }
+        if (sGame) {
+          var prevS = sGame.value;
+          sGame.innerHTML = gameOpts;
+          if (allGames.indexOf(prevS) !== -1) sGame.value = prevS;
+        }
       }
-      document.getElementById('feedPlayerFilter').addEventListener('change', renderFeed);
-      document.getElementById('feedLocationFilter').addEventListener('change', renderFeed);
+      function matchesTimeFilter(item, tFilter, now) {
+        if (tFilter === 'today') {
+          return new Date(item.timestamp).toDateString() === now.toDateString();
+        }
+        if (tFilter === 'month') {
+          var d = new Date(item.timestamp);
+          return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        }
+        return true;
+      }
+
+      function syncFeedDependentFilters() {
+        var fTime = document.getElementById('feedTimeFilter');
+        var fLoc = document.getElementById('feedLocationFilter');
+        var fGame = document.getElementById('feedGameFilter');
+        if (!fTime || !fLoc || !fGame) return;
+
+        var tFilter = fTime.value || 'all';
+        var prevLoc = fLoc.value || 'all';
+        var prevGame = fGame.value || 'all';
+        var now = new Date();
+
+        // 1. Einträge im gewählten Zeitraum
+        var byTime = entries.filter(function (item) {
+          return isPrivateOrCompletedTripEntry(item) && matchesTimeFilter(item, tFilter, now);
+        });
+
+        // 2. Anbieter-Dropdown aus diesen Einträgen befüllen
+        var locSet = {};
+        byTime.forEach(function (item) {
+          if (item.location) locSet[item.location] = true;
+        });
+        var availLocs = Object.keys(locSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+        fLoc.innerHTML = '<option value="all">Alle Anbieter</option>' + availLocs.map(function (l) {
+          return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
+        }).join('');
+        fLoc.value = availLocs.indexOf(prevLoc) !== -1 ? prevLoc : 'all';
+
+        // 3. Spiele-Dropdown anhand von Zeitraum + gewähltem Anbieter befüllen
+        var activeLoc = fLoc.value;
+        var gameSet = {};
+        byTime.forEach(function (item) {
+          if (activeLoc !== 'all' && item.location !== activeLoc) return;
+          var cleanGame = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
+          if (cleanGame) gameSet[cleanGame] = true;
+        });
+        var availGames = Object.keys(gameSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+        fGame.innerHTML = '<option value="all">Alle Spiele</option>' + availGames.map(function (g) {
+          return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
+        }).join('');
+        fGame.value = availGames.indexOf(prevGame) !== -1 ? prevGame : 'all';
+      }
+
+      document.getElementById('feedTimeFilter').addEventListener('change', function () {
+        syncFeedDependentFilters();
+        renderFeed();
+      });
+      document.getElementById('feedLocationFilter').addEventListener('change', function () {
+        syncFeedDependentFilters();
+        renderFeed();
+      });
+      document.getElementById('feedGameFilter').addEventListener('change', renderFeed);
+      document.getElementById('resetFeedFiltersBtn').addEventListener('click', function () {
+        var fTime = document.getElementById('feedTimeFilter');
+        var fLoc = document.getElementById('feedLocationFilter');
+        var fGame = document.getElementById('feedGameFilter');
+        if (fTime) fTime.value = 'all';
+        if (fLoc) fLoc.value = 'all';
+        if (fGame) fGame.value = 'all';
+        syncFeedDependentFilters();
+        renderFeed();
+        showToast('Filter zurückgesetzt');
+      });
       document.getElementById('statsTimeFilter').addEventListener('change', renderOverview);
       document.getElementById('statsLocationFilter').addEventListener('change', renderOverview);
+      document.getElementById('statsGameFilter').addEventListener('change', renderOverview);
+      document.getElementById('resetStatsFiltersBtn').addEventListener('click', function () {
+        var sTime = document.getElementById('statsTimeFilter');
+        var sLoc = document.getElementById('statsLocationFilter');
+        var sGame = document.getElementById('statsGameFilter');
+        if (sTime) sTime.value = 'all';
+        if (sLoc) sLoc.value = 'all';
+        if (sGame) sGame.value = 'all';
+        renderOverview();
+        showToast('Filter zurückgesetzt');
+      });
 
       function isPrivateOrCompletedTripEntry(x) {
         return !x.groupId || x.entryType === 'trip_summary';
       }
 
       function renderFeed() {
-        var pFilter = document.getElementById('feedPlayerFilter').value, lFilter = document.getElementById('feedLocationFilter').value;
+        syncFeedDependentFilters();
+        var tFilter = (document.getElementById('feedTimeFilter') && document.getElementById('feedTimeFilter').value) || 'all';
+        var lFilter = (document.getElementById('feedLocationFilter') && document.getElementById('feedLocationFilter').value) || 'all';
+        var gFilter = (document.getElementById('feedGameFilter') && document.getElementById('feedGameFilter').value) || 'all';
+        var now = new Date();
         var list = entries.filter(function (item) {
           if (!isPrivateOrCompletedTripEntry(item)) return false;
-          if (pFilter !== 'all' && item.player !== pFilter) return false;
           if (lFilter !== 'all' && item.location !== lFilter) return false;
+          if (gFilter !== 'all') {
+            var itemNote = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
+            if (itemNote !== gFilter) return false;
+          }
+          if (tFilter === 'today') {
+            if (new Date(item.timestamp).toDateString() !== now.toDateString()) return false;
+          } else if (tFilter === 'month') {
+            var d2 = new Date(item.timestamp);
+            if (d2.getMonth() !== now.getMonth() || d2.getFullYear() !== now.getFullYear()) return false;
+          }
           return true;
         });
 
@@ -2372,10 +2496,17 @@
       }
 
       function getFilteredStatsEntries() {
-        var tFilter = document.getElementById('statsTimeFilter').value, lFilter = document.getElementById('statsLocationFilter').value, now = new Date();
+        var tFilter = (document.getElementById('statsTimeFilter') && document.getElementById('statsTimeFilter').value) || 'all';
+        var lFilter = (document.getElementById('statsLocationFilter') && document.getElementById('statsLocationFilter').value) || 'all';
+        var gFilter = (document.getElementById('statsGameFilter') && document.getElementById('statsGameFilter').value) || 'all';
+        var now = new Date();
         return entries.filter(function (item) {
           if (!isPrivateOrCompletedTripEntry(item)) return false;
           if (lFilter !== 'all' && item.location !== lFilter) return false;
+          if (gFilter !== 'all') {
+            var itemNote = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
+            if (itemNote !== gFilter) return false;
+          }
           if (tFilter === 'today') return new Date(item.timestamp).toDateString() === now.toDateString();
           if (tFilter === 'month') { var d2 = new Date(item.timestamp); return d2.getMonth() === now.getMonth() && d2.getFullYear() === now.getFullYear(); }
           return true;
