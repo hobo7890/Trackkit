@@ -336,7 +336,7 @@
                       <button type="button" data-odds-delta="0.01" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+0.01</button>
                     </div>
                   </div>
-                  <button type="button" id="oddsClearBtn" class="text-[10px] text-zinc-500 hover:text-zinc-300">Leer</button>
+                  <button type="button" id="oddsClearBtn" class="text-[10px] text-zinc-500 hover:text-zinc-300">Notiz</button>
                 </div>
                 <input type="hidden" id="entryBetType" value="Einzelwette" />
                 <input id="entryNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra, Slots…" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
@@ -351,7 +351,7 @@
                   </div>
                   <button type="button" id="resultZeroBtn" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:w-auto md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5 md:text-sm md:font-semibold">0 €</button>
                 </div>
-                <div id="sportsResultButtonsWrap" class="hidden mx-auto flex w-full max-w-xs flex-col items-center gap-2 pt-1">
+                <div id="sportsResultButtonsWrap" class="hidden mx-auto flex w-full max-w-xs flex-col items-center gap-2 pt-1 md:mt-8">
                   <button type="button" id="sportsZeroBtn" class="w-full rounded-full border border-zinc-800 bg-[#0a0a0c] px-5 py-2 text-xs font-semibold text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">0 €</button>
                   <button type="button" id="sportsCashoutBtn" class="w-full rounded-full border border-zinc-800 bg-[#0a0a0c] px-5 py-2 text-xs font-semibold text-zinc-400 hover:border-amber-500/50 hover:text-amber-300">Cashout</button>
                   <button type="button" id="sportsWinBtn" class="w-full rounded-full border border-zinc-800 bg-[#0a0a0c] px-5 py-2 text-xs font-semibold tabular-nums text-emerald-300 hover:border-emerald-500/60">Gewinn: –</button>
@@ -445,6 +445,12 @@
             </select>
             <select id="feedLocationFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Anbieter</option></select>
             <select id="feedGameFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500"><option value="all">Alle Spiele</option></select>
+            <select id="feedBetFilter" class="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 py-2 text-xs text-zinc-200 outline-none focus:border-emerald-500">
+              <option value="all">Alle Wetten</option>
+              <option value="Einzelwette">Einzelwette</option>
+              <option value="Kombiwette">Kombiwette</option>
+              <option value="cashout">Nur Cashout</option>
+            </select>
             <button type="button" id="resetFeedFiltersBtn" title="Filter zurücksetzen" aria-label="Filter zurücksetzen"
               class="flex h-[34px] shrink-0 items-center gap-1.5 rounded-xl border border-zinc-800 bg-[#111115]/95 px-3 text-xs font-medium text-zinc-400 hover:border-emerald-500/50 hover:bg-emerald-500/15 hover:text-emerald-300">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
@@ -499,6 +505,10 @@
                 <p id="statResultsBase" class="mt-1 text-sm font-medium tabular-nums text-zinc-400">0,00 €</p>
               </div>
             </div>
+          </div>
+          <div id="statSportsBox" class="hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Sportwetten-Auswertung</p>
+            <div id="statSportsGrid" class="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
           </div>
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
             <div class="mb-3 flex items-center justify-between gap-2">
@@ -1160,6 +1170,50 @@
         <button type="submit" id="confirmEndTripBtn" class="rounded-xl border border-emerald-500 bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-40">
           Trip abschließen & übernehmen
         </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Cashout Modal (Sportwetten) -->
+  <div id="sportsCashoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <form id="sportsCashoutForm" class="w-full max-w-xs rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl space-y-4">
+      <div>
+        <h3 class="text-sm font-semibold text-zinc-100">Cashout speichern</h3>
+        <p class="mt-0.5 text-[11px] text-zinc-500">Betrag eingeben – die Wette wird direkt gespeichert.</p>
+      </div>
+      <div class="relative">
+        <input id="sportsCashoutInput" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z.B. 32.50" required
+          class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+        <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500">€</span>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelSportsCashoutBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Abbrechen</button>
+        <button type="submit" class="rounded-xl border border-emerald-500 bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400">Speichern</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Edit Cashout Modal (Verlauf) -->
+  <div id="editCashoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm space-y-2.5">
+      <div id="editCashoutEntryPreview" class="rounded-2xl border border-amber-500/40 bg-[#111115] p-3.5 shadow-2xl ring-1 ring-amber-500/20"></div>
+      <form id="editCashoutForm" class="w-full rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl space-y-4">
+        <div>
+          <h3 class="text-sm font-semibold text-zinc-100">Cashout bearbeiten</h3>
+          <p id="editCashoutMeta" class="mt-0.5 text-[11px] text-zinc-500">Auszahlungsbetrag nachträglich anpassen.</p>
+        </div>
+      <div class="relative">
+        <input id="editCashoutInput" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z.B. 28.00" required
+          class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none focus:border-amber-500" />
+        <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500">€</span>
+      </div>
+      <label class="flex items-center gap-2 text-xs text-zinc-300">
+        <input id="editCashoutFlag" type="checkbox" checked class="h-4 w-4 rounded border-zinc-700 bg-[#0a0a0c] accent-amber-500" />
+        <span>Als Cashout markieren</span>
+      </label>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="cancelEditCashoutBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Abbrechen</button>
+        <button type="submit" class="rounded-xl border border-amber-500 bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400">Speichern</button>
       </div>
     </form>
   </div>
@@ -2294,8 +2348,34 @@
         }
         if (betWrap) betWrap.classList.toggle('hidden', !isSports);
         if (oddsWrap) oddsWrap.classList.toggle('hidden', !isSports);
-        if (stdResWrap) stdResWrap.classList.toggle('hidden', isSports);
-        if (sportsResWrap) sportsResWrap.classList.toggle('hidden', !isSports);
+        if (stdResWrap) {
+          stdResWrap.classList.toggle('hidden', isSports);
+          stdResWrap.style.display = isSports ? 'none' : '';
+        }
+        var resultCol = sportsResWrap ? sportsResWrap.parentElement : null;
+        if (resultCol) resultCol.style.paddingTop = '';
+
+        if (sportsResWrap) {
+          sportsResWrap.classList.toggle('hidden', !isSports);
+          sportsResWrap.style.display = isSports ? 'flex' : 'none';
+          sportsResWrap.style.marginTop = '';
+
+          if (isSports && window.innerWidth >= 768 && resultCol) {
+            requestAnimationFrame(function () {
+              var oddsEl = document.getElementById('betOddsWrap');
+              var cashoutEl = document.getElementById('sportsCashoutBtn');
+              if (!oddsEl || !cashoutEl) return;
+              var o = oddsEl.getBoundingClientRect();
+              var c = cashoutEl.getBoundingClientRect();
+              if (!o.height || !c.height) return;
+              var delta = Math.round((o.top + o.height / 2) - (c.top + c.height / 2));
+              if (Math.abs(delta) > 1) {
+                var currentPad = parseFloat(resultCol.style.paddingTop) || 0;
+                resultCol.style.paddingTop = Math.max(0, currentPad + delta) + 'px';
+              }
+            });
+          }
+        }
         if (isSports) syncSportsResultButtons();
       }
 
@@ -2316,16 +2396,68 @@
         });
       }
 
+      var sportsCashoutModal = document.getElementById('sportsCashoutModal');
+      var sportsCashoutForm = document.getElementById('sportsCashoutForm');
+      var sportsCashoutInput = document.getElementById('sportsCashoutInput');
+      var cancelSportsCashoutBtn = document.getElementById('cancelSportsCashoutBtn');
+
+      function closeSportsCashoutModal() {
+        if (!sportsCashoutModal) return;
+        sportsCashoutModal.classList.add('hidden');
+        sportsCashoutModal.classList.remove('flex');
+      }
+
       if (sportsCashoutBtn) {
         sportsCashoutBtn.addEventListener('click', function () {
-          if (sportsResultMode === 'cashout') {
-            sportsResultMode = '';
-            entryResultInput.value = '';
-          } else {
-            sportsResultMode = 'cashout';
-            entryResultInput.value = '';
+          var amt = parseFloat(entryAmountInput && entryAmountInput.value);
+          if (isNaN(amt) || amt <= 0) {
+            showToast('Bitte zuerst Einsatz eingeben');
+            return;
           }
+          sportsResultMode = 'cashout';
           syncSportsResultButtons();
+          if (sportsCashoutInput) sportsCashoutInput.value = '';
+          if (sportsCashoutModal) {
+            sportsCashoutModal.classList.remove('hidden');
+            sportsCashoutModal.classList.add('flex');
+            setTimeout(function () { sportsCashoutInput && sportsCashoutInput.focus(); }, 40);
+          }
+        });
+      }
+
+      if (cancelSportsCashoutBtn) {
+        cancelSportsCashoutBtn.addEventListener('click', function () {
+          closeSportsCashoutModal();
+          sportsResultMode = '';
+          syncSportsResultButtons();
+        });
+      }
+
+      if (sportsCashoutModal) {
+        sportsCashoutModal.addEventListener('click', function (e) {
+          if (e.target === sportsCashoutModal) {
+            closeSportsCashoutModal();
+            sportsResultMode = '';
+            syncSportsResultButtons();
+          }
+        });
+      }
+
+      if (sportsCashoutForm) {
+        sportsCashoutForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var val = parseFloat(sportsCashoutInput && sportsCashoutInput.value);
+          if (isNaN(val) || val < 0) {
+            showToast('Bitte gültigen Cashout-Betrag eingeben');
+            return;
+          }
+          entryResultInput.value = String(roundCents(val).toFixed(2));
+          closeSportsCashoutModal();
+          if (typeof entryForm.requestSubmit === 'function') {
+            entryForm.requestSubmit();
+          } else {
+            entryForm.dispatchEvent(new Event('submit', { cancelable: true }));
+          }
         });
       }
 
@@ -2506,8 +2638,10 @@
         var oddsVal = parseFloat(oddsInp && oddsInp.value);
         var hasOdds = isSportsbookLocation(selectedLocation) && !isNaN(oddsVal) && oddsVal >= 1.01;
         var oddsSuffix = hasOdds ? ' @ ' + oddsVal.toFixed(2) : '';
+        var isCashoutSave = isSportsbookLocation(selectedLocation) && sportsResultMode === 'cashout';
+        var cashoutSuffix = isCashoutSave ? ' · Cashout' : '';
         var note = isSportsbookLocation(selectedLocation)
-          ? (rawNote ? selectedBetType + ' · ' + rawNote + oddsSuffix : selectedBetType + oddsSuffix)
+          ? (rawNote ? selectedBetType + ' · ' + rawNote + oddsSuffix + cashoutSuffix : selectedBetType + oddsSuffix + cashoutSuffix)
           : rawNote;
         var submitBtn = document.getElementById('submitEntryBtn');
         submitBtn.disabled = true;
@@ -2618,6 +2752,8 @@
         renderFeed();
       });
       document.getElementById('feedGameFilter').addEventListener('change', renderFeed);
+      var fBetEl = document.getElementById('feedBetFilter');
+      if (fBetEl) fBetEl.addEventListener('change', renderFeed);
       document.getElementById('resetFeedFiltersBtn').addEventListener('click', function () {
         var fTime = document.getElementById('feedTimeFilter');
         var fLoc = document.getElementById('feedLocationFilter');
@@ -2706,11 +2842,40 @@
         return !x.groupId || x.entryType === 'trip_summary';
       }
 
+      function parseSportsNote(noteStr, locationName) {
+        var raw = String(noteStr || '').replace(/\s*\(Split\)$/i, '').trim();
+        var isSports = isSportsbookLocation(locationName) || /^(Einzelwette|Kombiwette)\b/i.test(raw);
+        if (!isSports) {
+          return { isSports: false, betType: '', odds: '', isCashout: false, eventText: raw };
+        }
+        var isCashout = /\s*·\s*Cashout$/i.test(raw) || /\bcashout\b/i.test(raw);
+        var clean = raw.replace(/\s*·\s*Cashout$/i, '').trim();
+
+        var odds = '';
+        var oddsMatch = clean.match(/\s*@\s*(\d+(?:[.,]\d+)?)\s*$/);
+        if (oddsMatch) {
+          odds = oddsMatch[1].replace(',', '.');
+          clean = clean.slice(0, oddsMatch.index).trim();
+        }
+
+        var betType = '';
+        if (/^Einzelwette\b/i.test(clean)) {
+          betType = 'Einzelwette';
+          clean = clean.replace(/^Einzelwette(?:\s*·\s*)?/i, '').trim();
+        } else if (/^Kombiwette\b/i.test(clean)) {
+          betType = 'Kombiwette';
+          clean = clean.replace(/^Kombiwette(?:\s*·\s*)?/i, '').trim();
+        }
+
+        return { isSports: true, betType: betType, odds: odds, isCashout: isCashout, eventText: clean };
+      }
+
       function renderFeed() {
         syncFeedDependentFilters();
         var tFilter = (document.getElementById('feedTimeFilter') && document.getElementById('feedTimeFilter').value) || 'all';
         var lFilter = (document.getElementById('feedLocationFilter') && document.getElementById('feedLocationFilter').value) || 'all';
         var gFilter = (document.getElementById('feedGameFilter') && document.getElementById('feedGameFilter').value) || 'all';
+        var bFilter = (document.getElementById('feedBetFilter') && document.getElementById('feedBetFilter').value) || 'all';
         var now = new Date();
         var list = entries.filter(function (item) {
           if (!isPrivateOrCompletedTripEntry(item)) return false;
@@ -2718,6 +2883,12 @@
           if (gFilter !== 'all') {
             var itemNote = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
             if (itemNote !== gFilter) return false;
+          }
+          if (bFilter !== 'all') {
+            var parsed = parseSportsNote(item.note, item.location);
+            if (!parsed.isSports) return false;
+            if (bFilter === 'cashout' && !parsed.isCashout) return false;
+            if (bFilter !== 'cashout' && parsed.betType !== bFilter) return false;
           }
           if (tFilter === 'today') {
             if (new Date(item.timestamp).toDateString() !== now.toDateString()) return false;
@@ -2750,25 +2921,44 @@
           var delay = Math.min(idx * 40, 400);
           if (!grp.isSplit) {
             var item = grp.item, resHtml = '';
+            var parsedNote = parseSportsNote(item.note, item.location);
             if (item.result !== null && item.result !== undefined) {
               var diff = Number(item.result) - Number(item.amount);
               resHtml = '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(item.result) + '</span>' +
                 '<span class="text-xs font-semibold tabular-nums ' + (diff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(diff) + ')</span>';
             }
+            var sportsBadges = '';
+            if (parsedNote.isSports) {
+              if (parsedNote.betType) sportsBadges += '<span class="rounded-md border border-zinc-700/80 bg-[#0a0a0c] px-2 py-0.5 text-[10px] font-medium text-zinc-200">' + escapeHtml(parsedNote.betType) + '</span>';
+              if (parsedNote.odds) sportsBadges += '<span class="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-sky-300">@ ' + escapeHtml(parsedNote.odds) + '</span>';
+              if (parsedNote.isCashout) sportsBadges += '<span class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">Cashout</span>';
+            }
+            var noteLabel = parsedNote.isSports ? parsedNote.eventText : item.note;
+            var cashoutActionBtn = parsedNote.isSports
+              ? '<button type="button" data-edit-cashout="' + escapeHtml(item.id) + '" class="edit-cashout shrink-0 rounded-lg border ' +
+                  (parsedNote.isCashout
+                    ? 'border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                    : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-amber-500/50 hover:text-amber-300') +
+                  ' px-2.5 py-1.5 text-[11px] font-medium">' + (parsedNote.isCashout ? 'Cashout edit' : '+ Cashout') + '</button>'
+              : '';
             return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
               '<div class="min-w-0">' +
                 '<div class="flex flex-wrap items-center gap-2">' +
                   '<span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span>' +
                   '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(item.location) + '</span>' +
+                  sportsBadges +
                   '<span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span>' +
                 '</div>' +
                 '<div class="mt-1 flex flex-wrap items-center gap-3">' +
                   '<span class="text-xs font-semibold tabular-nums text-sky-400">-' + formatEur(item.amount) + '</span>' +
                   resHtml +
-                  (item.note ? '<span class="text-xs text-zinc-400">' + escapeHtml(item.note) + '</span>' : '') +
+                  (noteLabel ? '<span class="text-xs text-zinc-400">' + escapeHtml(noteLabel) + '</span>' : '') +
                 '</div>' +
               '</div>' +
-              '<button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+              '<div class="flex shrink-0 items-center gap-1.5">' +
+                cashoutActionBtn +
+                '<button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+              '</div>' +
             '</div>';
           }
 
@@ -2818,7 +3008,142 @@
         }).join('');
       }
 
+      var editingCashoutEntryId = null;
+      var editCashoutModal = document.getElementById('editCashoutModal');
+      var editCashoutForm = document.getElementById('editCashoutForm');
+      var editCashoutInput = document.getElementById('editCashoutInput');
+      var editCashoutFlag = document.getElementById('editCashoutFlag');
+      var editCashoutMeta = document.getElementById('editCashoutMeta');
+      var editCashoutEntryPreview = document.getElementById('editCashoutEntryPreview');
+
+      function renderCashoutEntryPreview(item, parsedNote) {
+        if (!editCashoutEntryPreview || !item) return;
+        var resHtml = '';
+        if (item.result !== null && item.result !== undefined) {
+          var diff = Number(item.result) - Number(item.amount);
+          resHtml =
+            '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(item.result) + '</span>' +
+            '<span class="text-xs font-semibold tabular-nums ' + (diff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(diff) + ')</span>';
+        }
+        var badges = '';
+        if (parsedNote.betType) badges += '<span class="rounded-md border border-zinc-700/80 bg-[#0a0a0c] px-2 py-0.5 text-[10px] font-medium text-zinc-200">' + escapeHtml(parsedNote.betType) + '</span>';
+        if (parsedNote.odds) badges += '<span class="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-sky-300">@ ' + escapeHtml(parsedNote.odds) + '</span>';
+        if (parsedNote.isCashout) badges += '<span class="rounded-md border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300">Cashout</span>';
+
+        editCashoutEntryPreview.innerHTML =
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span>' +
+            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(item.location) + '</span>' +
+            badges +
+            '<span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span>' +
+          '</div>' +
+          '<div class="mt-1.5 flex flex-wrap items-center gap-3">' +
+            '<span class="text-xs font-semibold tabular-nums text-sky-400">-' + formatEur(item.amount) + '</span>' +
+            resHtml +
+            (parsedNote.eventText ? '<span class="text-xs text-zinc-400">' + escapeHtml(parsedNote.eventText) + '</span>' : '') +
+          '</div>';
+      }
+
+      function closeEditCashoutModal() {
+        if (!editCashoutModal) return;
+        editCashoutModal.classList.add('hidden');
+        editCashoutModal.classList.remove('flex');
+        editingCashoutEntryId = null;
+      }
+
+      function rebuildSportsNote(item, markAsCashout) {
+        var parsed = parseSportsNote(item.note, item.location);
+        var parts = [];
+        if (parsed.betType) parts.push(parsed.betType);
+        if (parsed.eventText) parts.push(parsed.eventText);
+        var base = parts.join(' · ') || (parsed.betType || 'Einzelwette');
+        if (parsed.odds) base += ' @ ' + parsed.odds;
+        if (markAsCashout) base += ' · Cashout';
+        return base;
+      }
+
+      if (document.getElementById('cancelEditCashoutBtn')) {
+        document.getElementById('cancelEditCashoutBtn').addEventListener('click', closeEditCashoutModal);
+      }
+      if (editCashoutModal) {
+        editCashoutModal.addEventListener('click', function (e) {
+          if (e.target === editCashoutModal) closeEditCashoutModal();
+        });
+      }
+      if (editCashoutForm) {
+        editCashoutForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (!currentUser || !editingCashoutEntryId) return;
+          var item = entries.find(function (x) { return x.id === editingCashoutEntryId; });
+          if (!item) return;
+
+          var val = parseFloat(editCashoutInput && editCashoutInput.value);
+          if (isNaN(val) || val < 0) { showToast('Bitte gültigen Betrag eingeben'); return; }
+
+          var markCashout = Boolean(editCashoutFlag && editCashoutFlag.checked);
+          var newNote = rebuildSportsNote(item, markCashout);
+          var newResult = roundCents(val);
+
+          var upd = await sb.from('entries')
+            .update({ result: newResult, note: newNote })
+            .eq('id', item.id)
+            .eq('user_id', currentUser.id);
+          if (upd.error) { showToast('Fehler beim Aktualisieren'); return; }
+
+          item.result = newResult;
+          item.note = newNote;
+          closeEditCashoutModal();
+          renderFeed();
+          renderOverview();
+          showToast(markCashout ? 'Cashout aktualisiert' : 'Auszahlung aktualisiert');
+        });
+      }
+
       document.getElementById('feedList').addEventListener('click', function (e) {
+        var editBtn = e.target.closest('.edit-cashout');
+        if (editBtn) {
+          var eid = editBtn.getAttribute('data-edit-cashout');
+          var target = entries.find(function (x) { return x.id === eid; });
+          if (!target || !editCashoutModal) return;
+          var p = parseSportsNote(target.note, target.location);
+          editingCashoutEntryId = eid;
+
+          var oddsNum = parseFloat(String(p.odds || '').replace(',', '.'));
+          var stakeNum = Number(target.amount) || 0;
+          var hasValidOdds = !isNaN(oddsNum) && oddsNum > 0 && stakeNum > 0;
+          var potentialPayout = hasValidOdds ? roundCents(stakeNum * oddsNum) : null;
+
+          if (editCashoutMeta) {
+            editCashoutMeta.textContent =
+              target.location +
+              (p.eventText ? ' · ' + p.eventText : '');
+          }
+          if (editCashoutInput) {
+            editCashoutInput.placeholder = potentialPayout !== null
+              ? 'z.B. ' + potentialPayout.toFixed(2)
+              : 'z.B. 28.00';
+            if (target.result !== null && target.result !== undefined) {
+              editCashoutInput.value = Number(target.result).toFixed(2);
+            } else if (potentialPayout !== null) {
+              editCashoutInput.value = potentialPayout.toFixed(2);
+            } else {
+              editCashoutInput.value = '';
+            }
+          }
+          if (editCashoutFlag) {
+            editCashoutFlag.checked = p.isCashout || target.result !== null;
+          }
+          renderCashoutEntryPreview(target, p);
+          editCashoutModal.classList.remove('hidden');
+          editCashoutModal.classList.add('flex');
+          setTimeout(function () {
+            if (editCashoutInput) {
+              editCashoutInput.focus();
+              editCashoutInput.select();
+            }
+          }, 40);
+          return;
+        }
         var grpBtn = e.target.closest('.del-group');
         if (grpBtn) {
           var gid = grpBtn.getAttribute('data-del-group');
@@ -3043,6 +3368,43 @@
         }
       }
 
+      function renderSportsOverview(list) {
+        var box = document.getElementById('statSportsBox');
+        var grid = document.getElementById('statSportsGrid');
+        if (!box || !grid) return;
+
+        var sportsRows = [];
+        list.forEach(function (item) {
+          var p = parseSportsNote(item.note, item.location);
+          if (p.isSports) sportsRows.push({ item: item, parsed: p });
+        });
+        if (!sportsRows.length) {
+          box.classList.add('hidden');
+          grid.innerHTML = '';
+          return;
+        }
+
+        var singles = 0, combos = 0, cashouts = 0, cashoutSum = 0, oddsSum = 0, oddsCount = 0;
+        sportsRows.forEach(function (r) {
+          if (r.parsed.betType === 'Kombiwette') combos++;
+          else singles++;
+          if (r.parsed.isCashout) {
+            cashouts++;
+            cashoutSum += Number(r.item.result) || 0;
+          }
+          var o = parseFloat(r.parsed.odds);
+          if (!isNaN(o) && o > 0) { oddsSum += o; oddsCount++; }
+        });
+        var avgOdds = oddsCount ? '@ ' + (oddsSum / oddsCount).toFixed(2) : '–';
+
+        box.classList.remove('hidden');
+        grid.innerHTML =
+          '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3"><p class="text-[10px] text-zinc-500">Einzelwetten</p><p class="mt-1 text-sm font-semibold tabular-nums text-zinc-100">' + singles + '</p></div>' +
+          '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3"><p class="text-[10px] text-zinc-500">Kombiwetten</p><p class="mt-1 text-sm font-semibold tabular-nums text-zinc-100">' + combos + '</p></div>' +
+          '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3"><p class="text-[10px] text-zinc-500">Ø Quote</p><p class="mt-1 text-sm font-semibold tabular-nums text-sky-300">' + avgOdds + '</p></div>' +
+          '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3"><p class="text-[10px] text-zinc-500">Cashouts (' + cashouts + ')</p><p class="mt-1 text-sm font-semibold tabular-nums text-amber-300">' + formatEur(cashoutSum) + '</p></div>';
+      }
+
       function renderOverview() {
         syncStatsDependentFilters();
         var list = getFilteredStatsEntries(), totalDep = 0, totalRes = 0, baseDep = 0, hasRes = false;
@@ -3058,6 +3420,7 @@
           netEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
           animateNumber(netEl, net, true); animateNumber(document.getElementById('statResultsBase'), baseDep, false);
         } else { banner.classList.add('hidden'); }
+        renderSportsOverview(list);
         renderTrendSvg('groupTrendChart', 'groupChartBadge', list);
         var map = {};
         list.forEach(function (x) {
