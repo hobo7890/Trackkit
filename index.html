@@ -692,7 +692,7 @@
           <div class="flex items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-semibold text-zinc-100">Casino Trips</h2>
-              <p class="text-[11px] text-zinc-500">Wähle einen Trip aus, um Stats, Graph & Rangliste zu öffnen</p>
+              <p class="text-[11px] text-zinc-500">Wähle ein Event aus, um Stats, Graph & Rangliste zu öffnen</p>
             </div>
             <button type="button" id="openGroupsManageBtnMobile" class="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
@@ -4064,7 +4064,7 @@ if (createGroupForm) {
 
         var container = document.getElementById('groupsSelectionList');
         if (!joinedGroups.length) {
-          container.innerHTML = '<div class="col-span-full rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Gruppen vorhanden. Klicke auf das <strong>+</strong> neben Gruppen, um eine zu erstellen.</div>';
+          container.innerHTML = '<div class="col-span-full rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Casino Trips vorhanden. Klicke auf das <strong>+</strong> neben Casino Trips, um einen zu erstellen.</div>';
           return;
         }
         container.innerHTML = joinedGroups.map(function (g) {
