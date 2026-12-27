@@ -315,9 +315,28 @@
             <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
               <div class="relative space-y-2" id="noteAutocompleteWrap">
                 <label for="entryNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
-                <div id="betTypeWrap" class="hidden flex gap-2 pb-1">
+                <div id="betTypeWrap" class="hidden flex justify-center gap-2 pb-1">
                   <button type="button" data-bet-type="Einzelwette" class="bet-type-btn active-emerald rounded-full border border-zinc-800 bg-[#0a0a0c] px-3 py-1 text-[11px] font-semibold text-zinc-300">Einzelwette</button>
                   <button type="button" data-bet-type="Kombiwette" class="bet-type-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-3 py-1 text-[11px] font-semibold text-zinc-400 hover:border-zinc-600 hover:text-zinc-200">Kombiwette</button>
+                </div>
+                <div id="betOddsWrap" class="hidden flex flex-col items-center gap-1.5 py-1">
+                  <span class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Quote</span>
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" data-odds-delta="-1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−1</button>
+                      <button type="button" data-odds-delta="-0.1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−0.1</button>
+                      <button type="button" data-odds-delta="-0.01" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−0.01</button>
+                    </div>
+                    <div class="inline-flex items-center rounded-full border border-zinc-800 bg-[#0a0a0c] p-0.5">
+                      <input id="entryOdds" type="number" step="0.01" min="1.01" inputmode="decimal" placeholder="2.00" class="w-16 bg-transparent px-2.5 text-center text-xs font-semibold tabular-nums text-zinc-100 placeholder-zinc-600 outline-none" />
+                    </div>
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" data-odds-delta="1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+1</button>
+                      <button type="button" data-odds-delta="0.1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+0.1</button>
+                      <button type="button" data-odds-delta="0.01" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+0.01</button>
+                    </div>
+                  </div>
+                  <button type="button" id="oddsClearBtn" class="text-[10px] text-zinc-500 hover:text-zinc-300">Leer</button>
                 </div>
                 <input type="hidden" id="entryBetType" value="Einzelwette" />
                 <input id="entryNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra, Slots…" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
@@ -325,12 +344,17 @@
               </div>
               <div class="space-y-2">
                 <label for="entryResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ergebnis der Einzahlung</label>
-                <div class="grid grid-cols-2 gap-2.5 md:flex md:items-center md:gap-3">
+                <div id="standardResultWrap" class="grid grid-cols-2 gap-2.5 md:flex md:items-center md:gap-3">
                   <div class="relative md:flex-1">
                     <input id="entryResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="z.B. 50" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
                     <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-0">€</span>
                   </div>
                   <button type="button" id="resultZeroBtn" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:w-auto md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5 md:text-sm md:font-semibold">0 €</button>
+                </div>
+                <div id="sportsResultButtonsWrap" class="hidden mx-auto flex w-full max-w-xs flex-col items-center gap-2 pt-1">
+                  <button type="button" id="sportsZeroBtn" class="w-full rounded-full border border-zinc-800 bg-[#0a0a0c] px-5 py-2 text-xs font-semibold text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">0 €</button>
+                  <button type="button" id="sportsCashoutBtn" class="w-full rounded-full border border-zinc-800 bg-[#0a0a0c] px-5 py-2 text-xs font-semibold text-zinc-400 hover:border-amber-500/50 hover:text-amber-300">Cashout</button>
+                  <button type="button" id="sportsWinBtn" class="w-full rounded-full border border-zinc-800 bg-[#0a0a0c] px-5 py-2 text-xs font-semibold tabular-nums text-emerald-300 hover:border-emerald-500/60">Gewinn: –</button>
                 </div>
               </div>
             </div>
@@ -2220,23 +2244,144 @@
 
       var selectedBetType = 'Einzelwette';
 
+      var sportsResultMode = ''; // '' | 'zero' | 'cashout' | 'win'
+
+      function getEffectiveBetOdds() {
+        var inp = document.getElementById('entryOdds');
+        var val = parseFloat(inp && inp.value);
+        if (!isNaN(val) && val >= 1.01) return val;
+        return 2.00;
+      }
+
+      function getPotentialPayout() {
+        var amt = parseFloat(entryAmountInput && entryAmountInput.value);
+        if (isNaN(amt) || amt <= 0) return null;
+        return roundCents(amt * getEffectiveBetOdds());
+      }
+
+      function syncSportsResultButtons() {
+        var zeroBtn = document.getElementById('sportsZeroBtn');
+        var cashoutBtn = document.getElementById('sportsCashoutBtn');
+        var winBtn = document.getElementById('sportsWinBtn');
+        var payout = getPotentialPayout();
+
+        if (winBtn) {
+          winBtn.textContent = payout !== null
+            ? (currentLang === 'en' ? 'Win: ' : 'Gewinn: ') + formatEur(payout)
+            : (currentLang === 'en' ? 'Win: –' : 'Gewinn: –');
+        }
+        if (zeroBtn) zeroBtn.classList.toggle('active-red', sportsResultMode === 'zero');
+        if (cashoutBtn) cashoutBtn.classList.toggle('active-emerald', sportsResultMode === 'cashout');
+        if (winBtn) winBtn.classList.toggle('active-emerald', sportsResultMode === 'win');
+      }
+
       function syncEntryNoteFieldLabel(locName) {
         var isSports = isSportsbookLocation(locName);
         var labelEl = document.querySelector('label[for="entryNote"]');
         var inputEl = document.getElementById('entryNote');
         var betWrap = document.getElementById('betTypeWrap');
+        var oddsWrap = document.getElementById('betOddsWrap');
+        var stdResWrap = document.getElementById('standardResultWrap');
+        var sportsResWrap = document.getElementById('sportsResultButtonsWrap');
 
         if (labelEl) {
           labelEl.textContent = isSports ? 'Wette' : 'Spiel';
         }
         if (inputEl) {
           inputEl.placeholder = isSports
-            ? 'z.B. BVB Sieg, Über 2.5…'
+            ? 'Optional: z.B. Champions League, Bundesliga, WM, Fußball…'
             : (currentLang === 'en' ? 'e.g. Blackjack, Book of Ra, Slots…' : 'z.B. Blackjack, Book of Ra, Slots…');
         }
-        if (betWrap) {
-          betWrap.classList.toggle('hidden', !isSports);
+        if (betWrap) betWrap.classList.toggle('hidden', !isSports);
+        if (oddsWrap) oddsWrap.classList.toggle('hidden', !isSports);
+        if (stdResWrap) stdResWrap.classList.toggle('hidden', isSports);
+        if (sportsResWrap) sportsResWrap.classList.toggle('hidden', !isSports);
+        if (isSports) syncSportsResultButtons();
+      }
+
+      var sportsZeroBtn = document.getElementById('sportsZeroBtn');
+      var sportsCashoutBtn = document.getElementById('sportsCashoutBtn');
+      var sportsWinBtn = document.getElementById('sportsWinBtn');
+
+      if (sportsZeroBtn) {
+        sportsZeroBtn.addEventListener('click', function () {
+          if (sportsResultMode === 'zero') {
+            sportsResultMode = '';
+            entryResultInput.value = '';
+          } else {
+            sportsResultMode = 'zero';
+            entryResultInput.value = '0';
+          }
+          syncSportsResultButtons();
+        });
+      }
+
+      if (sportsCashoutBtn) {
+        sportsCashoutBtn.addEventListener('click', function () {
+          if (sportsResultMode === 'cashout') {
+            sportsResultMode = '';
+            entryResultInput.value = '';
+          } else {
+            sportsResultMode = 'cashout';
+            entryResultInput.value = '';
+          }
+          syncSportsResultButtons();
+        });
+      }
+
+      if (sportsWinBtn) {
+        sportsWinBtn.addEventListener('click', function () {
+          var payout = getPotentialPayout();
+          if (payout === null) {
+            showToast('Bitte zuerst Einsatz eingeben');
+            return;
+          }
+          if (sportsResultMode === 'win') {
+            sportsResultMode = '';
+            entryResultInput.value = '';
+          } else {
+            sportsResultMode = 'win';
+            entryResultInput.value = String(payout.toFixed(2));
+          }
+          syncSportsResultButtons();
+        });
+      }
+
+      entryAmountInput.addEventListener('input', syncSportsResultButtons);
+      document.addEventListener('input', function (e) {
+        if (e.target && e.target.id === 'entryOdds') syncSportsResultButtons();
+      });
+      document.addEventListener('click', function (e) {
+        if (e.target && (e.target.closest('.odds-digit-btn') || e.target.closest('#oddsClearBtn') || e.target.closest('.quick-amt'))) {
+          syncSportsResultButtons();
         }
+      });
+
+      function addBetOddsDelta(delta) {
+        var inp = document.getElementById('entryOdds');
+        if (!inp) return;
+        var current = parseFloat(inp.value);
+        if (isNaN(current)) current = 2.00;
+        var next = Math.max(1.01, Math.round((current + delta) * 100) / 100);
+        inp.value = next.toFixed(2);
+      }
+
+      var betOddsWrapEl = document.getElementById('betOddsWrap');
+      if (betOddsWrapEl) {
+        betOddsWrapEl.addEventListener('click', function (e) {
+          var btn = e.target.closest('.odds-digit-btn');
+          if (!btn) return;
+          var delta = parseFloat(btn.getAttribute('data-odds-delta'));
+          if (!isNaN(delta)) addBetOddsDelta(delta);
+        });
+      }
+
+      var oddsClearBtn = document.getElementById('oddsClearBtn');
+      if (oddsClearBtn) {
+        oddsClearBtn.addEventListener('click', function () {
+          var inp = document.getElementById('entryOdds');
+          if (inp) inp.value = '';
+        });
       }
 
       var betTypeWrapEl = document.getElementById('betTypeWrap');
@@ -2252,42 +2397,6 @@
           });
         });
       }
-
-      function syncSplitNoteFieldLabel(locName) {
-        var isSports = isSportsbookLocation(locName);
-        var labelEl = document.querySelector('label[for="splitNote"]');
-        var inputEl = document.getElementById('splitNote');
-        if (labelEl) labelEl.textContent = isSports ? 'Wette' : 'Spiel';
-        if (inputEl) {
-          inputEl.placeholder = isSports
-            ? 'z.B. Bundesliga, Kombi, Einzelwette…'
-            : (currentLang === 'en' ? 'e.g. Blackjack, Book of Ra…' : 'z.B. Blackjack, Book of Ra…');
-        }
-      }
-
-      var betTypeWrapEl = document.getElementById('betTypeWrap');
-      if (betTypeWrapEl) {
-        betTypeWrapEl.addEventListener('click', function (e) {
-          var btn = e.target.closest('.bet-type-btn');
-          if (!btn) return;
-          selectedBetType = btn.getAttribute('data-bet-type') || 'Einzelwette';
-          var hiddenInp = document.getElementById('entryBetType');
-          if (hiddenInp) hiddenInp.value = selectedBetType;
-          betTypeWrapEl.querySelectorAll('.bet-type-btn').forEach(function (b) {
-            b.classList.toggle('active-emerald', b === btn);
-          });
-        });
-      }
-
-        if (labelEl) {
-          labelEl.textContent = isSports ? 'Wette' : 'Spiel';
-        }
-        if (inputEl) {
-          inputEl.placeholder = isSports
-            ? 'z.B. Bundesliga, Kombi, Einzelwette…'
-            : (currentLang === 'en' ? 'e.g. Blackjack, Book of Ra, Slots…' : 'z.B. Blackjack, Book of Ra, Slots…');
-        }
-      
 
       function syncSplitNoteFieldLabel(locName) {
         var isSports = isSportsbookLocation(locName);
@@ -2393,8 +2502,12 @@
         var rawRes = entryResultInput.value.trim();
         var result = rawRes === '' ? null : parseFloat(rawRes);
         var rawNote = (entryNoteInput.value || '').trim();
+        var oddsInp = document.getElementById('entryOdds');
+        var oddsVal = parseFloat(oddsInp && oddsInp.value);
+        var hasOdds = isSportsbookLocation(selectedLocation) && !isNaN(oddsVal) && oddsVal >= 1.01;
+        var oddsSuffix = hasOdds ? ' @ ' + oddsVal.toFixed(2) : '';
         var note = isSportsbookLocation(selectedLocation)
-          ? (rawNote ? selectedBetType + ' · ' + rawNote : selectedBetType)
+          ? (rawNote ? selectedBetType + ' · ' + rawNote + oddsSuffix : selectedBetType + oddsSuffix)
           : rawNote;
         var submitBtn = document.getElementById('submitEntryBtn');
         submitBtn.disabled = true;
@@ -2411,8 +2524,9 @@
             amount: Number(res.data.amount), location: res.data.location_name, note: res.data.note || '',
             result: res.data.result !== null ? Number(res.data.result) : null, splitGroupId: res.data.split_group_id || null, timestamp: res.data.timestamp
           });
-          entryAmountInput.value = ''; entryNoteInput.value = ''; entryResultInput.value = ''; selectedAmount = null;
-          syncPresetButtons(); syncResultZeroButton(); showToast('Gespeichert');
+          entryAmountInput.value = ''; entryNoteInput.value = ''; entryResultInput.value = ''; if (oddsInp) oddsInp.value = ''; selectedAmount = null;
+          sportsResultMode = '';
+          syncPresetButtons(); syncResultZeroButton(); syncSportsResultButtons(); showToast('Gespeichert');
         } catch (err) { showToast('Fehler beim Speichern'); } finally { submitBtn.disabled = false; }
       });
 
