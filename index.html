@@ -412,20 +412,48 @@
                 <div id="splitSecondaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
               </div>
             </div>
-            <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
+            <div id="splitBottomGrid" class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
               <div class="relative space-y-2" id="splitNoteAutocompleteWrap">
                 <label for="splitNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
+                <div id="splitBetTypeWrap" class="hidden flex w-full justify-center gap-2 pb-1">
+                  <button type="button" data-split-bet-type="Einzelwette" class="split-bet-type-btn active-emerald rounded-full border border-zinc-800 bg-[#0a0a0c] px-4 py-1.5 text-xs font-semibold text-zinc-300">Einzelwette</button>
+                  <button type="button" data-split-bet-type="Kombiwette" class="split-bet-type-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-4 py-1.5 text-xs font-semibold text-zinc-400 hover:border-zinc-600 hover:text-zinc-200">Kombiwette</button>
+                </div>
+                <div id="splitBetOddsWrap" class="hidden flex w-full flex-col items-center gap-2 py-1">
+                  <span class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Quote</span>
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" data-split-odds-delta="-1" class="split-odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−1</button>
+                      <button type="button" data-split-odds-delta="-0.1" class="split-odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−0.1</button>
+                      <button type="button" data-split-odds-delta="-0.01" class="split-odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−0.01</button>
+                    </div>
+                    <div class="inline-flex items-center rounded-full border border-zinc-800 bg-[#0a0a0c] p-0.5">
+                      <input id="splitOdds" type="number" step="0.01" min="1.01" inputmode="decimal" placeholder="2.00" class="w-16 bg-transparent px-2.5 text-center text-xs font-semibold tabular-nums text-zinc-100 placeholder-zinc-600 outline-none" />
+                    </div>
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" data-split-odds-delta="1" class="split-odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+1</button>
+                      <button type="button" data-split-odds-delta="0.1" class="split-odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+0.1</button>
+                      <button type="button" data-split-odds-delta="0.01" class="split-odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+0.01</button>
+                    </div>
+                  </div>
+                  <button type="button" id="splitOddsClearBtn" class="text-[10px] text-zinc-500 hover:text-zinc-300">Informationen</button>
+                </div>
                 <input id="splitNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra…" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
                 <div id="splitGameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
               </div>
-              <div class="space-y-2">
+              <div id="splitResultSectionWrap" class="space-y-2">
                 <label for="splitTotalResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Ergebnis (optional)</label>
-                <div class="flex items-center gap-3">
+                <div id="splitStandardResultWrap" class="flex items-center gap-3">
                   <div class="relative flex-1">
                     <input id="splitTotalResult" type="number" step="0.01" min="0" inputmode="decimal" placeholder="140" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 pr-9 text-sm font-medium text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2 md:pr-6" />
                     <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-zinc-500 md:right-0">€</span>
                   </div>
                   <button type="button" id="splitResultZeroBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-4 py-2.5 text-sm font-semibold text-zinc-300 hover:border-zinc-600 md:min-w-[110px] md:rounded-full md:bg-transparent md:px-7 md:py-2.5">0 €</button>
+                </div>
+                <div id="splitSportsResultButtonsWrap" class="hidden mx-auto flex w-full max-w-xs flex-col items-center gap-2 pt-1">
+                  <button type="button" id="splitSportsZeroBtn" class="w-full rounded-full border border-zinc-800 bg-[#0a0a0c] px-5 py-2 text-xs font-semibold text-zinc-300 hover:border-rose-500/50 hover:text-rose-300">0 €</button>
+                  <button type="button" id="splitSportsCashoutBtn" class="w-full rounded-full border border-zinc-800 bg-[#0a0a0c] px-5 py-2 text-xs font-semibold text-zinc-400 hover:border-amber-500/50 hover:text-amber-300">Cashout</button>
+                  <button type="button" id="splitSportsWinBtn" class="w-full rounded-full border border-zinc-800 bg-[#0a0a0c] px-5 py-2 text-xs font-semibold tabular-nums text-emerald-300 hover:border-emerald-500/60">Gewinn: –</button>
                 </div>
               </div>
             </div>
@@ -2476,16 +2504,166 @@
         });
       }
 
+      var splitSelectedBetType = 'Einzelwette';
+      var splitSportsResultMode = ''; // '' | 'zero' | 'cashout' | 'win'
+
+      function clearSplitOddsError() {
+        var oddsInp = document.getElementById('splitOdds');
+        var oddsPill = oddsInp ? oddsInp.closest('.rounded-full') : null;
+        if (oddsPill) {
+          oddsPill.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500/50');
+          oddsPill.classList.add('border-zinc-800');
+        }
+      }
+
+      function getSplitPotentialPayout() {
+        var amt = parseFloat(document.getElementById('splitTotalAmount')?.value);
+        var oddsInp = document.getElementById('splitOdds');
+        var oddsVal = parseFloat(oddsInp && oddsInp.value);
+        var effOdds = (!isNaN(oddsVal) && oddsVal >= 1.01) ? oddsVal : 2.00;
+        if (isNaN(amt) || amt <= 0) return null;
+        return roundCents(amt * effOdds);
+      }
+
+      function syncSplitSportsResultButtons() {
+        var winBtn = document.getElementById('splitSportsWinBtn');
+        var zeroBtn = document.getElementById('splitSportsZeroBtn');
+        var cashoutBtn = document.getElementById('splitSportsCashoutBtn');
+        var payout = getSplitPotentialPayout();
+        if (winBtn) {
+          winBtn.textContent = payout !== null
+            ? (currentLang === 'en' ? 'Win: ' : 'Gewinn: ') + formatEur(payout)
+            : (currentLang === 'en' ? 'Win: –' : 'Gewinn: –');
+        }
+        if (zeroBtn) zeroBtn.classList.toggle('active-red', splitSportsResultMode === 'zero');
+        if (cashoutBtn) cashoutBtn.classList.toggle('active-emerald', splitSportsResultMode === 'cashout');
+        if (winBtn) winBtn.classList.toggle('active-emerald', splitSportsResultMode === 'win');
+      }
+
       function syncSplitNoteFieldLabel(locName) {
         var isSports = isSportsbookLocation(locName);
         var labelEl = document.querySelector('label[for="splitNote"]');
         var inputEl = document.getElementById('splitNote');
-        if (labelEl) labelEl.textContent = isSports ? 'Wette' : 'Spiel';
+        var betWrap = document.getElementById('splitBetTypeWrap');
+        var oddsWrap = document.getElementById('splitBetOddsWrap');
+        var resSec = document.getElementById('splitResultSectionWrap');
+        var stdRes = document.getElementById('splitStandardResultWrap');
+        var sportsRes = document.getElementById('splitSportsResultButtonsWrap');
+        var bottomGrid = document.getElementById('splitBottomGrid');
+        var noteWrap = document.getElementById('splitNoteAutocompleteWrap');
+        var resInp = document.getElementById('splitTotalResult');
+        var submitBtn = document.getElementById('submitSplitBtn');
+
+        if (bottomGrid) {
+          bottomGrid.classList.toggle('md:grid-cols-2', !isSports);
+          bottomGrid.classList.toggle('md:grid-cols-1', isSports);
+        }
+        if (noteWrap) {
+          noteWrap.classList.toggle('md:col-span-2', isSports);
+          noteWrap.classList.toggle('flex', isSports);
+          noteWrap.classList.toggle('flex-col', isSports);
+          noteWrap.classList.toggle('items-center', isSports);
+          noteWrap.classList.toggle('w-full', isSports);
+        }
+        if (labelEl) {
+          labelEl.textContent = isSports ? 'Wette' : 'Spiel';
+          labelEl.classList.toggle('w-full', isSports);
+          labelEl.classList.toggle('text-left', isSports);
+        }
         if (inputEl) {
           inputEl.placeholder = isSports
-            ? 'z.B. Bundesliga, Kombi, Einzelwette…'
+            ? 'Optional: z.B. Champions League, Bundesliga, WM, Fußball…'
             : (currentLang === 'en' ? 'e.g. Blackjack, Book of Ra…' : 'z.B. Blackjack, Book of Ra…');
+          inputEl.classList.toggle('text-center', isSports);
+          inputEl.classList.toggle('max-w-xl', isSports);
+          inputEl.classList.toggle('mx-auto', isSports);
         }
+        if (betWrap) betWrap.classList.toggle('hidden', !isSports);
+        if (oddsWrap) oddsWrap.classList.toggle('hidden', !isSports);
+        if (resSec) {
+          resSec.classList.toggle('hidden', isSports);
+          if (isSports && resInp) {
+            resInp.value = '';
+            splitSportsResultMode = '';
+          }
+        }
+        if (stdRes) stdRes.classList.toggle('hidden', isSports);
+        if (sportsRes) sportsRes.classList.toggle('hidden', !isSports);
+        if (isSports) syncSplitSportsResultButtons();
+        if (submitBtn) submitBtn.textContent = isSports ? 'Platzieren' : 'Split speichern';
+      }
+
+      var splitBetTypeWrapEl = document.getElementById('splitBetTypeWrap');
+      if (splitBetTypeWrapEl) {
+        splitBetTypeWrapEl.addEventListener('click', function (e) {
+          var btn = e.target.closest('.split-bet-type-btn');
+          if (!btn) return;
+          splitSelectedBetType = btn.getAttribute('data-split-bet-type') || 'Einzelwette';
+          splitBetTypeWrapEl.querySelectorAll('.split-bet-type-btn').forEach(function (b) {
+            b.classList.toggle('active-emerald', b === btn);
+          });
+        });
+      }
+
+      var splitOddsWrapEl = document.getElementById('splitBetOddsWrap');
+      if (splitOddsWrapEl) {
+        splitOddsWrapEl.addEventListener('click', function (e) {
+          var btn = e.target.closest('.split-odds-digit-btn');
+          if (!btn) return;
+          var delta = parseFloat(btn.getAttribute('data-split-odds-delta'));
+          var inp = document.getElementById('splitOdds');
+          if (isNaN(delta) || !inp) return;
+          var cur = parseFloat(inp.value);
+          if (isNaN(cur)) cur = 2.00;
+          inp.value = Math.max(1.01, Math.round((cur + delta) * 100) / 100).toFixed(2);
+          clearSplitOddsError();
+          syncSplitSportsResultButtons();
+        });
+      }
+      var splitOddsClearBtn = document.getElementById('splitOddsClearBtn');
+      if (splitOddsClearBtn) {
+        splitOddsClearBtn.addEventListener('click', function () {
+          var inp = document.getElementById('splitOdds');
+          if (inp) inp.value = '';
+          clearSplitOddsError();
+          syncSplitSportsResultButtons();
+        });
+      }
+      document.addEventListener('input', function (e) {
+        if (e.target && (e.target.id === 'splitOdds' || e.target.id === 'splitTotalAmount')) {
+          if (e.target.id === 'splitOdds') clearSplitOddsError();
+          syncSplitSportsResultButtons();
+        }
+      });
+
+      var splitSportsZeroBtn = document.getElementById('splitSportsZeroBtn');
+      var splitSportsCashoutBtn = document.getElementById('splitSportsCashoutBtn');
+      var splitSportsWinBtn = document.getElementById('splitSportsWinBtn');
+      if (splitSportsZeroBtn) {
+        splitSportsZeroBtn.addEventListener('click', function () {
+          var resInp = document.getElementById('splitTotalResult');
+          splitSportsResultMode = splitSportsResultMode === 'zero' ? '' : 'zero';
+          if (resInp) resInp.value = splitSportsResultMode === 'zero' ? '0' : '';
+          syncSplitSportsResultButtons();
+        });
+      }
+      if (splitSportsCashoutBtn) {
+        splitSportsCashoutBtn.addEventListener('click', function () {
+          var resInp = document.getElementById('splitTotalResult');
+          splitSportsResultMode = splitSportsResultMode === 'cashout' ? '' : 'cashout';
+          if (resInp) resInp.value = '';
+          syncSplitSportsResultButtons();
+        });
+      }
+      if (splitSportsWinBtn) {
+        splitSportsWinBtn.addEventListener('click', function () {
+          var payout = getSplitPotentialPayout();
+          if (payout === null) { showToast('Bitte zuerst Gesamtbetrag eingeben'); return; }
+          var resInp = document.getElementById('splitTotalResult');
+          splitSportsResultMode = splitSportsResultMode === 'win' ? '' : 'win';
+          if (resInp) resInp.value = splitSportsResultMode === 'win' ? String(payout.toFixed(2)) : '';
+          syncSplitSportsResultButtons();
+        });
       }
 
       function renderLocationButtons() {
@@ -3538,8 +3716,26 @@
         if (!currentUser || splitSelectedPlayers.length < 2 || !splitSelectedLocation) { showToast('Bitte Spieler & Anbieter wählen'); return; }
         var totalAmt = parseFloat(document.getElementById('splitTotalAmount').value);
         if (isNaN(totalAmt) || totalAmt <= 0) { showToast('Bitte Gesamtbetrag eingeben'); return; }
+        var isSplitSports = isSportsbookLocation(splitSelectedLocation);
+        var splitOddsInp = document.getElementById('splitOdds');
+        var splitOddsVal = parseFloat(splitOddsInp && splitOddsInp.value);
+        var hasSplitOdds = isSplitSports && !isNaN(splitOddsVal) && splitOddsVal >= 1.01;
+        var splitOddsPill = splitOddsInp ? splitOddsInp.closest('.rounded-full') : null;
+
+        if (isSplitSports && !hasSplitOdds) {
+          showToast('Bitte Quote angeben (mind. 1.01)', true);
+          if (splitOddsPill) splitOddsPill.classList.add('border-rose-500', 'ring-1', 'ring-rose-500/50');
+          return;
+        }
+        clearSplitOddsError();
+
         var rawRes = document.getElementById('splitTotalResult').value.trim(), totalRes = rawRes === '' ? null : parseFloat(rawRes);
-        var noteBase = (document.getElementById('splitNote').value || '').trim(), note = noteBase ? noteBase + ' (Split)' : 'Split';
+        var noteBase = (document.getElementById('splitNote').value || '').trim();
+        var oddsSuffix = hasSplitOdds ? ' @ ' + splitOddsVal.toFixed(2) : '';
+        var sportsNote = noteBase ? splitSelectedBetType + ' · ' + noteBase + oddsSuffix : splitSelectedBetType + oddsSuffix;
+        var note = isSplitSports
+          ? sportsNote + ' (Split)'
+          : (noteBase ? noteBase + ' (Split)' : 'Split');
         var ts = new Date().toISOString(), sum = splitSelectedPlayers.reduce(function (a, p) { return a + (splitShares[p] || 0); }, 0) || 1;
         var splitGroupId = 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), allocAmt = 0, allocRes = 0;
         var rows = splitSelectedPlayers.map(function (p, i) {
