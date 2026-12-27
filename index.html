@@ -622,7 +622,7 @@
               <div class="grid grid-cols-1 gap-2 sm:grid-cols-3" id="cgModeChoices">
                 <button type="button" data-cg-mode="trip_total" class="cg-mode-btn active-emerald flex flex-col rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left">
                   <span class="text-xs font-semibold text-zinc-100">A · Gesamt</span>
-                  <span class="mt-0.5 text-[10px] text-zinc-400">Budget, Reloads & Restgeld</span>
+                  <span class="mt-0.5 text-[10px] text-zinc-400">Budget, Top-up & Cashout</span>
                 </button>
                 <button type="button" data-cg-mode="sub_session" class="cg-mode-btn flex flex-col rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left">
                   <span class="text-xs font-semibold text-zinc-100">B · Besuche</span>
@@ -978,7 +978,7 @@
     <form id="groupEntryForm" class="w-full max-w-sm rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl space-y-3.5">
       <div>
         <h3 id="groupEntryModalTitle" class="text-sm font-semibold text-zinc-100">Neuer Eintrag</h3>
-        <p class="mt-0.5 text-[11px] text-zinc-500">Wird in dieser Gruppe & in deinem privaten Verlauf gespeichert.</p>
+        <p class="mt-0.5 text-[11px] text-zinc-500">Wird in dieser Gruppe gespeichert.</p>
       </div>
       <div id="geStandardFields" class="space-y-3.5">
         <div class="grid grid-cols-2 gap-2.5">
@@ -1027,7 +1027,7 @@
       <div class="space-y-2" id="gmModeChoices">
         <button type="button" data-gm-mode="trip_total" class="gm-mode-btn active-emerald flex w-full flex-col rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left">
           <span class="text-xs font-semibold text-zinc-100">A · Trip-Gesamtbudget</span>
-          <span class="mt-0.5 text-[10px] text-zinc-400">Startbudget, evtl. Reloads & Restgeld am Ende.</span>
+          <span class="mt-0.5 text-[10px] text-zinc-400">Startbudget, evtl. Top-ups & Cashout am Ende.</span>
         </button>
         <button type="button" data-gm-mode="sub_session" class="gm-mode-btn flex w-full flex-col rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left">
           <span class="text-xs font-semibold text-zinc-100">B · Besuche (Sub-Sessions)</span>
@@ -1055,7 +1055,7 @@
     <form id="endTripForm" class="w-full max-w-md rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl space-y-4">
       <div>
         <h3 id="endTripTitle" class="text-sm font-semibold text-zinc-100">Trip beenden & Bilanz sichern</h3>
-        <p class="mt-0.5 text-[11px] text-zinc-500">Alle Teilnehmer müssen ihr finales Restgeld / Ergebnis eintragen, bevor der Trip archiviert und in den Verlauf übernommen wird.</p>
+        <p class="mt-0.5 text-[11px] text-zinc-500">Alle Teilnehmer müssen ihren finalen Cashout eintragen, bevor der Trip archiviert und in den Verlauf übernommen wird.</p>
       </div>
       <div id="endTripMembersList" class="max-h-64 space-y-2.5 overflow-y-auto pr-1"></div>
       <p id="endTripStatusHint" class="text-[11px] text-amber-300"></p>
@@ -2965,8 +2965,8 @@ if (createGroupForm) {
           : '<span class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[10px] text-zinc-400">Budget: ' + formatEur(st.planned) + '</span>';
 
         var btns = st.mode === 'trip_total'
-          ? '<button type="button" data-ga="reload" class="group-action-btn rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25">+ Reload</button>' +
-            '<button type="button" data-ga="final_cash_out" class="group-action-btn rounded-xl border border-emerald-500 bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">Restgeld</button>'
+          ? '<button type="button" data-ga="reload" class="group-action-btn rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25">+ Top-up</button>' +
+            '<button type="button" data-ga="final_cash_out" class="group-action-btn rounded-xl border border-emerald-500 bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">Cashout</button>'
           : '<button type="button" data-ga="' + st.mode + '" class="group-action-btn rounded-xl border border-emerald-500 bg-emerald-500 px-3.5 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">' + (st.mode === 'sub_session' ? '+ Besuch' : '+ Spiel') + '</button>';
 
         box.innerHTML =
@@ -3007,8 +3007,8 @@ if (createGroupForm) {
           activeGroupEntryAction = actBtn.getAttribute('data-ga') || 'game_entry';
           var g = userGroups.find(function (x) { return x.id === activeGroupId; });
           var titles = {
-            reload: 'Reload / Over-Budget',
-            final_cash_out: 'Restgeld am Ende',
+            reload: 'Top-up / Over-Budget',
+            final_cash_out: 'Cashout am Ende',
             sub_session: 'Neuer Besuch',
             game_entry: 'Neues Spiel'
           };
@@ -3025,20 +3025,20 @@ if (createGroupForm) {
           singleWrap.classList.toggle('hidden', !isSingle);
 
           if (isSingle) {
-            singleLabel.textContent = activeGroupEntryAction === 'reload'
-              ? 'Reload-Betrag (€)'
-              : 'Aktuelles Restgeld (€)';
-            singleInput.min = activeGroupEntryAction === 'reload' ? '0.01' : '0';
-            singleInput.value = '';
-            if (activeGroupEntryAction === 'final_cash_out') {
-              var mRowNow = (groupMemberRowsMap[activeGroupId] || []).find(function (m) {
+          singleLabel.textContent = activeGroupEntryAction === 'reload'
+              ? 'Top-up betrag eingeben:'
+              : 'Finaler betrag eingeben:';
+                 singleInput.min = activeGroupEntryAction === 'reload' ? '0.01' : '0';
+                 singleInput.value = '';
+          if (activeGroupEntryAction === 'final_cash_out') {
+           var mRowNow = (groupMemberRowsMap[activeGroupId] || []).find(function (m) {
                 return m.user_id === currentUser.id;
-              });
-              if (mRowNow && mRowNow.final_cash_out !== null && mRowNow.final_cash_out !== undefined) {
-                singleInput.value = String(mRowNow.final_cash_out);
-              }
-            }
-          } else {
+          });
+          if (mRowNow && mRowNow.final_cash_out !== null && mRowNow.final_cash_out !== undefined) {
+          singleInput.value = String(mRowNow.final_cash_out);
+    }
+  }
+} else {
             document.getElementById('geAmount').value = '';
             document.getElementById('geResult').value = '';
             document.getElementById('geLocation').value = primaryLocations[0] || locations[0] || '';
@@ -3145,7 +3145,7 @@ if (createGroupForm) {
         // Modus A: Restgeld speichern (überschreibbar)
         if (activeGroupEntryAction === 'final_cash_out') {
           var finalVal = parseFloat(document.getElementById('geSingleAmount').value);
-          if (isNaN(finalVal) || finalVal < 0) { showToast('Bitte gültiges Restgeld eingeben'); return; }
+          if (isNaN(finalVal) || finalVal < 0) { showToast('Bitte gültige Bilanz eingeben'); return; }
           var upd = await sb.from('group_members').update({
             final_cash_out: roundCents(finalVal)
           }).eq('group_id', activeGroupId).eq('user_id', currentUser.id);
@@ -3154,14 +3154,14 @@ if (createGroupForm) {
           groupEntryModal.classList.remove('flex');
           await loadGroups();
           renderGroupDetail(activeGroupId);
-          showToast('Restgeld gespeichert');
+          showToast('Cashout gespeichert');
           return;
         }
 
         // Modus A: Reload (nur ein Betragsfeld, result: null, is_over_budget: true)
         if (activeGroupEntryAction === 'reload') {
           var reloadAmt = parseFloat(document.getElementById('geSingleAmount').value);
-          if (isNaN(reloadAmt) || reloadAmt <= 0) { showToast('Bitte Reload-Betrag eingeben'); return; }
+          if (isNaN(reloadAmt) || reloadAmt <= 0) { showToast('Bitte Betrag eingeben'); return; }
           var pNameReload = (myProfile && myProfile.display_name) || players[0] || 'Ich';
           var rRes = await sb.from('entries').insert({
             user_id: currentUser.id,
@@ -3169,7 +3169,7 @@ if (createGroupForm) {
             type: 'deposit',
             amount: roundCents(reloadAmt),
             location_name: 'Reload',
-            note: 'Reload (Over-Budget)',
+            note: 'Top-up (Over-Budget)',
             result: null,
             group_id: activeGroupId,
             entry_type: 'reload',
@@ -3197,7 +3197,7 @@ if (createGroupForm) {
           groupEntryModal.classList.add('hidden');
           groupEntryModal.classList.remove('flex');
           renderGroupDetail(activeGroupId);
-          showToast('Reload gespeichert');
+          showToast('Top-up gespeichert');
           return;
         }
 
@@ -3304,7 +3304,7 @@ if (createGroupForm) {
             '</div>' +
             '<input type="number" step="0.01" min="0" data-end-user="' + escapeHtml(m.user_id) + '" data-end-mode="' + escapeHtml(comp.mode) + '" ' +
               'value="' + escapeHtml(inputVal) + '" ' + (!isMe ? 'disabled ' : '') +
-              'placeholder="Finales Restgeld / Auszahlung (€)" ' +
+              'placeholder="Finaler Cashout (€)" ' +
               'class="end-trip-cashout w-full rounded-lg border border-zinc-800 bg-[#111115] px-3 py-1.5 text-xs text-zinc-100 outline-none focus:border-emerald-500 disabled:opacity-60" />' +
           '</div>';
         }).join('');
@@ -3343,7 +3343,7 @@ if (createGroupForm) {
           var myInput = endTripMembersList.querySelector('.end-trip-cashout[data-end-user="' + currentUser.id + '"]');
           if (myInput && myInput.getAttribute('data-end-mode') === 'trip_total') {
             var val = parseFloat(myInput.value);
-            if (isNaN(val) || val < 0) { showToast('Bitte dein finales Restgeld eintragen'); return; }
+            if (isNaN(val) || val < 0) { showToast('Bitte den finalen Cashout eintragen'); return; }
             var updRes = await sb.from('group_members')
               .update({ final_cash_out: roundCents(val) })
               .eq('group_id', activeGroupId)
