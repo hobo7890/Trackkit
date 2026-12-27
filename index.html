@@ -3025,7 +3025,10 @@
               resHtml = '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(item.result) + '</span>' +
                 '<span class="text-xs font-semibold tabular-nums ' + (diff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(diff) + ')</span>';
             }
-            var isSportsEntry = isSportsbookLocation(item.location) || /^(Einzelwette|Kombiwette)\b/i.test(String(item.note || '').trim());
+            var isSportsEntry =
+              isSportsbookLocation(item.location) ||
+              /\b(Einzelwette|Kombiwette|Cashout)\b/i.test(String(item.note || '').trim()) ||
+              /@\s*\d+(?:[.,]\d+)?/.test(String(item.note || ''));
             var settleBtn = '';
             if (isSportsEntry) {
               var hasResult = item.result !== null && item.result !== undefined;
@@ -3098,6 +3101,39 @@
             '</div>';
           }).join('');
 
+          var isSplitSports =
+            isSportsbookLocation(first.location) ||
+            /\b(Einzelwette|Kombiwette|Cashout)\b/i.test(cleanNote) ||
+            /@\s*\d+(?:[.,]\d+)?/.test(cleanNote);
+          var splitSettleBtn = '';
+          if (isSplitSports) {
+            var splitHasResult = grp.items.some(function (x) { return x.result !== null && x.result !== undefined; });
+            var splitMaxWin = getEntryPotentialWin({ amount: totalAmt, note: cleanNote });
+            var splitValidCashout = splitHasResult &&
+              totalRes > 0 &&
+              (splitMaxWin === null || totalRes < splitMaxWin);
+            var splitIsCashout = splitValidCashout && /\bCashout\b/i.test(String(first.note || ''));
+            var splitLabel = 'Wette auswerten';
+            var splitCls = 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20';
+
+            if (splitHasResult) {
+              if (splitIsCashout) {
+                splitLabel = 'Cashout';
+                splitCls = 'border-zinc-600/60 bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700/80';
+              } else if (totalRes > totalAmt) {
+                splitLabel = 'Wette gewonnen';
+                splitCls = 'border-amber-400/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25';
+              } else {
+                splitLabel = 'Wette verloren';
+                splitCls = 'border-rose-500/45 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25';
+              }
+            }
+
+            splitSettleBtn = '<button type="button" data-settle-group="' + escapeHtml(grp.id) + '" class="settle-split-bet shrink-0 rounded-lg border ' + splitCls + ' px-2.5 py-1.5 text-[11px] font-medium">' +
+              escapeHtml(splitLabel) +
+            '</button>';
+          }
+
           return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim space-y-2.5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
             '<div class="flex items-start justify-between gap-3">' +
               '<div class="min-w-0">' +
@@ -3113,7 +3149,10 @@
                   (cleanNote && cleanNote.toLowerCase() !== 'split' ? '<span class="text-xs text-zinc-400">' + escapeHtml(cleanNote) + '</span>' : '') +
                 '</div>' +
               '</div>' +
-              '<button type="button" data-del-group="' + escapeHtml(grp.id) + '" class="del-group shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+              '<div class="flex shrink-0 items-center gap-1.5">' +
+                splitSettleBtn +
+                '<button type="button" data-del-group="' + escapeHtml(grp.id) + '" class="del-group shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+              '</div>' +
             '</div>' +
             '<div class="space-y-1 border-t border-zinc-800/80 pt-2">' + membersHtml + '</div>' +
           '</div>';
@@ -3130,6 +3169,7 @@
       }
 
       var settleBetId = null;
+      var settleSplitGroupId = null;
       var settleBetModal = document.getElementById('settleBetModal');
       var settleBetForm = document.getElementById('settleBetForm');
       var settleBetAmount = document.getElementById('settleBetAmount');
@@ -3140,6 +3180,7 @@
         settleBetModal.classList.add('hidden');
         settleBetModal.classList.remove('flex');
         settleBetId = null;
+        settleSplitGroupId = null;
       }
 
       if (document.getElementById('cancelSettleBetBtn')) {
@@ -3158,8 +3199,14 @@
       if (settleBetForm) {
         settleBetForm.addEventListener('submit', async function (e) {
           e.preventDefault();
-          if (!currentUser || !settleBetId) return;
-          var target = entries.find(function (x) { return x.id === settleBetId; });
+          if (!currentUser || (!settleBetId && !settleSplitGroupId)) return;
+          var isSplitMode = Boolean(settleSplitGroupId);
+          var grpItems = isSplitMode
+            ? entries.filter(function (x) { return x.splitGroupId === settleSplitGroupId; })
+            : [];
+          var target = isSplitMode
+            ? grpItems[0]
+            : entries.find(function (x) { return x.id === settleBetId; });
           if (!target) return;
           var rawVal = settleBetAmount ? String(settleBetAmount.value || '').trim().replace(',', '.') : '';
           var val = rawVal !== '' ? parseFloat(rawVal) : NaN;
@@ -3176,28 +3223,22 @@
             showToast('Bitte gültigen Betrag eingeben', true);
             return;
           }
-          var maxWin = getEntryPotentialWin(target);
+          var checkItem = isSplitMode
+            ? {
+                amount: grpItems.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0),
+                note: String(target.note || '').replace(/\s*\(Split\)$/i, '').trim()
+              }
+            : target;
+          var maxWin = getEntryPotentialWin(checkItem);
+
           if (maxWin !== null && roundCents(val) > maxWin) {
             showToast('Betrag darf den Gewinn-Betrag (' + formatEur(maxWin) + ') nicht überschreiten', true);
             return;
           }
-          if (settleBetAmount) {
-        settleBetAmount.addEventListener('input', function () {
-          if (!settleBetId) return;
-          var target = entries.find(function (x) { return x.id === settleBetId; });
-          var maxWin = getEntryPotentialWin(target);
-          if (maxWin === null) return;
-          var raw = String(settleBetAmount.value || '').trim().replace(',', '.');
-          var num = parseFloat(raw);
-          if (!isNaN(num) && num > maxWin) {
-            settleBetAmount.value = maxWin.toFixed(2);
-          }
-        });
-      }
+
           var rounded = roundCents(val);
           var cashoutCb = document.getElementById('settleBetCashout');
           var markCashout = Boolean(cashoutCb && cashoutCb.checked);
-          var maxWin = getEntryPotentialWin(target);
 
           if (markCashout) {
             if (rounded <= 0) {
@@ -3213,20 +3254,76 @@
           var baseNote = String(target.note || '').replace(/\s*·\s*Cashout\b/gi, '').trim();
           var nextNote = markCashout ? (baseNote ? baseNote + ' · Cashout' : 'Cashout') : baseNote;
 
-          var upd = await sb.from('entries')
-            .update({ result: rounded, note: nextNote })
-            .eq('id', target.id)
-            .eq('user_id', currentUser.id);
-          if (upd.error) {
-            showToast('Fehler beim Auswerten', true);
-            return;
+          if (isSplitMode) {
+            var totalStake = grpItems.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0) || 1;
+            var allocRes = 0;
+            var splitBaseNote = String(target.note || '')
+              .replace(/\s*·\s*Cashout\b/gi, '')
+              .replace(/\s*\(Split\)$/i, '')
+              .trim();
+            var splitNextNote = markCashout
+              ? (splitBaseNote ? splitBaseNote + ' · Cashout (Split)' : 'Cashout (Split)')
+              : (splitBaseNote ? splitBaseNote + ' (Split)' : 'Split');
+
+            for (var i = 0; i < grpItems.length; i++) {
+              var entryRow = grpItems[i];
+              var isLast = i === grpItems.length - 1;
+              var partRes = isLast
+                ? roundCents(rounded - allocRes)
+                : roundCents(rounded * ((Number(entryRow.amount) || 0) / totalStake));
+              allocRes = roundCents(allocRes + partRes);
+
+              var gUpd = await sb.from('entries')
+                .update({ result: partRes, note: splitNextNote })
+                .eq('id', entryRow.id)
+                .eq('user_id', currentUser.id);
+              if (gUpd.error) {
+                showToast('Fehler beim Auswerten', true);
+                return;
+              }
+              entryRow.result = partRes;
+              entryRow.note = splitNextNote;
+            }
+          } else {
+            var upd = await sb.from('entries')
+              .update({ result: rounded, note: nextNote })
+              .eq('id', target.id)
+              .eq('user_id', currentUser.id);
+            if (upd.error) {
+              showToast('Fehler beim Auswerten', true);
+              return;
+            }
+            target.result = rounded;
+            target.note = nextNote;
           }
-          target.result = rounded;
-          target.note = nextNote;
+
           closeSettleBetModal();
           renderFeed();
           renderOverview();
           showToast('Wette ausgewertet · ' + formatEur(rounded));
+        });
+      }
+
+      if (settleBetAmount) {
+        settleBetAmount.addEventListener('input', function () {
+          var checkItem = null;
+          if (settleSplitGroupId) {
+            var grpRows = entries.filter(function (x) { return x.splitGroupId === settleSplitGroupId; });
+            if (!grpRows.length) return;
+            checkItem = {
+              amount: grpRows.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0),
+              note: String(grpRows[0].note || '').replace(/\s*\(Split\)$/i, '').trim()
+            };
+          } else if (settleBetId) {
+            checkItem = entries.find(function (x) { return x.id === settleBetId; }) || null;
+          }
+          var maxWin = getEntryPotentialWin(checkItem);
+          if (maxWin === null) return;
+          var raw = String(settleBetAmount.value || '').trim().replace(',', '.');
+          var num = parseFloat(raw);
+          if (!isNaN(num) && num > maxWin) {
+            settleBetAmount.value = maxWin.toFixed(2);
+          }
         });
       }
 
@@ -3260,6 +3357,39 @@
           if (cashoutCb) {
             cashoutCb.checked = /\bCashout\b/i.test(String(target.note || ''));
           }
+          settleBetModal.classList.remove('hidden');
+          settleBetModal.classList.add('flex');
+          setTimeout(function () { if (settleBetAmount) settleBetAmount.focus(); }, 40);
+          return;
+        }
+        var splitSettleBtn = e.target.closest('.settle-split-bet');
+        if (splitSettleBtn) {
+          var gid = splitSettleBtn.getAttribute('data-settle-group');
+          var grpItems = entries.filter(function (x) { return x.splitGroupId === gid; });
+          if (!grpItems.length || !settleBetModal) return;
+
+          settleBetId = null;
+          settleSplitGroupId = gid;
+
+          var firstItem = grpItems[0];
+          var totalStake = grpItems.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+          var hasAnyRes = grpItems.some(function (x) { return x.result !== null && x.result !== undefined; });
+          var totalResult = grpItems.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
+          var cleanNote = String(firstItem.note || '').replace(/\s*\(Split\)$/i, '').trim();
+
+          if (settleBetMeta) {
+            settleBetMeta.textContent = 'Split · ' + firstItem.location + (cleanNote ? ' · ' + cleanNote : '') + ' · Einsatz: ' + formatEur(totalStake);
+          }
+          if (settleBetAmount) {
+            var potWin = getEntryPotentialWin({ amount: totalStake, note: cleanNote });
+            settleBetAmount.placeholder = potWin !== null ? potWin.toFixed(2) : '0.00';
+            settleBetAmount.value = hasAnyRes ? totalResult.toFixed(2) : '';
+          }
+          var cashoutCb = document.getElementById('settleBetCashout');
+          if (cashoutCb) {
+            cashoutCb.checked = /\bCashout\b/i.test(String(firstItem.note || ''));
+          }
+
           settleBetModal.classList.remove('hidden');
           settleBetModal.classList.add('flex');
           setTimeout(function () { if (settleBetAmount) settleBetAmount.focus(); }, 40);
