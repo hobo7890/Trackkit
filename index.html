@@ -312,37 +312,37 @@
               <input type="hidden" id="entryLocation" />
             </div>
 
-            <div class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
+            <div id="entryBottomGrid" class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">
               <div class="relative space-y-2" id="noteAutocompleteWrap">
                 <label for="entryNote" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spiel</label>
-                <div id="betTypeWrap" class="hidden flex justify-center gap-2 pb-1">
-                  <button type="button" data-bet-type="Einzelwette" class="bet-type-btn active-emerald rounded-full border border-zinc-800 bg-[#0a0a0c] px-3 py-1 text-[11px] font-semibold text-zinc-300">Einzelwette</button>
-                  <button type="button" data-bet-type="Kombiwette" class="bet-type-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-3 py-1 text-[11px] font-semibold text-zinc-400 hover:border-zinc-600 hover:text-zinc-200">Kombiwette</button>
+                <div id="betTypeWrap" class="hidden flex w-full justify-center gap-2 pb-1">
+                  <button type="button" data-bet-type="Einzelwette" class="bet-type-btn active-emerald rounded-full border border-zinc-800 bg-[#0a0a0c] px-4 py-1.5 text-xs font-semibold text-zinc-300">Einzelwette</button>
+                  <button type="button" data-bet-type="Kombiwette" class="bet-type-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-4 py-1.5 text-xs font-semibold text-zinc-400 hover:border-zinc-600 hover:text-zinc-200">Kombiwette</button>
                 </div>
-                <div id="betOddsWrap" class="hidden flex flex-col items-center gap-1.5 py-1">
+                <div id="betOddsWrap" class="hidden flex w-full flex-col items-center gap-2 py-1">
                   <span class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Quote</span>
                   <div class="flex flex-wrap items-center justify-center gap-2">
                     <div class="inline-flex items-center gap-1">
-                      <button type="button" data-odds-delta="-1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−1</button>
-                      <button type="button" data-odds-delta="-0.1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−0.1</button>
-                      <button type="button" data-odds-delta="-0.01" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−0.01</button>
+                      <button type="button" data-odds-delta="-1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−1</button>
+                      <button type="button" data-odds-delta="-0.1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−0.1</button>
+                      <button type="button" data-odds-delta="-0.01" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">−0.01</button>
                     </div>
                     <div class="inline-flex items-center rounded-full border border-zinc-800 bg-[#0a0a0c] p-0.5">
                       <input id="entryOdds" type="number" step="0.01" min="1.01" inputmode="decimal" placeholder="2.00" class="w-16 bg-transparent px-2.5 text-center text-xs font-semibold tabular-nums text-zinc-100 placeholder-zinc-600 outline-none" />
                     </div>
                     <div class="inline-flex items-center gap-1">
-                      <button type="button" data-odds-delta="1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+1</button>
-                      <button type="button" data-odds-delta="0.1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+0.1</button>
-                      <button type="button" data-odds-delta="0.01" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2 py-1 text-[11px] font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+0.01</button>
+                      <button type="button" data-odds-delta="1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+1</button>
+                      <button type="button" data-odds-delta="0.1" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+0.1</button>
+                      <button type="button" data-odds-delta="0.01" class="odds-digit-btn rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-xs font-semibold tabular-nums text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300">+0.01</button>
                     </div>
                   </div>
-                  <button type="button" id="oddsClearBtn" class="text-[10px] text-zinc-500 hover:text-zinc-300">Leer</button>
+                  <button type="button" id="oddsClearBtn" class="text-[10px] text-zinc-500 hover:text-zinc-300">Informationen</button>
                 </div>
                 <input type="hidden" id="entryBetType" value="Einzelwette" />
                 <input id="entryNote" type="text" autocomplete="off" placeholder="z.B. Blackjack, Book of Ra, Slots…" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition-all focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0 md:py-2" />
-                <div id="gameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mt-1.5 hidden overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
+                <div id="gameSuggestionsBox" class="absolute left-0 right-0 top-full z-20 mx-auto mt-1.5 hidden max-w-xl overflow-hidden rounded-xl border border-zinc-800 bg-[#111115] shadow-2xl"></div>
               </div>
-              <div class="space-y-2">
+              <div id="resultSectionWrap" class="space-y-2">
                 <label for="entryResult" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Ergebnis der Einzahlung</label>
                 <div id="standardResultWrap" class="grid grid-cols-2 gap-2.5 md:flex md:items-center md:gap-3">
                   <div class="relative md:flex-1">
@@ -2281,19 +2281,47 @@
         var inputEl = document.getElementById('entryNote');
         var betWrap = document.getElementById('betTypeWrap');
         var oddsWrap = document.getElementById('betOddsWrap');
+        var resultSectionWrap = document.getElementById('resultSectionWrap');
         var stdResWrap = document.getElementById('standardResultWrap');
         var sportsResWrap = document.getElementById('sportsResultButtonsWrap');
 
+        var bottomGrid = document.getElementById('entryBottomGrid');
+        var noteWrap = document.getElementById('noteAutocompleteWrap');
+        if (bottomGrid) {
+          bottomGrid.classList.toggle('md:grid-cols-2', !isSports);
+          bottomGrid.classList.toggle('md:grid-cols-1', isSports);
+        }
+        if (noteWrap) {
+          noteWrap.classList.toggle('md:col-span-2', isSports);
+          noteWrap.classList.toggle('flex', isSports);
+          noteWrap.classList.toggle('flex-col', isSports);
+          noteWrap.classList.toggle('items-center', isSports);
+          noteWrap.classList.toggle('w-full', isSports);
+        }
         if (labelEl) {
           labelEl.textContent = isSports ? 'Wette' : 'Spiel';
+          labelEl.classList.toggle('w-full', isSports);
+          labelEl.classList.toggle('text-left', isSports);
+          labelEl.classList.remove('text-center');
         }
         if (inputEl) {
           inputEl.placeholder = isSports
             ? 'Optional: z.B. Champions League, Bundesliga, WM, Fußball…'
             : (currentLang === 'en' ? 'e.g. Blackjack, Book of Ra, Slots…' : 'z.B. Blackjack, Book of Ra, Slots…');
+          inputEl.classList.toggle('text-center', isSports);
+          inputEl.classList.toggle('max-w-xl', isSports);
+          inputEl.classList.toggle('mx-auto', isSports);
         }
         if (betWrap) betWrap.classList.toggle('hidden', !isSports);
         if (oddsWrap) oddsWrap.classList.toggle('hidden', !isSports);
+        if (resultSectionWrap) {
+          resultSectionWrap.classList.toggle('hidden', isSports);
+          if (isSports) {
+            entryResultInput.value = '';
+            sportsResultMode = '';
+            syncResultZeroButton();
+          }
+        }
         if (stdResWrap) stdResWrap.classList.toggle('hidden', isSports);
         if (sportsResWrap) sportsResWrap.classList.toggle('hidden', !isSports);
         if (isSports) syncSportsResultButtons();
