@@ -1216,8 +1216,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 translate-y-2 rounded-full border border-emerald-500/40 bg-[#111115] px-4 py-2 text-xs font-medium text-emerald-300 opacity-0 shadow-xl transition-all duration-200 md:left-[calc(50%+8rem)] md:top-6"></div>
-
+  <div id="toast" class="pointer-events-none fixed left-1/2 top-16 z-[70] -translate-x-1/2 translate-y-2 rounded-full border border-emerald-500/40 bg-[#111115] px-4 py-2 text-xs font-medium text-emerald-300 opacity-0 shadow-xl transition-all duration-200 md:left-[calc(50%+8rem)] md:top-6"></div>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       'use strict';
@@ -1350,14 +1349,18 @@
       var toastTimer = null;
 
       function showToast(msg) {
+        if (!toastEl) return;
         toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+        toastEl.classList.add('opacity-0', 'translate-y-2');
+        void toastEl.offsetWidth;
         toastEl.classList.remove('opacity-0', 'translate-y-2');
         toastEl.classList.add('opacity-100', 'translate-y-0');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           toastEl.classList.remove('opacity-100', 'translate-y-0');
           toastEl.classList.add('opacity-0', 'translate-y-2');
-        }, 2000);
+        }, 2600);
       }
 
       // --- AUTH ---
@@ -2640,9 +2643,9 @@
           syncSportsResultButtons();
           if (isSports) {
             var oddsText = (!isNaN(parsedOdds) && parsedOdds >= 1.01) ? ' @ ' + parsedOdds.toFixed(2) : '';
-            showToast(currentLang === 'en' ? 'Bet placed' + oddsText : 'Wette platziert' + oddsText);
+            showToast('Wette platziert · ' + formatEur(amount) + oddsText);
           } else {
-            showToast(currentLang === 'en' ? 'Saved' : 'Gespeichert');
+            showToast('Gespeichert · ' + formatEur(amount));
           }
         } catch (err) {
           showToast('Fehler beim Speichern');
@@ -2745,9 +2748,11 @@
         var fTime = document.getElementById('feedTimeFilter');
         var fLoc = document.getElementById('feedLocationFilter');
         var fGame = document.getElementById('feedGameFilter');
+        var fBet = document.getElementById('feedBetFilter');
         if (fTime) fTime.value = 'all';
         if (fLoc) fLoc.value = 'all';
         if (fGame) fGame.value = 'all';
+        if (fBet) fBet.value = 'all';
         syncFeedDependentFilters();
         renderFeed();
         showToast('Filter zurückgesetzt');
@@ -3045,8 +3050,10 @@
         if (parsed.eventText) parts.push(parsed.eventText);
         var base = parts.join(' · ') || (parsed.betType || 'Einzelwette');
         if (parsed.odds) base += ' @ ' + parsed.odds;
+        base = base.replace(/(?:\s*·\s*Cashout)+$/i, '');
         if (markAsCashout) base += ' · Cashout';
         return base;
+      
       }
 
       if (document.getElementById('cancelEditCashoutBtn')) {
