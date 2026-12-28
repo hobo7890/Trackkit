@@ -1,0 +1,34 @@
+Ja, das geht direkt in Supabase – und es ist für genau euer Setup (öffentliche GitHub-Pages-URL, aber nur 4–5 Freunde sollen reinkommen) der einfachste und sicherste Weg.
+
+Du kannst **öffentliche Registrierungen komplett abschalten** und die Accounts für dich und deine Freunde selbst anlegen (oder einladen).
+
+### So richtest du das in Supabase ein
+
+1. **Eigene Registrierung abschalten**
+* Gehe im Supabase-Dashboard auf **Authentication** → **Providers** → **Email** (bzw. unter **Sign In / Providers** / **Auth Settings**).
+* Deaktiviere **Allow new users to sign up**.
+* Ab diesem Moment kann niemand über die Login-Maske auf deiner GitHub-Pages-Seite mehr selbst ein Konto erstellen – selbst wenn er die URL kennt.
+
+
+2. **Die 4–5 Accounts für dich und deine Freunde anlegen**
+* Gehe auf **Authentication** → **Users** → **Add user**.
+* Dort hast du zwei praktische Optionen:
+* **Invite user:** Du gibst die E-Mail-Adresse deines Freundes ein. Er bekommt eine Mail mit einem Link, über den er sich selbst sein Passwort vergibt (sauberste Lösung).
+* **Create new user:** Du vergibst E-Mail + Startpasswort direkt (z. B. mit Haken bei *Auto Confirm User*), und dein Freund kann sich sofort einloggen.
+
+
+
+
+3. **Login-Maske in Trackkit kurz aufräumen (optional, aber sauber)**
+* Da Registrieren abgeschaltet ist, kannst du den Tab **„Registrieren“** in `auth.js` / `index.html` entweder einfach ausblenden oder durch einen kurzen Hinweis ersetzen (*„Privat-App – Zugang nur auf Einladung“*).
+
+
+* Falls du es nicht sofort ausblendest, passiert sicherheitstechnisch trotzdem nichts: Ein Klick auf *Konto erstellen* würde von Supabase einfach mit einer Fehlermeldung abgelehnt.
+
+
+
+### Was das für die Sicherheit bedeutet
+
+* **Quellcode öffentlich (GitHub):** Kein Problem, solange Row-Level-Security (RLS) in Supabase auf allen Tabellen aktiv ist.
+* **Website öffentlich erreichbar (GitHub Pages):** Fremde sehen maximal die leere Login-Maske, können aber weder einen Account anlegen noch Daten abfragen.
+* **Später noch jemand dazu?** Einfach wieder über **Authentication → Users → Invite user** manuell hinzufügen – dauert 10 Sekunden, ohne dass du am Code oder an der Website etwas ändern musst.
