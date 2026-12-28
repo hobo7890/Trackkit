@@ -47,6 +47,7 @@ var I18N = {
     save_split: 'Save Split',
     logout: 'Log out',
     map: {
+      'Achtung: Freunde sehen gegenseitig alle Einträge, auch private Sessions, mit Beträgen, Anbieter, Notizen und Uhrzeit.': 'Note: Friends see all of each other’s entries, including private sessions, with amounts, venue, notes and time.',
       // Navigation & Auth
       'Eintragen': 'Log Entry',
       'Verlauf': 'History',
