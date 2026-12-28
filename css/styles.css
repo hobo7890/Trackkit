@@ -7,8 +7,8 @@
       background-image: url('../monogramm_bg_trackkit.jpeg');
       background-repeat: repeat;
       background-size: 700px auto;
-      background-attachment: fixed;
-      animation: bgDrift 60s linear infinite;
+      /* background-attachment: fixed; */
+      /* animation: bgDrift 60s linear infinite; */
       color: #f4f4f5;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;

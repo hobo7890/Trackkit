@@ -94,14 +94,23 @@ document.getElementById('settingsGamesList').addEventListener('click', async fun
 });
 
 document.getElementById('dismissLocalBtn').addEventListener('click', function () { document.getElementById('localImportBanner').classList.add('hidden'); });
+// Speichert Zeilen und merkt sich, was nicht geklappt hat
+async function insertRows(table, label, failed, rows) {
+  var res = await sb.from(table).insert(rows);
+  if (res.error) { console.error(table, res.error); failed.push(label); }
+}
+
 document.getElementById('importLocalBtn').addEventListener('click', async function () {
   if (!state.currentUser) return;
   var uid = state.currentUser.id;
   var pList = safeReadLS(LS_PLAYERS, []), lList = safeReadLS(LS_LOCATIONS, []), primList = safeReadLS(LS_PRIMARY, []), gList = safeReadLS(LS_GAMES, []), eList = safeReadLS(LS_ENTRIES, []);
-  if (pList.length) await sb.from('players').insert(pList.map(function (n) { return { user_id: uid, name: n }; }));
-  if (lList.length) await sb.from('locations').insert(lList.map(function (n) { return { user_id: uid, name: n, is_primary: primList.indexOf(n) !== -1 }; }));
-  if (gList.length) await sb.from('games').insert(gList.map(function (n) { return { user_id: uid, name: n }; }));
-  if (eList.length) await sb.from('entries').insert(eList.map(function (x) { return { user_id: uid, player_name: x.player || 'Spieler', type: x.type || 'deposit', amount: roundCents(x.amount || 0), location_name: x.location || 'Anbieter', note: x.note || '', result: x.result !== null && x.result !== undefined ? roundCents(x.result) : null, split_group_id: x.splitGroupId || null, timestamp: x.timestamp || new Date().toISOString() }; }));
+  var failed = [];
+  if (pList.length) await insertRows('players', 'Spieler', failed, pList.map(function (n) { return { user_id: uid, name: n }; }));
+  if (lList.length) await insertRows('locations', 'Anbieter', failed, lList.map(function (n) { return { user_id: uid, name: n, is_primary: primList.indexOf(n) !== -1 }; }));
+  if (gList.length) await insertRows('games', 'Spiele', failed, gList.map(function (n) { return { user_id: uid, name: n }; }));
+  if (eList.length) await insertRows('entries', 'Einträge', failed, eList.map(function (x) { return { user_id: uid, player_name: x.player || 'Spieler', type: x.type || 'deposit', amount: roundCents(x.amount || 0), location_name: x.location || 'Anbieter', note: x.note || '', result: x.result !== null && x.result !== undefined ? roundCents(x.result) : null, split_group_id: x.splitGroupId || null, timestamp: x.timestamp || new Date().toISOString() }; }));
+  // Bei Fehlern bleibt der Hinweis stehen und die alten Daten bleiben im Browser
+  if (failed.length) { await loadAllData(); showToast('Nicht übernommen: ' + failed.join(', '), true); return; }
   document.getElementById('localImportBanner').classList.add('hidden');
   await loadAllData(); showToast('Alte Daten übernommen!');
 });
@@ -122,19 +131,24 @@ importBackupInput.addEventListener('change', function (e) {
       var data = JSON.parse(String(reader.result || '{}'));
       if (!Array.isArray(data.entries)) { showToast('Ungültiges Format'); return; }
       var uid = state.currentUser.id;
-      if (Array.isArray(data.players) && data.players.length) await sb.from('players').insert(data.players.map(function (n) { return { user_id: uid, name: n }; }));
-      if (Array.isArray(data.locations) && data.locations.length) await sb.from('locations').insert(data.locations.map(function (n) { return { user_id: uid, name: n, is_primary: Array.isArray(data.primaryLocations) && data.primaryLocations.indexOf(n) !== -1 }; }));
-      if (Array.isArray(data.games) && data.games.length) await sb.from('games').insert(data.games.map(function (n) { return { user_id: uid, name: n }; }));
-      await sb.from('entries').insert(data.entries.map(function (x) { return { user_id: uid, player_name: x.player || 'Spieler', type: x.type || 'deposit', amount: roundCents(x.amount || 0), location_name: x.location || 'Anbieter', note: x.note || '', result: x.result !== null && x.result !== undefined ? roundCents(x.result) : null, split_group_id: x.splitGroupId || null, timestamp: x.timestamp || new Date().toISOString() }; }));
+      var failed = [];
+      if (Array.isArray(data.players) && data.players.length) await insertRows('players', 'Spieler', failed, data.players.map(function (n) { return { user_id: uid, name: n }; }));
+      if (Array.isArray(data.locations) && data.locations.length) await insertRows('locations', 'Anbieter', failed, data.locations.map(function (n) { return { user_id: uid, name: n, is_primary: Array.isArray(data.primaryLocations) && data.primaryLocations.indexOf(n) !== -1 }; }));
+      if (Array.isArray(data.games) && data.games.length) await insertRows('games', 'Spiele', failed, data.games.map(function (n) { return { user_id: uid, name: n }; }));
+      await insertRows('entries', 'Einträge', failed, data.entries.map(function (x) { return { user_id: uid, player_name: x.player || 'Spieler', type: x.type || 'deposit', amount: roundCents(x.amount || 0), location_name: x.location || 'Anbieter', note: x.note || '', result: x.result !== null && x.result !== undefined ? roundCents(x.result) : null, split_group_id: x.splitGroupId || null, timestamp: x.timestamp || new Date().toISOString() }; }));
+      if (failed.length) { await loadAllData(); showToast('Nicht importiert: ' + failed.join(', '), true); return; }
       await loadAllData(); showToast('Backup importiert');
-    } catch (err) { showToast('Fehler beim Import'); }
+    } catch (err) { showToast('Fehler beim Import', true); }
   };
   reader.readAsText(file); importBackupInput.value = '';
 });
 document.getElementById('resetAllBtn').addEventListener('click', function () {
   openConfirm('Alle Cloud-Daten löschen?', 'Alle eigenen Einträge, Spieler, Anbieter und Spiele werden gelöscht.', async function () {
     if (!state.currentUser) return; var uid = state.currentUser.id;
-    await Promise.all([sb.from('entries').delete().eq('user_id', uid), sb.from('players').delete().eq('user_id', uid), sb.from('locations').delete().eq('user_id', uid), sb.from('games').delete().eq('user_id', uid)]);
-    await loadAllData(); showToast('Zurückgesetzt');
+    var results = await Promise.all([sb.from('entries').delete().eq('user_id', uid), sb.from('players').delete().eq('user_id', uid), sb.from('locations').delete().eq('user_id', uid), sb.from('games').delete().eq('user_id', uid)]);
+    await loadAllData(); 
+    var error = results.map(function (r) { return r.error; }).find(Boolean);
+    if (error) { console.error(error); showToast('Nicht alles gelöscht: ' + error.message, true); return; }
+    showToast('Zurückgesetzt');
   });
 });

@@ -7,7 +7,7 @@ import { sb } from './supabase.js';
 import { openConfirm } from './ui.js';
 import { roundCents, formatDateTime, escapeHtml, showToast } from './utils.js';
 
-// Diese beiden Funktionen kommen aus app.js und werden beim Start übergeben
+// Diese beiden Funktionen kommen aus main.js und werden beim Start übergeben
 let loadAllData, switchTab;
 export function initGroups(deps) {
   loadAllData = deps.loadAllData;
@@ -892,19 +892,13 @@ if (endTripForm) {
       return;
     }
 
-    var closeRes = await sb.from('groups')
-      .update({ status: 'closed' })
-      .eq('id', state.activeGroupId)
-      .eq('owner_id', state.currentUser.id);
-    if (closeRes.error) { showToast('Fehler: ' + closeRes.error.message); return; }
-
     var myMember = memberRows.find(function (m) { return m.user_id === state.currentUser.id; });
     if (myMember) {
       var myEntries = allGroupEntries.filter(function (x) { return x.userId === state.currentUser.id; });
       var st = calcMemberTripStats(myMember, myEntries);
       var myName = (state.myProfile && state.myProfile.display_name) || 'Spieler';
       var modeLabel = st.mode === 'trip_total' ? 'Modus A' : (st.mode === 'sub_session' ? 'Modus B' : 'Modus C');
-      await sb.from('entries').upsert({
+      var sumRes = await sb.from('entries').upsert({
         user_id: state.currentUser.id,
         player_name: myName,
         type: 'deposit',
@@ -917,7 +911,18 @@ if (endTripForm) {
         trip_summary_group_id: state.activeGroupId,
         timestamp: new Date().toISOString()
       }, { onConflict: 'user_id,trip_summary_group_id' });
+      if (sumRes.error) {
+        console.error(sumRes.error);
+        showToast('Trip-Bilanz nicht gespeichert: ' + sumRes.error.message, true);
+        return;
+      }
     }
+
+    var closeRes = await sb.from('groups')
+      .update({ status: 'closed' })
+      .eq('id', state.activeGroupId)
+      .eq('owner_id', state.currentUser.id);
+    if (closeRes.error) { showToast('Fehler: ' + closeRes.error.message); return; }
 
     endTripModal.classList.add('hidden');
     endTripModal.classList.remove('flex');
