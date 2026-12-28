@@ -17,5 +17,6 @@ export const state = {
   groupMemberRowsMap: {},
   myPendingGroupInvites: [],
   activeGroupId: null,
+  groupMembersMap: {}, // { groupId: [user_id, ...] } nur 'accepted'
   activeTab: 'add',
 };

@@ -1,10 +1,12 @@
 import { ensureProfile, initAuth } from './auth.js';
 import { renderTrendSvg } from './chart.js';
 import { getAllGames, matchesTimeFilter, isPrivateOrCompletedTripEntry } from './filters.js';
+import { initFriends, renderFriendsTab } from './friends.js';
 import { currentLang, currentCurrency, saveLanguage, saveCurrency, t, translateStaticTexts, getCurrencySymbol, formatEur, formatSignedEur, animateNumber } from './i18n.js';
 import { DEFAULT_GAMES, state } from './state.js';
-import { renderOverview, openStatsModal } from './stats.js';
+import { renderOverview } from './stats.js';
 import { sb } from './supabase.js';
+import { openConfirm } from './ui.js';
 import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from './utils.js';
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -25,7 +27,6 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
       var selectedLocation = '';
       var moreLocationsOpen = false;
       var inlineLocOpen = false;
-      var pendingConfirmCallback = null;
 
 
 
@@ -53,7 +54,6 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
       var inlineLocInput = document.getElementById('inlineLocInput');
       var inlineLocSaveBtn = document.getElementById('inlineLocSaveBtn');
       var gameSuggestionsBox = document.getElementById('gameSuggestionsBox');
-      var confirmModal = document.getElementById('confirmModal');
 
 
 
@@ -169,601 +169,15 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
         }
       }
 
+      initFriends({ loadAllData: loadAllData });
+
       initAuth({
         getUser: function () { return state.currentUser; },
         onSignedIn: onSignedIn,
         onSignedOut: function () { state.currentUser = null; state.myProfile = null; }
       });
 
-      // --- FRIENDS LOGIC ---
-      document.getElementById('copyFriendCodeBtn').addEventListener('click', async function () {
-        var code = ((state.myProfile && state.myProfile.friend_code) || document.getElementById('myFriendCodeDisplay').textContent || '').trim();
-        if (!code || (code.indexOf('-') === -1 && code.indexOf('TRK') === -1)) {
-          showToast('Kein Code verfügbar');
-          return;
-        }
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(code);
-            showToast('Code kopiert: ' + code);
-            return;
-          }
-        } catch (err) {}
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = code;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.top = '-9999px';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          var ok = document.execCommand('copy');
-          ta.remove();
-          showToast(ok ? 'Code kopiert: ' + code : 'Kopieren blockiert – bitte manuell markieren');
-        } catch (err2) {
-          showToast('Kopieren nicht möglich');
-        }
-      });
-
-      document.getElementById('addFriendForm').addEventListener('submit', async function (e) {
-        e.preventDefault();
-        if (!state.currentUser) return;
-        var inp = document.getElementById('friendCodeInput');
-        var code = (inp.value || '').trim().toUpperCase();
-        if (!code) return;
-
-        var btn = document.getElementById('addFriendBtn');
-        btn.disabled = true;
-        try {
-          var lookup = await sb.rpc('lookup_profile_by_friend_code', { target_code: code });
-          if (lookup.error) throw lookup.error;
-          var target = lookup.data && lookup.data[0];
-          if (!target) { showToast('Kein Account mit diesem Code gefunden'); return; }
-          if (target.id === state.currentUser.id) { showToast('Du kannst dich nicht selbst adden'); return; }
-
-          var existing = state.friendships.find(function (f) {
-            return (f.requester_id === state.currentUser.id && f.addressee_id === target.id) ||
-                   (f.requester_id === target.id && f.addressee_id === state.currentUser.id);
-          });
-          if (existing) {
-            showToast(existing.status === 'accepted' ? 'Bereits befreundet' : 'Anfrage existiert bereits');
-            return;
-          }
-
-          var ins = await sb.from('friendships').insert({
-            requester_id: state.currentUser.id,
-            addressee_id: target.id,
-            status: 'pending'
-          });
-          if (ins.error) throw ins.error;
-          inp.value = '';
-          await loadAllData();
-          showToast('Anfrage an ' + (target.display_name || code) + ' gesendet');
-        } catch (err) {
-          showToast('Anfrage fehlgeschlagen');
-        } finally {
-          btn.disabled = false;
-        }
-      });
-
-      function getAcceptedFriendsPool() {
-        var uid = state.currentUser ? state.currentUser.id : '';
-        var accepted = state.friendships.filter(function (f) { return f.status === 'accepted'; });
-        var acceptedIds = accepted.map(function (f) { return f.requester_id === uid ? f.addressee_id : f.requester_id; });
-        var baseEntries = state.friendEntries.filter(function (x) {
-          return acceptedIds.indexOf(x.userId) !== -1 && isPrivateOrCompletedTripEntry(x);
-        });
-        return { accepted: accepted, acceptedIds: acceptedIds, entries: baseEntries };
-      }
-
-      function syncFriendsDependentFilters() {
-        var fFriend = document.getElementById('friendsFriendFilter');
-        var fTime = document.getElementById('friendsTimeFilter');
-        var fLoc = document.getElementById('friendsLocationFilter');
-        var fGame = document.getElementById('friendsGameFilter');
-        if (!fFriend || !fTime || !fLoc || !fGame) return;
-
-        var pool = getAcceptedFriendsPool();
-        var prevFriend = fFriend.value || 'all';
-        var prevTime = fTime.value || 'all';
-        var prevLoc = fLoc.value || 'all';
-        var prevGame = fGame.value || 'all';
-        var now = new Date();
-
-        // 1. Freund-Dropdown (immer alle bestätigten Freunde)
-        var friendOpts = pool.acceptedIds.map(function (peerId) {
-          var prof = state.friendProfilesMap[peerId] || { display_name: 'Freund' };
-          return { id: peerId, name: prof.display_name || 'Freund' };
-        }).sort(function (a, b) { return a.name.localeCompare(b.name, 'de'); });
-
-        fFriend.innerHTML = '<option value="all">Alle Freunde</option>' + friendOpts.map(function (fo) {
-          return '<option value="' + escapeHtml(fo.id) + '">' + escapeHtml(fo.name) + '</option>';
-        }).join('');
-        var validFriendIds = friendOpts.map(function (fo) { return fo.id; });
-        fFriend.value = validFriendIds.indexOf(prevFriend) !== -1 ? prevFriend : 'all';
-
-        // 2. Basis nach Freund
-        var activeFriend = fFriend.value;
-        var byFriend = pool.entries.filter(function (item) {
-          return activeFriend === 'all' || item.userId === activeFriend;
-        });
-
-        // Zeit-Auswahl ggf. beibehalten
-        fTime.value = (prevTime === 'today' || prevTime === 'month') ? prevTime : 'all';
-        var activeTime = fTime.value;
-
-        // 3. Basis nach Freund + Zeit
-        var byTime = byFriend.filter(function (item) {
-          return matchesTimeFilter(item, activeTime, now);
-        });
-
-        // Anbieter-Dropdown aus Freund + Zeit
-        var locSet = {};
-        byTime.forEach(function (item) {
-          if (item.location) locSet[item.location] = true;
-        });
-        var availLocs = Object.keys(locSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
-        fLoc.innerHTML = '<option value="all">Alle Anbieter</option>' + availLocs.map(function (l) {
-          return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
-        }).join('');
-        fLoc.value = availLocs.indexOf(prevLoc) !== -1 ? prevLoc : 'all';
-
-        // 4. Spiele-Dropdown aus Freund + Zeit + Anbieter
-        var activeLoc = fLoc.value;
-        var gameSet = {};
-        byTime.forEach(function (item) {
-          if (activeLoc !== 'all' && item.location !== activeLoc) return;
-          var cleanGame = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
-          if (cleanGame) gameSet[cleanGame] = true;
-        });
-        var availGames = Object.keys(gameSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
-        fGame.innerHTML = '<option value="all">Alle Spiele</option>' + availGames.map(function (g) {
-          return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
-        }).join('');
-        fGame.value = availGames.indexOf(prevGame) !== -1 ? prevGame : 'all';
-      }
-
-      function getFilteredFriendsEntries() {
-        var pool = getAcceptedFriendsPool();
-        var fFriend = (document.getElementById('friendsFriendFilter') && document.getElementById('friendsFriendFilter').value) || 'all';
-        var fTime = (document.getElementById('friendsTimeFilter') && document.getElementById('friendsTimeFilter').value) || 'all';
-        var fLoc = (document.getElementById('friendsLocationFilter') && document.getElementById('friendsLocationFilter').value) || 'all';
-        var fGame = (document.getElementById('friendsGameFilter') && document.getElementById('friendsGameFilter').value) || 'all';
-        var now = new Date();
-
-        return pool.entries.filter(function (item) {
-          if (fFriend !== 'all' && item.userId !== fFriend) return false;
-          if (!matchesTimeFilter(item, fTime, now)) return false;
-          if (fLoc !== 'all' && item.location !== fLoc) return false;
-          if (fGame !== 'all') {
-            var cleanGame = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
-            if (cleanGame !== fGame) return false;
-          }
-          return true;
-        });
-      }
-
-      function syncFriendsFilterVisuals(filteredCount) {
-        var fFriend = document.getElementById('friendsFriendFilter');
-        var fTime = document.getElementById('friendsTimeFilter');
-        var fLoc = document.getElementById('friendsLocationFilter');
-        var fGame = document.getElementById('friendsGameFilter');
-        var resetBtn = document.getElementById('resetFriendsFiltersBtn');
-        var bar = document.getElementById('friendsActiveFilterBar');
-        var summaryEl = document.getElementById('friendsActiveFilterSummary');
-        var countEl = document.getElementById('friendsActiveFilterCount');
-
-        var activeParts = [];
-        [fFriend, fTime, fLoc, fGame].forEach(function (sel) {
-          if (!sel) return;
-          sel.classList.remove('active-emerald', 'border-emerald-500/60');
-          if (sel.value !== 'all' && sel.selectedOptions && sel.selectedOptions[0]) {
-            activeParts.push(sel.selectedOptions[0].textContent);
-          }
-        });
-        if (resetBtn) {
-          resetBtn.classList.remove('active-emerald', 'border-emerald-500/50', 'bg-emerald-500/15', 'text-emerald-300');
-        }
-        var hasAny = activeParts.length > 0;
-        if (bar) {
-          bar.classList.toggle('hidden', !hasAny);
-          bar.classList.toggle('flex', hasAny);
-          if (hasAny) {
-            if (summaryEl) summaryEl.textContent = 'Aktiv: ' + activeParts.join(' · ');
-            if (countEl) countEl.textContent = filteredCount + (filteredCount === 1 ? ' Treffer' : ' Treffer');
-          }
-        }
-      }
-
-      ['friendsFriendFilter', 'friendsTimeFilter', 'friendsLocationFilter'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('change', function () {
-            syncFriendsDependentFilters();
-            renderFriendsTab();
-          });
-        }
-      });
-      var fGameEl = document.getElementById('friendsGameFilter');
-      if (fGameEl) fGameEl.addEventListener('change', renderFriendsTab);
-
-      var resetFriendsBtn = document.getElementById('resetFriendsFiltersBtn');
-      if (resetFriendsBtn) {
-        resetFriendsBtn.addEventListener('click', function () {
-          var fFriend = document.getElementById('friendsFriendFilter');
-          var fTime = document.getElementById('friendsTimeFilter');
-          var fLoc = document.getElementById('friendsLocationFilter');
-          var fGame = document.getElementById('friendsGameFilter');
-          if (fFriend) fFriend.value = 'all';
-          if (fTime) fTime.value = 'all';
-          if (fLoc) fLoc.value = 'all';
-          if (fGame) fGame.value = 'all';
-          syncFriendsDependentFilters();
-          renderFriendsTab();
-          showToast('Filter zurückgesetzt');
-        });
-      }
-
-      function renderFriendsTab() {
-        var uid = state.currentUser ? state.currentUser.id : '';
-        var incoming = state.friendships.filter(function (f) { return f.addressee_id === uid && f.status === 'pending'; });
-        var outgoing = state.friendships.filter(function (f) { return f.requester_id === uid && f.status === 'pending'; });
-        var accepted = state.friendships.filter(function (f) { return f.status === 'accepted'; });
-
-        var badgeDesk = document.getElementById('friendRequestBadgeDesktop');
-        var badgeMob = document.getElementById('friendRequestBadgeMobile');
-        var badgeMobBtn = document.getElementById('friendRequestBadgeMobileBtn');
-        if (incoming.length > 0) {
-          if (badgeDesk) {
-            badgeDesk.textContent = String(incoming.length);
-            badgeDesk.classList.remove('hidden');
-          }
-          if (badgeMob) badgeMob.classList.remove('hidden');
-          if (badgeMobBtn) {
-            badgeMobBtn.textContent = String(incoming.length);
-            badgeMobBtn.classList.remove('hidden');
-          }
-        } else {
-          if (badgeDesk) badgeDesk.classList.add('hidden');
-          if (badgeMob) badgeMob.classList.add('hidden');
-          if (badgeMobBtn) badgeMobBtn.classList.add('hidden');
-        }
-
-        var reqCard = document.getElementById('friendRequestsCard');
-        var reqList = document.getElementById('friendRequestsList');
-        if (incoming.length || outgoing.length) {
-          reqCard.classList.remove('hidden');
-          var html = '';
-          incoming.forEach(function (f) {
-            var p = state.friendProfilesMap[f.requester_id] || {};
-            html += '<div class="flex items-center justify-between gap-3 py-2.5 text-xs">' +
-              '<div><span class="font-semibold text-zinc-100">' + escapeHtml(p.display_name || 'User') + '</span> <span class="font-mono text-[10px] text-zinc-500">' + escapeHtml(p.friend_code || '') + '</span> <span class="ml-1 text-emerald-400">· Eingehend</span></div>' +
-              '<div class="flex gap-2">' +
-                '<button type="button" data-accept-friend="' + f.id + '" class="accept-friend rounded-lg border border-emerald-500 bg-emerald-500/20 px-3 py-1 font-semibold text-emerald-300 hover:bg-emerald-500/30">Annehmen</button>' +
-                '<button type="button" data-decline-friend="' + f.id + '" class="decline-friend rounded-lg border border-zinc-700 bg-[#0a0a0c] px-3 py-1 text-zinc-400 hover:text-rose-300">Ablehnen</button>' +
-              '</div>' +
-            '</div>';
-          });
-          outgoing.forEach(function (f) {
-            var p = state.friendProfilesMap[f.addressee_id] || {};
-            html += '<div class="flex items-center justify-between gap-3 py-2.5 text-xs">' +
-              '<div><span class="font-semibold text-zinc-200">' + escapeHtml(p.display_name || 'User') + '</span> <span class="font-mono text-[10px] text-zinc-500">' + escapeHtml(p.friend_code || '') + '</span> <span class="ml-1 text-zinc-500">· Ausstehend</span></div>' +
-              '<button type="button" data-cancel-friend="' + f.id + '" class="cancel-friend rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1 text-[11px] text-zinc-400 hover:text-rose-300">Zurückziehen</button>' +
-            '</div>';
-          });
-          reqList.innerHTML = html;
-        } else {
-          reqCard.classList.add('hidden');
-        }
-
-        // Befreundete Accounts im Verwalten-Tab auflisten (Variante 1: Inset-Cards + Avatar + Code-Chip)
-        var manageFriendsListEl = document.getElementById('manageFriendsList');
-        var manageFriendsBadgeEl = document.getElementById('manageFriendsCountBadge');
-        if (manageFriendsBadgeEl) {
-          manageFriendsBadgeEl.textContent = accepted.length + (accepted.length === 1 ? ' Freund' : ' Freunde');
-        }
-        if (manageFriendsListEl) {
-          if (!accepted.length) {
-            manageFriendsListEl.innerHTML = '<div class="rounded-xl border border-zinc-800/80 bg-[#0a0a0c]/75 p-4 text-center text-xs text-zinc-500">Noch keine bestätigten Freunde.</div>';
-          } else {
-            var nowMs = Date.now();
-            manageFriendsListEl.innerHTML = accepted.map(function (f) {
-              var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
-              var p = state.friendProfilesMap[peerId] || { display_name: 'Freund', friend_code: '' };
-              var rawName = (p.display_name || 'Freund').trim();
-              var initials = rawName.slice(0, 2).toUpperCase();
-
-              var sharedTripIds = {};
-              (state.userGroups || []).forEach(function (g) {
-                var mIds = groupMembersMap[g.id] || [];
-                if (mIds.indexOf(uid) !== -1 && mIds.indexOf(peerId) !== -1) {
-                  sharedTripIds[g.id] = true;
-                }
-              });
-              var tripCount = Object.keys(sharedTripIds).length;
-
-              var peerItems = state.friendEntries.filter(function (x) { return x.userId === peerId; });
-              var latestTs = 0;
-              peerItems.forEach(function (x) {
-                var t = new Date(x.timestamp).getTime();
-                if (!isNaN(t) && t > latestTs) latestTs = t;
-              });
-
-              var lastActiveText = 'noch keine Aktivität';
-              var isRecent = false;
-              if (latestTs > 0) {
-                var diffDays = Math.floor((nowMs - latestTs) / 86400000);
-                isRecent = diffDays <= 2;
-                if (diffDays <= 0) lastActiveText = 'heute';
-                else if (diffDays === 1) lastActiveText = 'gestern';
-                else lastActiveText = 'vor ' + diffDays + ' Tagen';
-              }
-
-              var dotCls = isRecent ? 'bg-emerald-400' : 'bg-zinc-600';
-              var tripLabel = tripCount + (tripCount === 1 ? ' Trip' : ' Trips');
-
-              return '<div class="flex items-center justify-between gap-3 rounded-xl border border-zinc-800/80 bg-[#0a0a0c]/80 px-3.5 py-3 transition-colors hover:border-zinc-700">' +
-                '<div class="flex min-w-0 items-center gap-3">' +
-                  '<div class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-zinc-800 bg-[#111115] text-xs font-semibold text-zinc-200">' +
-                    '<span>' + escapeHtml(initials) + '</span>' +
-                    '<span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0a0a0c] ' + dotCls + '"></span>' +
-                  '</div>' +
-                  '<div class="min-w-0">' +
-                    '<div class="flex flex-wrap items-center gap-2">' +
-                      '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(rawName) + '</span>' +
-                      (p.friend_code
-                        ? '<button type="button" data-copy-code="' + escapeHtml(p.friend_code) + '" title="Code kopieren" class="copy-friend-code inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-[#111115] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 hover:border-emerald-500/40 hover:text-emerald-300">' +
-                            '<span>' + escapeHtml(p.friend_code) + '</span>' +
-                            '<svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>' +
-                          '</button>'
-                        : '') +
-                    '</div>' +
-                    '<p class="mt-0.5 text-[11px] text-zinc-500">' + tripLabel + ' · Zuletzt aktiv: ' + escapeHtml(lastActiveText) + '</p>' +
-                  '</div>' +
-                '</div>' +
-                '<button type="button" data-remove-friend="' + escapeHtml(f.id) + '" data-remove-name="' + escapeHtml(rawName) + '" class="remove-friend shrink-0 rounded-xl border border-zinc-800 bg-[#111115] px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-300">Entfernen</button>' +
-              '</div>';
-            }).join('');
-          }
-        }
-
-        syncFriendsDependentFilters();
-        var acceptedIds = accepted.map(function (f) { return f.requester_id === uid ? f.addressee_id : f.requester_id; });
-        var allAcceptedEntries = getFilteredFriendsEntries();
-        syncFriendsFilterVisuals(allAcceptedEntries.length);
-
-        var selectedFriendId = (document.getElementById('friendsFriendFilter') && document.getElementById('friendsFriendFilter').value) || 'all';
-        var visibleAccepted = selectedFriendId === 'all'
-          ? accepted
-          : accepted.filter(function (f) {
-              var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
-              return peerId === selectedFriendId;
-            });
-
-        var fDep = 0, fRes = 0, fBase = 0, fHasRes = false;
-        allAcceptedEntries.forEach(function (x) {
-          fDep += Number(x.amount) || 0;
-          if (x.result !== null && x.result !== undefined) {
-            fHasRes = true;
-            fRes += Number(x.result) || 0;
-            fBase += Number(x.amount) || 0;
-          }
-        });
-        animateNumber(document.getElementById('statFriendsDeposit'), fDep, false);
-        document.getElementById('statFriendsCount').textContent = allAcceptedEntries.length + (allAcceptedEntries.length === 1 ? ' Eintrag' : ' Einträge');
-        animateNumber(document.getElementById('statFriendsResults'), fRes, false);
-        var fBanner = document.getElementById('statFriendsResultsBanner');
-        if (fHasRes) {
-          fBanner.classList.remove('hidden');
-          var fNet = fRes - fBase;
-          var fNetEl = document.getElementById('statFriendsResultsNet');
-          fNetEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (fNet >= 0 ? 'text-emerald-300' : 'text-rose-300');
-          animateNumber(fNetEl, fNet, true);
-          animateNumber(document.getElementById('statFriendsResultsBase'), fBase, false);
-        } else {
-          fBanner.classList.add('hidden');
-        }
-        renderTrendSvg('friendsTrendChart', 'friendsChartBadge', allAcceptedEntries);
-
-        document.getElementById('friendsCountBadge').textContent = visibleAccepted.length + (visibleAccepted.length === 1 ? ' Freund' : ' Freunde');
-        var listEl = document.getElementById('friendsStatsList');
-        if (!accepted.length) {
-          listEl.innerHTML = '<div class="p-6 text-center text-xs text-zinc-500">Noch keine bestätigten Freunde. Nutze oben rechts das <strong>+</strong> für deinen Code oder zum Anfragen.</div>';
-          return;
-        }
-
-        var friendRows = visibleAccepted.map(function (f) {
-          var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
-          var prof = state.friendProfilesMap[peerId] || { id: peerId, display_name: 'Freund', friend_code: '' };
-          var items = allAcceptedEntries.filter(function (x) { return x.userId === peerId; });
-          var dep = 0, res = 0, base = 0;
-          items.forEach(function (x) {
-            dep += Number(x.amount) || 0;
-            if (x.result !== null && x.result !== undefined) {
-              res += Number(x.result) || 0;
-              base += Number(x.amount) || 0;
-            }
-          });
-          return { peerId: peerId, isMe: false, prof: prof, items: items, dep: dep, res: res, net: res - base };
-        });
-
-        // Dich selbst nur bei "Alle Freunde" in der Rangliste mitführen
-        if (state.currentUser && selectedFriendId === 'all') {
-          var fTimeVal = (document.getElementById('friendsTimeFilter') && document.getElementById('friendsTimeFilter').value) || 'all';
-          var fLocVal = (document.getElementById('friendsLocationFilter') && document.getElementById('friendsLocationFilter').value) || 'all';
-          var fGameVal = (document.getElementById('friendsGameFilter') && document.getElementById('friendsGameFilter').value) || 'all';
-          var now = new Date();
-          var myItems = state.entries.filter(function (x) {
-            if (!isPrivateOrCompletedTripEntry(x)) return false;
-            if (!matchesTimeFilter(x, fTimeVal, now)) return false;
-            if (fLocVal !== 'all' && x.location !== fLocVal) return false;
-            if (fGameVal !== 'all') {
-              var cleanGame = String(x.note || '').replace(/\s*\(Split\)$/i, '').trim();
-              if (cleanGame !== fGameVal) return false;
-            }
-            return true;
-          });
-          var myDep = 0, myRes = 0, myBase = 0;
-          myItems.forEach(function (x) {
-            myDep += Number(x.amount) || 0;
-            if (x.result !== null && x.result !== undefined) {
-              myRes += Number(x.result) || 0;
-              myBase += Number(x.amount) || 0;
-            }
-          });
-          friendRows.push({
-            peerId: '__ME__',
-            isMe: true,
-            prof: {
-              id: state.currentUser.id,
-              display_name: (state.myProfile && state.myProfile.display_name) || 'Du',
-              friend_code: (state.myProfile && state.myProfile.friend_code) || ''
-            },
-            items: myItems,
-            dep: myDep,
-            res: myRes,
-            net: myRes - myBase
-          });
-        }
-
-        // Nach Netto Profit/Verlust sortieren
-        friendRows.sort(function (a, b) { return b.net - a.net; });
-
-        var depLabel = currentLang === 'en' ? 'Deposits' : 'Einzahlungen';
-        var resLabel = currentLang === 'en' ? 'Payouts' : 'Auszahlungen';
-        var entLabel = currentLang === 'en' ? 'entries' : 'Einträge';
-
-        listEl.innerHTML = friendRows.map(function (r, idx) {
-          var cls = r.net >= 0 ? 'text-emerald-300' : 'text-rose-300';
-
-          // Dezente Gold / Silber / Bronze Hinterlegung für Platz 1–3
-          var rankBg = 'hover:bg-zinc-800/50';
-          var rankNumCls = 'text-zinc-500';
-          if (idx === 0) {
-            rankBg = 'rank-gold';
-            rankNumCls = 'text-amber-300';
-          } else if (idx === 1) {
-            rankBg = 'rank-silver';
-            rankNumCls = 'text-slate-100';
-          } else if (idx === 2) {
-            rankBg = 'rank-bronze';
-            rankNumCls = 'text-orange-400/90';
-          }
-
-          // Grüner Punkt für dich selbst
-          var meDot = r.isMe
-            ? '<span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" title="' + (currentLang === 'en' ? 'You' : 'Du') + '"></span>'
-            : '';
-
-          return (
-            '<button type="button" data-friend-stats="' + escapeHtml(r.peerId) + '" class="friend-stat-row flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors ' + rankBg + '">' +
-              '<div class="flex min-w-0 items-center gap-3">' +
-                '<span class="w-5 text-xs font-semibold ' + rankNumCls + '">' + (idx + 1) + '.</span>' +
-                '<div class="min-w-0">' +
-                  '<div class="flex items-center gap-2">' +
-                    meDot +
-                    '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(r.prof.display_name || 'Freund') + '</span>' +
-                    '<span class="rounded-md border border-zinc-800/80 bg-[#0a0a0c]/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">' + escapeHtml(r.prof.friend_code || '') + '</span>' +
-                  '</div>' +
-                  '<p class="mt-0.5 text-[11px] text-zinc-500">' + depLabel + ': ' + formatEur(r.dep) + ' · ' + resLabel + ': ' + formatEur(r.res) + ' · ' + r.items.length + ' ' + entLabel + '</p>' +
-                '</div>' +
-              '</div>' +
-              '<span class="shrink-0 text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(r.net) + '</span>' +
-            '</button>'
-          );
-        }).join('');
-      }
-
-      document.getElementById('friendRequestsList').addEventListener('click', async function (e) {
-        var acc = e.target.closest('.accept-friend');
-        if (acc) {
-          await sb.from('friendships').update({ status: 'accepted', updated_at: new Date().toISOString() }).eq('id', acc.getAttribute('data-accept-friend'));
-          await loadAllData();
-          showToast('Freundschaft angenommen');
-          return;
-        }
-        var dec = e.target.closest('.decline-friend');
-        if (dec) {
-          await sb.from('friendships').delete().eq('id', dec.getAttribute('data-decline-friend'));
-          await loadAllData();
-          showToast('Anfrage abgelehnt');
-          return;
-        }
-        var can = e.target.closest('.cancel-friend');
-        if (can) {
-          await sb.from('friendships').delete().eq('id', can.getAttribute('data-cancel-friend'));
-          await loadAllData();
-          showToast('Anfrage zurückgezogen');
-        }
-      });
-
-      var manageFriendsListClickEl = document.getElementById('manageFriendsList');
-      if (manageFriendsListClickEl) {
-        manageFriendsListClickEl.addEventListener('click', async function (e) {
-          var copyBtn = e.target.closest('.copy-friend-code');
-          if (copyBtn) {
-            var code = copyBtn.getAttribute('data-copy-code') || '';
-            try {
-              if (navigator.clipboard && window.isSecureContext) {
-                await navigator.clipboard.writeText(code);
-              }
-              showToast('Code kopiert: ' + code);
-            } catch (err) {
-              showToast('Kopieren nicht möglich');
-            }
-            return;
-          }
-          var btn = e.target.closest('.remove-friend');
-          if (!btn) return;
-          var friendshipId = btn.getAttribute('data-remove-friend');
-          var name = btn.getAttribute('data-remove-name') || 'Freund';
-          openConfirm('Freund entfernen?', name + ' wird aus deiner Freundesliste entfernt.', async function () {
-            var del = await sb.from('friendships').delete().eq('id', friendshipId);
-            if (del.error) { showToast('Fehler: ' + del.error.message); return; }
-            await loadAllData();
-            showToast('Freund entfernt');
-          });
-        });
-      }
-
-
-      document.getElementById('friendsStatsList').addEventListener('click', function (e) {
-        var row = e.target.closest('.friend-stat-row');
-        if (!row) return;
-        var peerId = row.getAttribute('data-friend-stats');
-        if (peerId === '__ME__') {
-          var myName = (state.myProfile && state.myProfile.display_name) || (currentLang === 'en' ? 'You' : 'Du');
-          var myCode = (state.myProfile && state.myProfile.friend_code) || '';
-          openStatsModal(myName, (currentLang === 'en' ? 'You' : 'Du') + (myCode ? ' · ' + myCode : ''), state.entries);
-          return;
-        }
-        var prof = state.friendProfilesMap[peerId] || { display_name: 'Freund' };
-        var items = state.friendEntries.filter(function (x) { return x.userId === peerId; });
-        openStatsModal(prof.display_name || 'Freund', (currentLang === 'en' ? 'Friend' : 'Freund') + ' · ' + (prof.friend_code || ''), items);
-      });
-
       // --- NAVIGATION & TABS ---
-      function openConfirm(title, desc, onConfirm) {
-        document.getElementById('confirmModalTitle').textContent = title;
-        document.getElementById('confirmModalDesc').textContent = desc;
-        pendingConfirmCallback = onConfirm;
-        confirmModal.classList.remove('hidden');
-        confirmModal.classList.add('flex');
-      }
-      function closeConfirm() {
-        confirmModal.classList.add('hidden');
-        confirmModal.classList.remove('flex');
-        pendingConfirmCallback = null;
-      }
-      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
-      document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
-        var cb = pendingConfirmCallback;
-        closeConfirm();
-        if (typeof cb === 'function') cb();
-      });
-
       function switchTab(tab) {
         if (tab === state.activeTab && !document.getElementById('tab-' + tab).classList.contains('hidden')) return;
         var oldIdx = TAB_ORDER.indexOf(state.activeTab), newIdx = TAB_ORDER.indexOf(tab);
@@ -2063,7 +1477,6 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
       });
 
       // --- GRUPPEN-FUNKTION ---
-      var groupMembersMap = {};        // { groupId: [user_id, ...] } nur 'accepted'
       var groupPendingInvitesMap = {}; // { groupId: [user_id, ...] } nur 'pending'
       var activeGroupEntryAction = 'game_entry'; // 'reload' | 'final_cash_out' | 'sub_session' | 'game_entry'
       var selectedInviteFriendIds = [];
@@ -2074,7 +1487,7 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
         var gRes = await sb.from('groups').select('*').order('created_at', { ascending: false });
         state.userGroups = gRes.data || [];
         var mRes = await sb.from('group_members').select('*');
-        groupMembersMap = {};
+        state.groupMembersMap = {};
         state.groupMemberRowsMap = {};
         groupPendingInvitesMap = {};
         state.myPendingGroupInvites = [];
@@ -2085,8 +1498,8 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
             groupPendingInvitesMap[m.group_id].push(m.user_id);
             if (m.user_id === uid) state.myPendingGroupInvites.push(m);
           } else {
-            if (!groupMembersMap[m.group_id]) groupMembersMap[m.group_id] = [];
-            groupMembersMap[m.group_id].push(m.user_id);
+            if (!state.groupMembersMap[m.group_id]) state.groupMembersMap[m.group_id] = [];
+            state.groupMembersMap[m.group_id].push(m.user_id);
             if (!state.groupMemberRowsMap[m.group_id]) state.groupMemberRowsMap[m.group_id] = [];
             state.groupMemberRowsMap[m.group_id].push(m);
           }
@@ -2235,7 +1648,7 @@ if (createGroupForm) {
         // Nur Gruppen anzeigen, denen man bereits beigetreten ist (oder die man besitzt)
         var joinedGroups = state.userGroups.filter(function (g) {
           var isOwner = g.owner_id === uid;
-          var isAcceptedMember = (groupMembersMap[g.id] || []).indexOf(uid) !== -1;
+          var isAcceptedMember = (state.groupMembersMap[g.id] || []).indexOf(uid) !== -1;
           return isOwner || isAcceptedMember;
         });
 
@@ -2245,7 +1658,7 @@ if (createGroupForm) {
           return;
         }
         container.innerHTML = joinedGroups.map(function (g) {
-          var mCount = (groupMembersMap[g.id] || []).length;
+          var mCount = (state.groupMembersMap[g.id] || []).length;
           return '<button type="button" data-open-group="' + escapeHtml(g.id) + '" class="open-group-card flex flex-col items-start justify-between gap-2 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 text-left transition-colors hover:border-emerald-500/50 hover:bg-zinc-900/90">' +
             '<div class="flex w-full items-center justify-between gap-2">' +
               '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(g.name) + '</span>' +
@@ -2298,7 +1711,7 @@ if (createGroupForm) {
       function renderGroupDetail(gid) {
         var g = state.userGroups.find(function (x) { return x.id === gid; });
         if (!g) { switchTab('groups'); return; }
-        var memberIds = groupMembersMap[gid] || [];
+        var memberIds = state.groupMembersMap[gid] || [];
         document.getElementById('groupDetailTitle').textContent = g.name;
         document.getElementById('groupDetailSubtitle').textContent = memberIds.length + (memberIds.length === 1 ? ' Mitglied' : ' Mitglieder');
         document.getElementById('singleGroupMembersBadge').textContent = memberIds.length + (memberIds.length === 1 ? ' Mitglied' : ' Mitglieder');
@@ -2385,7 +1798,7 @@ if (createGroupForm) {
       function renderGroupInviteModalList() {
         var inviteChips = document.getElementById('groupDetailInviteChips');
         if (!inviteChips || !state.activeGroupId || !state.currentUser) return;
-        var memberIds = groupMembersMap[state.activeGroupId] || [];
+        var memberIds = state.groupMembersMap[state.activeGroupId] || [];
         var pendingIds = groupPendingInvitesMap[state.activeGroupId] || [];
         var uid = state.currentUser.id;
 
