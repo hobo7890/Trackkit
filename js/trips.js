@@ -41,6 +41,13 @@ export async function loadGroups() {
       state.groupMemberRowsMap[m.group_id].push(m);
     }
   });
+  // Namen von Trip-Mitgliedern nachladen, mit denen man nicht befreundet ist
+  var missingIds = Array.from(new Set((mRes.data || []).map(function (m) { return m.user_id; })))
+    .filter(function (id) { return id !== uid && !state.friendProfilesMap[id]; });
+  if (missingIds.length) {
+    var profRes = await sb.from('profiles').select('id, display_name, friend_code').in('id', missingIds);
+    (profRes.data || []).forEach(function (p) { state.friendProfilesMap[p.id] = p; });
+  }
   var grpBadgeDesk = document.getElementById('groupInviteBadgeDesktop');
   if (grpBadgeDesk) {
     if (state.myPendingGroupInvites.length > 0) {
@@ -194,7 +201,7 @@ export async function renderGroupsList() {
     container.innerHTML = '<div class="col-span-full rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Casino Trips vorhanden. Klicke auf das <strong>+</strong> neben Casino Trips, um einen zu erstellen.</div>';
     return;
   }
-  container.innerHTML = joinedGroups.map(function (g) {
+  var renderCard = function (g) {
     var mCount = (state.groupMembersMap[g.id] || []).length;
     return '<button type="button" data-open-group="' + escapeHtml(g.id) + '" class="open-group-card flex flex-col items-start justify-between gap-2 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 text-left transition-colors hover:border-emerald-500/50 hover:bg-zinc-900/90">' +
       '<div class="flex w-full items-center justify-between gap-2">' +
@@ -203,7 +210,13 @@ export async function renderGroupsList() {
       '</div>' +
       '<span class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">' + mCount + (mCount === 1 ? ' Mitglied' : ' Mitglieder') + '</span>' +
     '</button>';
-  }).join('');
+  };
+  var activeTrips = joinedGroups.filter(function (g) { return g.status !== 'closed'; });
+  var pastTrips = joinedGroups.filter(function (g) { return g.status === 'closed'; });
+  container.innerHTML = activeTrips.map(renderCard).join('') +
+    (pastTrips.length
+      ? '<h3 class="col-span-full mt-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">Vergangene Trips</h3>' + pastTrips.map(renderCard).join('')
+      : '');
 }
 
 var groupInvitesListEl = document.getElementById('groupInvitesList');
@@ -477,11 +490,27 @@ function calcMemberTripStats(mRow, mEntries) {
   return { mode: mode, planned: planned, totalIn: totalInBC, totalOut: cashOut, net: cashOut - totalInBC, overBudget: overBC, isOver: overBC > 0 };
 }
 
+function isTripClosed(gid) {
+  var g = state.userGroups.find(function (x) { return x.id === gid; });
+  return Boolean(g && g.status === 'closed');
+}
+
+// Methode darf nur gewechselt werden, solange noch nichts erfasst wurde
+function hasTripData(gid) {
+  var mRow = (state.groupMemberRowsMap[gid] || []).find(function (m) { return m.user_id === state.currentUser.id; });
+  var hasCashout = mRow && mRow.final_cash_out !== null && mRow.final_cash_out !== undefined;
+  return hasCashout || state.entries.some(function (x) { return x.groupId === gid; });
+}
+
 function renderGroupMyTripControls(gid) {
   var box = document.getElementById('groupMyTripControls');
   if (!box || !state.currentUser) return;
   var mRow = (state.groupMemberRowsMap[gid] || []).find(function (m) { return m.user_id === state.currentUser.id; });
   if (!mRow) { box.innerHTML = ''; return; }
+  if (isTripClosed(gid)) {
+    box.innerHTML = '<span class="rounded-full border border-zinc-700 bg-[#0a0a0c] px-2.5 py-0.5 text-[10px] font-medium text-zinc-400">Trip beendet · nur Ansicht</span>';
+    return;
+  }
   var myEntries = state.entries.filter(function (x) { return x.groupId === gid; });
   var st = calcMemberTripStats(mRow, myEntries);
   var label = st.mode === 'trip_total' ? 'A · Gesamt' : (st.mode === 'sub_session' ? 'B · Besuche' : 'C · Spiele');
@@ -512,7 +541,12 @@ var gmPlannedBudgetInput = document.getElementById('gmPlannedBudgetInput');
 
 function syncGmModeBtns(mode) {
   gmModeInput.value = mode;
+  var locked = hasTripData(state.activeGroupId);
   document.querySelectorAll('.gm-mode-btn').forEach(function (b) {
+    var other = b.getAttribute('data-gm-mode') !== mode;
+    b.disabled = locked && other;
+    b.classList.toggle('opacity-40', locked && other);
+    b.title = locked && other ? 'Wechsel nicht möglich, weil schon Einträge vorhanden sind' : '';
     b.classList.toggle('active-emerald', b.getAttribute('data-gm-mode') === mode);
   });
 }
@@ -892,43 +926,19 @@ if (endTripForm) {
       return;
     }
 
-    var myMember = memberRows.find(function (m) { return m.user_id === state.currentUser.id; });
-    if (myMember) {
-      var myEntries = allGroupEntries.filter(function (x) { return x.userId === state.currentUser.id; });
-      var st = calcMemberTripStats(myMember, myEntries);
-      var myName = (state.myProfile && state.myProfile.display_name) || 'Spieler';
-      var modeLabel = st.mode === 'trip_total' ? 'Modus A' : (st.mode === 'sub_session' ? 'Modus B' : 'Modus C');
-      var sumRes = await sb.from('entries').upsert({
-        user_id: state.currentUser.id,
-        player_name: myName,
-        type: 'deposit',
-        amount: roundCents(st.totalIn),
-        location_name: g.name,
-        note: 'Trip-Bilanz (' + modeLabel + ')',
-        result: roundCents(st.totalOut),
-        group_id: state.activeGroupId,
-        entry_type: 'trip_summary',
-        trip_summary_group_id: state.activeGroupId,
-        timestamp: new Date().toISOString()
-      }, { onConflict: 'user_id,trip_summary_group_id' });
-      if (sumRes.error) {
-        console.error(sumRes.error);
-        showToast('Trip-Bilanz nicht gespeichert: ' + sumRes.error.message, true);
-        return;
-      }
+    // Bilanzen für alle Mitglieder und das Schließen übernimmt die Datenbank (supabase/close_trip.sql)
+    var closeRes = await sb.rpc('close_trip', { p_group_id: state.activeGroupId });
+    if (closeRes.error) {
+      console.error(closeRes.error);
+      showToast('Trip nicht beendet: ' + closeRes.error.message, true);
+      return;
     }
-
-    var closeRes = await sb.from('groups')
-      .update({ status: 'closed' })
-      .eq('id', state.activeGroupId)
-      .eq('owner_id', state.currentUser.id);
-    if (closeRes.error) { showToast('Fehler: ' + closeRes.error.message); return; }
 
     endTripModal.classList.add('hidden');
     endTripModal.classList.remove('flex');
     await loadAllData();
     switchTab('group-detail');
-    showToast('Trip beendet & in Verlauf übernommen');
+    showToast('Trip beendet, alle Bilanzen im Verlauf');
   });
 }
 
