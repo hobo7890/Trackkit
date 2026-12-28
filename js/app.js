@@ -1,7 +1,10 @@
-import { state, DEFAULT_GAMES } from './state.js';
-import { sb } from './supabase.js';
-import { initAuth, ensureProfile } from './auth.js';
+import { ensureProfile, initAuth } from './auth.js';
+import { renderTrendSvg } from './chart.js';
+import { getAllGames, matchesTimeFilter, isPrivateOrCompletedTripEntry } from './filters.js';
 import { currentLang, currentCurrency, saveLanguage, saveCurrency, t, translateStaticTexts, getCurrencySymbol, formatEur, formatSignedEur, animateNumber } from './i18n.js';
+import { DEFAULT_GAMES, state } from './state.js';
+import { renderOverview, openStatsModal } from './stats.js';
+import { sb } from './supabase.js';
 import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from './utils.js';
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -51,7 +54,6 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
       var inlineLocSaveBtn = document.getElementById('inlineLocSaveBtn');
       var gameSuggestionsBox = document.getElementById('gameSuggestionsBox');
       var confirmModal = document.getElementById('confirmModal');
-      var playerStatsModal = document.getElementById('playerStatsModal');
 
 
 
@@ -742,75 +744,6 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
         openStatsModal(prof.display_name || 'Freund', (currentLang === 'en' ? 'Friend' : 'Freund') + ' · ' + (prof.friend_code || ''), items);
       });
 
-      // --- MODAL ---
-      function openStatsModal(title, badgeText, list, subtitleText) {
-        var dep = 0, res = 0, base = 0, byLoc = {};
-        list.forEach(function (x) {
-          dep += Number(x.amount) || 0;
-          if (!byLoc[x.location]) byLoc[x.location] = { dep: 0, res: 0, base: 0 };
-          byLoc[x.location].dep += Number(x.amount) || 0;
-          if (x.result !== null && x.result !== undefined) {
-            res += Number(x.result) || 0;
-            base += Number(x.amount) || 0;
-            byLoc[x.location].res += Number(x.result) || 0;
-            byLoc[x.location].base += Number(x.amount) || 0;
-          }
-        });
-        var net = res - base;
-        document.getElementById('playerModalName').textContent = title;
-        document.getElementById('playerModalBadge').textContent = badgeText;
-        var subEl = document.getElementById('playerModalSubtitle');
-        if (subEl) {
-          var rawSub = subtitleText || 'Alle Zeit · Alle Anbieter · Alle Spiele';
-          var parts = String(rawSub).split('·').map(function (p) { return p.trim(); }).filter(Boolean);
-          subEl.innerHTML = parts.map(function (part) {
-            return '<span class="inline-flex items-center rounded-md border border-zinc-700/90 bg-[#0a0a0c] px-2.5 py-0.5 text-xs font-medium tracking-tight text-zinc-200">' +
-              escapeHtml(part) +
-            '</span>';
-          }).join('');
-        }
-        animateNumber(document.getElementById('pStatDeposit'), dep, false);
-        animateNumber(document.getElementById('pStatResults'), res, false);
-        var netEl = document.getElementById('pStatNet');
-        netEl.className = 'mt-1.5 text-base font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
-        animateNumber(netEl, net, true);
-        document.getElementById('pStatCount').textContent = String(list.length);
-        animateNumber(document.getElementById('pStatAvg'), list.length ? dep / list.length : 0, false);
-        renderTrendSvg('playerTrendChart', 'playerChartBadge', list);
-
-        var locKeys = Object.keys(byLoc);
-        document.getElementById('playerLocationBreakdown').innerHTML = locKeys.length ? locKeys.map(function (k) {
-          var lNet = byLoc[k].res - byLoc[k].base;
-          return '<div class="flex items-center justify-between px-3.5 py-2.5 text-xs">' +
-            '<span class="font-medium text-zinc-200">' + escapeHtml(k) + '</span>' +
-            '<span class="tabular-nums ' + (lNet >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + formatSignedEur(lNet) + '</span>' +
-          '</div>';
-        }).join('') : '<div class="p-3 text-xs text-zinc-500">Keine Daten</div>';
-
-        document.getElementById('playerRecentEntries').innerHTML = list.slice(0, 10).map(function (x) {
-          var resPart = (x.result !== null && x.result !== undefined)
-            ? ' · <span class="text-amber-400">Aus: ' + formatEur(x.result) + '</span>'
-            : '';
-          return '<div class="flex items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-xs">' +
-            '<div class="min-w-0 truncate"><span class="font-medium text-zinc-200">' + escapeHtml(x.location) + '</span>' +
-            (x.note ? ' · <span class="text-zinc-400">' + escapeHtml(x.note) + '</span>' : '') +
-            ' <span class="text-[10px] text-zinc-500">' + formatDateTime(x.timestamp) + '</span></div>' +
-            '<span class="shrink-0 tabular-nums text-sky-400">-' + formatEur(x.amount) + resPart + '</span>' +
-          '</div>';
-        }).join('') || '<div class="text-xs text-zinc-500">Keine Einträge</div>';
-
-        playerStatsModal.classList.remove('hidden');
-        playerStatsModal.classList.add('flex');
-      }
-
-      function closePlayerModal() {
-        playerStatsModal.classList.add('hidden');
-        playerStatsModal.classList.remove('flex');
-      }
-      document.getElementById('closePlayerModalBtn').addEventListener('click', closePlayerModal);
-      document.getElementById('closePlayerModalFooterBtn').addEventListener('click', closePlayerModal);
-      playerStatsModal.addEventListener('click', function (e) { if (e.target === playerStatsModal) closePlayerModal(); });
-
       // --- NAVIGATION & TABS ---
       function openConfirm(title, desc, onConfirm) {
         document.getElementById('confirmModalTitle').textContent = title;
@@ -1329,12 +1262,6 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
       resultZeroBtn.addEventListener('click', function () { entryResultInput.value = entryResultInput.value.trim() === '0' ? '' : '0'; syncResultZeroButton(); });
       entryResultInput.addEventListener('input', syncResultZeroButton);
 
-      function getAllGames() {
-        var map = {};
-        state.games.forEach(function (g) { if (g) map[g] = true; });
-        state.entries.forEach(function (e) { if (e.note) map[e.note] = true; });
-        return Object.keys(map);
-      }
       function renderGameSuggestions() {
         var q = (entryNoteInput.value || '').trim().toLowerCase();
         var list = getAllGames().filter(function (g) { return !q || g.toLowerCase().indexOf(q) !== -1; }).slice(0, 6);
@@ -1423,16 +1350,6 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
           if (allGames.indexOf(prevS) !== -1) sGame.value = prevS;
         }
       }
-      function matchesTimeFilter(item, tFilter, now) {
-        if (tFilter === 'today') {
-          return new Date(item.timestamp).toDateString() === now.toDateString();
-        }
-        if (tFilter === 'month') {
-          var d = new Date(item.timestamp);
-          return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-        }
-        return true;
-      }
 
       function syncFeedDependentFilters() {
         var fTime = document.getElementById('feedTimeFilter');
@@ -1496,83 +1413,6 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
         renderFeed();
         showToast('Filter zurückgesetzt');
       });
-      function syncStatsDependentFilters() {
-        var sTime = document.getElementById('statsTimeFilter');
-        var sLoc = document.getElementById('statsLocationFilter');
-        var sGame = document.getElementById('statsGameFilter');
-        if (!sTime || !sLoc || !sGame) return;
-
-        var tFilter = sTime.value || 'all';
-        var prevLoc = sLoc.value || 'all';
-        var prevGame = sGame.value || 'all';
-        var now = new Date();
-
-        // 1. Basis: eigene private / abgeschlossene Trip-Einträge im gewählten Zeitraum
-        var byTime = state.entries.filter(function (item) {
-          return isPrivateOrCompletedTripEntry(item) && matchesTimeFilter(item, tFilter, now);
-        });
-
-        // 2. Anbieter-Dropdown anhand des Zeitraums befüllen
-        var locSet = {};
-        byTime.forEach(function (item) {
-          if (item.location) locSet[item.location] = true;
-        });
-        var availLocs = Object.keys(locSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
-        sLoc.innerHTML = '<option value="all">Alle Anbieter</option>' + availLocs.map(function (l) {
-          return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
-        }).join('');
-        sLoc.value = availLocs.indexOf(prevLoc) !== -1 ? prevLoc : 'all';
-
-        // 3. Spiele-Dropdown anhand von Zeitraum + gewähltem Anbieter befüllen
-        var activeLoc = sLoc.value;
-        var gameSet = {};
-        byTime.forEach(function (item) {
-          if (activeLoc !== 'all' && item.location !== activeLoc) return;
-          var cleanGame = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
-          if (cleanGame) gameSet[cleanGame] = true;
-        });
-        var availGames = Object.keys(gameSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
-        sGame.innerHTML = '<option value="all">Alle Spiele</option>' + availGames.map(function (g) {
-          return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
-        }).join('');
-        sGame.value = availGames.indexOf(prevGame) !== -1 ? prevGame : 'all';
-      }
-
-      var sTimeEl = document.getElementById('statsTimeFilter');
-      var sLocEl = document.getElementById('statsLocationFilter');
-      var sGameEl = document.getElementById('statsGameFilter');
-      var resetStatsBtn = document.getElementById('resetStatsFiltersBtn');
-
-      if (sTimeEl) {
-        sTimeEl.addEventListener('change', function () {
-          syncStatsDependentFilters();
-          renderOverview();
-        });
-      }
-      if (sLocEl) {
-        sLocEl.addEventListener('change', function () {
-          syncStatsDependentFilters();
-          renderOverview();
-        });
-      }
-      if (sGameEl) {
-        sGameEl.addEventListener('change', renderOverview);
-      }
-      if (resetStatsBtn) {
-        resetStatsBtn.addEventListener('click', function () {
-          if (sTimeEl) sTimeEl.value = 'all';
-          if (sLocEl) sLocEl.value = 'all';
-          if (sGameEl) sGameEl.value = 'all';
-          syncStatsDependentFilters();
-          renderOverview();
-          showToast('Filter zurückgesetzt');
-        });
-      }
-
-      function isPrivateOrCompletedTripEntry(x) {
-        return !x.groupId || x.entryType === 'trip_summary';
-      }
-
       function renderFeed() {
         syncFeedDependentFilters();
         var tFilter = (document.getElementById('feedTimeFilter') && document.getElementById('feedTimeFilter').value) || 'all';
@@ -2012,262 +1852,6 @@ import { safeReadLS, roundCents, formatDateTime, escapeHtml, showToast } from '.
         });
       });
 
-      function renderTrendSvg(targetId, badgeId, items) {
-        var container = document.getElementById(targetId), badge = document.getElementById(badgeId);
-        var withRes = items.filter(function (x) { return x.result !== null && x.result !== undefined; })
-          .slice().sort(function (a, b) { return new Date(a.timestamp) - new Date(b.timestamp); });
-
-        if (!withRes.length) {
-          badge.textContent = '–';
-          badge.className = 'rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400';
-          container.innerHTML = '<div class="py-8 text-center text-xs text-zinc-500">Noch keine Einträge mit Ergebnis.</div>';
-          return;
-        }
-
-        var cum = 0;
-        var pts = withRes.map(function (x) {
-          cum += Number(x.result) - Number(x.amount);
-          return cum;
-        });
-
-        var last = pts[pts.length - 1];
-        badge.textContent = formatSignedEur(last);
-        badge.className = 'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ' +
-          (last >= 0 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-rose-500/40 bg-rose-500/15 text-rose-300');
-
-        function shortAxisEur(v) {
-          var sym = getCurrencySymbol();
-          var rounded = Math.round(v);
-          var sign = rounded > 0 ? '+' : (rounded < 0 ? '-' : '');
-          var num = Math.abs(rounded).toLocaleString(currentLang === 'en' ? 'en-US' : 'de-DE');
-          return (currentCurrency === 'USD' || currentCurrency === 'GBP')
-            ? sign + sym + num
-            : sign + num + ' ' + sym;
-        }
-        function shortDate(iso) {
-          try {
-            return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
-          } catch (e) { return ''; }
-        }
-
-        var w = 560, h = 190;
-        var padLeft = 58, padRight = 18, padTop = 18, padBottom = 26;
-        var plotW = w - padLeft - padRight;
-        var plotH = h - padTop - padBottom;
-
-        var rawMin = Math.min.apply(null, pts.concat([0]));
-        var rawMax = Math.max.apply(null, pts.concat([0]));
-        var span = (rawMax - rawMin) || 1;
-        var minV = rawMin - span * 0.08;
-        var maxV = rawMax + span * 0.08;
-        var adjSpan = (maxV - minV) || 1;
-
-        function toX(i) {
-          return pts.length === 1 ? padLeft + plotW / 2 : padLeft + (i / (pts.length - 1)) * plotW;
-        }
-        function toY(v) {
-          return padTop + (1 - (v - minV) / adjSpan) * plotH;
-        }
-
-        var coords = pts.map(function (v, i) { return { x: toX(i), y: toY(v) }; });
-        var zeroY = toY(0);
-        var maxY = toY(rawMax);
-        var minY = toY(rawMin);
-        var zeroPct = Math.max(0, Math.min(100, (zeroY / h) * 100)).toFixed(2) + '%';
-
-        var lineD = '';
-        if (coords.length === 1) {
-          lineD = 'M ' + coords[0].x.toFixed(1) + ',' + coords[0].y.toFixed(1) + ' L ' + (coords[0].x + 0.1).toFixed(1) + ',' + coords[0].y.toFixed(1);
-        } else {
-          lineD = 'M ' + coords[0].x.toFixed(1) + ',' + coords[0].y.toFixed(1);
-          var tension = 0.22;
-          for (var i = 0; i < coords.length - 1; i++) {
-            var p0 = coords[i - 1] || coords[i];
-            var p1 = coords[i];
-            var p2 = coords[i + 1];
-            var p3 = coords[i + 2] || p2;
-            var cp1x = p1.x + (p2.x - p0.x) * tension;
-            var cp1y = p1.y + (p2.y - p0.y) * tension;
-            var cp2x = p2.x - (p3.x - p1.x) * tension;
-            var cp2y = p2.y - (p3.y - p1.y) * tension;
-            lineD += ' C ' + cp1x.toFixed(1) + ',' + cp1y.toFixed(1) + ' ' +
-                             cp2x.toFixed(1) + ',' + cp2y.toFixed(1) + ' ' +
-                             p2.x.toFixed(1) + ',' + p2.y.toFixed(1);
-          }
-        }
-
-        var firstX = coords[0].x.toFixed(1);
-        var lastX = coords[coords.length - 1].x.toFixed(1);
-        var areaD = coords.length === 1
-          ? ''
-          : lineD + ' L ' + lastX + ',' + zeroY.toFixed(1) + ' L ' + firstX + ',' + zeroY.toFixed(1) + ' Z';
-
-        var lineGradId = 'trendLineGrad_' + targetId;
-        var areaGradId = 'trendAreaGrad_' + targetId;
-
-        var yLabelsHtml = '';
-        if (Math.abs(maxY - zeroY) > 16) {
-          yLabelsHtml += '<line x1="' + padLeft + '" y1="' + maxY.toFixed(1) + '" x2="' + (w - padRight) + '" y2="' + maxY.toFixed(1) + '" stroke="#27272a" stroke-opacity="0.55" stroke-dasharray="3 4" stroke-width="1" />' +
-            '<text x="' + (padLeft - 8) + '" y="' + (maxY + 3.5).toFixed(1) + '" text-anchor="end" fill="#71717a" font-size="10" style="font-variant-numeric:tabular-nums">' + shortAxisEur(rawMax) + '</text>';
-        }
-        yLabelsHtml += '<line x1="' + padLeft + '" y1="' + zeroY.toFixed(1) + '" x2="' + (w - padRight) + '" y2="' + zeroY.toFixed(1) + '" stroke="#3f3f46" stroke-dasharray="4 4" stroke-width="1" />' +
-          '<text x="' + (padLeft - 8) + '" y="' + (zeroY + 3.5).toFixed(1) + '" text-anchor="end" fill="#a1a1aa" font-size="10" font-weight="600" style="font-variant-numeric:tabular-nums">' + shortAxisEur(0) + '</text>';
-        if (Math.abs(minY - zeroY) > 16) {
-          yLabelsHtml += '<line x1="' + padLeft + '" y1="' + minY.toFixed(1) + '" x2="' + (w - padRight) + '" y2="' + minY.toFixed(1) + '" stroke="#27272a" stroke-opacity="0.55" stroke-dasharray="3 4" stroke-width="1" />' +
-            '<text x="' + (padLeft - 8) + '" y="' + (minY + 3.5).toFixed(1) + '" text-anchor="end" fill="#71717a" font-size="10" style="font-variant-numeric:tabular-nums">' + shortAxisEur(rawMin) + '</text>';
-        }
-
-        var xLabelsHtml = '';
-        var yDate = (h - 6).toFixed(1);
-        xLabelsHtml += '<text x="' + coords[0].x.toFixed(1) + '" y="' + yDate + '" text-anchor="' + (coords.length === 1 ? 'middle' : 'start') + '" fill="#71717a" font-size="10">' + shortDate(withRes[0].timestamp) + '</text>';
-        if (coords.length >= 3) {
-          var midIdx = Math.floor((coords.length - 1) / 2);
-          xLabelsHtml += '<text x="' + coords[midIdx].x.toFixed(1) + '" y="' + yDate + '" text-anchor="middle" fill="#71717a" font-size="10">' + shortDate(withRes[midIdx].timestamp) + '</text>';
-        }
-        if (coords.length >= 2) {
-          xLabelsHtml += '<text x="' + coords[coords.length - 1].x.toFixed(1) + '" y="' + yDate + '" text-anchor="end" fill="#71717a" font-size="10">' + shortDate(withRes[withRes.length - 1].timestamp) + '</text>';
-        }
-
-        container.innerHTML =
-          '<svg viewBox="0 0 ' + w + ' ' + h + '" class="h-48 w-full overflow-visible md:h-56">' +
-            '<defs>' +
-              '<linearGradient id="' + lineGradId + '" x1="0" y1="0" x2="0" y2="' + h + '" gradientUnits="userSpaceOnUse">' +
-                '<stop offset="0%" stop-color="#10b981" />' +
-                '<stop offset="' + zeroPct + '" stop-color="#10b981" />' +
-                '<stop offset="' + zeroPct + '" stop-color="#f43f5e" />' +
-                '<stop offset="100%" stop-color="#f43f5e" />' +
-              '</linearGradient>' +
-              '<linearGradient id="' + areaGradId + '" x1="0" y1="0" x2="0" y2="' + h + '" gradientUnits="userSpaceOnUse">' +
-                '<stop offset="0%" stop-color="#10b981" stop-opacity="0.5" />' +
-                '<stop offset="' + zeroPct + '" stop-color="#10b981" stop-opacity="0.03" />' +
-                '<stop offset="' + zeroPct + '" stop-color="#f43f5e" stop-opacity="0.03" />' +
-                '<stop offset="100%" stop-color="#f43f5e" stop-opacity="0.5" />' +
-              '</linearGradient>' +
-            '</defs>' +
-            yLabelsHtml +
-            (areaD ? '<path class="trend-area-anim" d="' + areaD + '" fill="url(#' + areaGradId + ')" style="opacity:0;transition:opacity 0.9s ease 0.25s;" />' : '') +
-            '<path class="trend-line-anim" fill="none" stroke="url(#' + lineGradId + ')" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="' + lineD + '" />' +
-            xLabelsHtml +
-          '</svg>';
-
-        var line = container.querySelector('.trend-line-anim');
-        var area = container.querySelector('.trend-area-anim');
-        if (line && typeof line.getTotalLength === 'function') {
-          var len = line.getTotalLength();
-          line.style.strokeDasharray = String(len);
-          line.style.strokeDashoffset = String(len);
-          requestAnimationFrame(function () {
-            line.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(0.22, 1, 0.36, 1)';
-            line.style.strokeDashoffset = '0';
-            if (area) area.style.opacity = '1';
-          });
-        }
-      }
-
-      function getFilteredStatsEntries() {
-        var tFilter = (document.getElementById('statsTimeFilter') && document.getElementById('statsTimeFilter').value) || 'all';
-        var lFilter = (document.getElementById('statsLocationFilter') && document.getElementById('statsLocationFilter').value) || 'all';
-        var gFilter = (document.getElementById('statsGameFilter') && document.getElementById('statsGameFilter').value) || 'all';
-        var now = new Date();
-        return state.entries.filter(function (item) {
-          if (!isPrivateOrCompletedTripEntry(item)) return false;
-          if (lFilter !== 'all' && item.location !== lFilter) return false;
-          if (gFilter !== 'all') {
-            var itemNote = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
-            if (itemNote !== gFilter) return false;
-          }
-          if (tFilter === 'today') return new Date(item.timestamp).toDateString() === now.toDateString();
-          if (tFilter === 'month') { var d2 = new Date(item.timestamp); return d2.getMonth() === now.getMonth() && d2.getFullYear() === now.getFullYear(); }
-          return true;
-        });
-      }
-
-      function syncStatsFilterVisuals(filteredCount) {
-        var sTime = document.getElementById('statsTimeFilter');
-        var sLoc = document.getElementById('statsLocationFilter');
-        var sGame = document.getElementById('statsGameFilter');
-        var resetBtn = document.getElementById('resetStatsFiltersBtn');
-        var bar = document.getElementById('statsActiveFilterBar');
-        var summaryEl = document.getElementById('statsActiveFilterSummary');
-        var countEl = document.getElementById('statsActiveFilterCount');
-
-        var activeParts = [];
-        [sTime, sLoc, sGame].forEach(function (sel) {
-          if (!sel) return;
-          sel.classList.remove('active-emerald', 'border-emerald-500/60');
-          var isActive = sel.value !== 'all';
-          if (isActive && sel.selectedOptions && sel.selectedOptions[0]) {
-            activeParts.push(sel.selectedOptions[0].textContent);
-          }
-        });
-
-        var hasAnyFilter = activeParts.length > 0;
-        if (resetBtn) {
-          resetBtn.classList.remove('active-emerald', 'border-emerald-500/50', 'bg-emerald-500/15', 'text-emerald-300');
-        }
-
-        if (bar) {
-          bar.classList.toggle('hidden', !hasAnyFilter);
-          bar.classList.toggle('flex', hasAnyFilter);
-          if (hasAnyFilter) {
-            if (summaryEl) summaryEl.textContent = 'Aktiv: ' + activeParts.join(' · ');
-            if (countEl) countEl.textContent = filteredCount + (filteredCount === 1 ? ' Treffer' : ' Treffer');
-          }
-        }
-      }
-
-      function renderOverview() {
-        syncStatsDependentFilters();
-        var list = getFilteredStatsEntries(), totalDep = 0, totalRes = 0, baseDep = 0, hasRes = false;
-        syncStatsFilterVisuals(list.length);
-        list.forEach(function (x) { totalDep += Number(x.amount) || 0; if (x.result !== null && x.result !== undefined) { hasRes = true; totalRes += Number(x.result) || 0; baseDep += Number(x.amount) || 0; } });
-        animateNumber(document.getElementById('statGroupDeposit'), totalDep, false);
-        document.getElementById('statGroupCount').textContent = list.length + (list.length === 1 ? ' Eintrag' : ' Einträge');
-        animateNumber(document.getElementById('statGroupResults'), totalRes, false);
-        var banner = document.getElementById('statResultsBanner');
-        if (hasRes) {
-          banner.classList.remove('hidden');
-          var net = totalRes - baseDep, netEl = document.getElementById('statResultsNet');
-          netEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
-          animateNumber(netEl, net, true); animateNumber(document.getElementById('statResultsBase'), baseDep, false);
-        } else { banner.classList.add('hidden'); }
-        renderTrendSvg('groupTrendChart', 'groupChartBadge', list);
-        var map = {};
-        list.forEach(function (x) {
-          if (!map[x.player]) map[x.player] = { name: x.player, dep: 0, res: 0, base: 0, count: 0 };
-          map[x.player].dep += Number(x.amount) || 0; map[x.player].count += 1;
-          if (x.result !== null && x.result !== undefined) { map[x.player].res += Number(x.result) || 0; map[x.player].base += Number(x.amount) || 0; }
-        });
-        var rows = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return (b.res - b.base) - (a.res - a.base); });
-        var lb = document.getElementById('leaderboardList');
-        if (!rows.length) { lb.innerHTML = '<div class="p-5 text-center text-xs text-zinc-500">Noch keine Spieler-Statistiken vorhanden.</div>'; return; }
-        lb.innerHTML = rows.map(function (r, idx) {
-          var net = r.res - r.base;
-          return '<button type="button" data-player-stats="' + escapeHtml(r.name) + '" class="player-stat-row flex w-full items-center justify-between px-4 py-3.5 text-left hover:bg-zinc-800/50"><div class="flex items-center gap-3"><span class="w-5 text-xs font-semibold text-zinc-500">' + (idx + 1) + '.</span><div><p class="text-sm font-semibold text-zinc-100">' + escapeHtml(r.name) + '</p><p class="text-[11px] text-zinc-500">Einzahlungen: ' + formatEur(r.dep) + ' · ' + r.count + 'x</p></div></div><span class="text-sm font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">' + formatSignedEur(net) + '</span></button>';
-        }).join('');
-      }
-
-      document.getElementById('leaderboardList').addEventListener('click', function (e) {
-        var row = e.target.closest('.player-stat-row');
-        if (!row) return;
-        var name = row.getAttribute('data-player-stats');
-
-        var sTime = document.getElementById('statsTimeFilter');
-        var sLoc = document.getElementById('statsLocationFilter');
-        var sGame = document.getElementById('statsGameFilter');
-
-        var tLabel = sTime && sTime.selectedOptions[0] ? sTime.selectedOptions[0].textContent : 'Alle Zeit';
-        var lLabel = sLoc && sLoc.selectedOptions[0] ? sLoc.selectedOptions[0].textContent : 'Alle Anbieter';
-        var gLabel = sGame && sGame.selectedOptions[0] ? sGame.selectedOptions[0].textContent : 'Alle Spiele';
-        var subtitle = tLabel + ' · ' + lLabel + ' · ' + gLabel;
-
-        openStatsModal(
-          name,
-          'Statistik',
-          getFilteredStatsEntries().filter(function (x) { return x.player === name; }),
-          subtitle
-        );
-      });
 
       function renderSettings() {
         document.getElementById('settingsPlayersList').innerHTML = state.players.length ? state.players.map(function (p) { return '<li class="flex items-center justify-between py-2.5 text-xs"><span class="font-medium text-zinc-200">' + escapeHtml(p) + '</span><button type="button" data-rm-player="' + escapeHtml(p) + '" class="rm-player text-zinc-500 hover:text-rose-300">Entfernen</button></li>'; }).join('') : '<li class="py-3 text-xs text-zinc-500">Noch keine Spieler angelegt.</li>';
