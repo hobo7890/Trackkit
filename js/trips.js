@@ -1,0 +1,939 @@
+// Casino-Trips (in der Datenbank: groups und group_members)
+
+import { renderTrendSvg } from './chart.js';
+import { formatEur, formatSignedEur, animateNumber } from './i18n.js';
+import { state } from './state.js';
+import { sb } from './supabase.js';
+import { openConfirm } from './ui.js';
+import { roundCents, formatDateTime, escapeHtml, showToast } from './utils.js';
+
+// Diese beiden Funktionen kommen aus app.js und werden beim Start übergeben
+let loadAllData, switchTab;
+export function initGroups(deps) {
+  loadAllData = deps.loadAllData;
+  switchTab = deps.switchTab;
+}
+
+var groupPendingInvitesMap = {}; // { groupId: [user_id, ...] } nur 'pending'
+var activeGroupEntryAction = 'game_entry'; // 'reload' | 'final_cash_out' | 'sub_session' | 'game_entry'
+var selectedInviteFriendIds = [];
+
+export async function loadGroups() {
+  if (!state.currentUser) return;
+  var uid = state.currentUser.id;
+  var gRes = await sb.from('groups').select('*').order('created_at', { ascending: false });
+  state.userGroups = gRes.data || [];
+  var mRes = await sb.from('group_members').select('*');
+  state.groupMembersMap = {};
+  state.groupMemberRowsMap = {};
+  groupPendingInvitesMap = {};
+  state.myPendingGroupInvites = [];
+  (mRes.data || []).forEach(function (m) {
+    var st = m.status || 'accepted';
+    if (st === 'pending') {
+      if (!groupPendingInvitesMap[m.group_id]) groupPendingInvitesMap[m.group_id] = [];
+      groupPendingInvitesMap[m.group_id].push(m.user_id);
+      if (m.user_id === uid) state.myPendingGroupInvites.push(m);
+    } else {
+      if (!state.groupMembersMap[m.group_id]) state.groupMembersMap[m.group_id] = [];
+      state.groupMembersMap[m.group_id].push(m.user_id);
+      if (!state.groupMemberRowsMap[m.group_id]) state.groupMemberRowsMap[m.group_id] = [];
+      state.groupMemberRowsMap[m.group_id].push(m);
+    }
+  });
+  var grpBadgeDesk = document.getElementById('groupInviteBadgeDesktop');
+  if (grpBadgeDesk) {
+    if (state.myPendingGroupInvites.length > 0) {
+      grpBadgeDesk.textContent = String(state.myPendingGroupInvites.length);
+      grpBadgeDesk.classList.remove('hidden');
+    } else {
+      grpBadgeDesk.classList.add('hidden');
+    }
+  }
+}
+
+
+
+document.getElementById('openGroupsManageBtn').addEventListener('click', function () { switchTab('groups-manage'); });
+document.getElementById('openGroupsManageBtnMobile').addEventListener('click', function () { switchTab('groups-manage'); });
+document.getElementById('backToGroupsOverviewBtn').addEventListener('click', function () { switchTab('groups'); });
+document.getElementById('backFromGroupDetailBtn').addEventListener('click', function () { switchTab('groups'); });
+
+function renderCreateGroupFriends() {
+  var uid = state.currentUser ? state.currentUser.id : '';
+  var accepted = state.friendships.filter(function (f) { return f.status === 'accepted'; });
+  var container = document.getElementById('createGroupFriendsChips');
+  if (!accepted.length) {
+    container.innerHTML = '<p class="text-xs text-zinc-500">Noch keine bestätigten Freunde zum Einladen vorhanden.</p>';
+    return;
+  }
+  container.innerHTML = accepted.map(function (f) {
+    var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
+    var prof = state.friendProfilesMap[peerId] || { display_name: 'Freund' };
+    var active = selectedInviteFriendIds.indexOf(peerId) !== -1;
+    return '<button type="button" data-invite-id="' + escapeHtml(peerId) + '" class="invite-friend-chip rounded-full border px-3.5 py-1.5 text-xs font-semibold ' +
+      (active ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600') + '">' +
+      escapeHtml(prof.display_name || 'Freund') + '</button>';
+  }).join('');
+}
+
+
+
+document.getElementById('cgModeChoices').addEventListener('click', function (e) {
+  var btn = e.target.closest('.cg-mode-btn');
+  if (!btn) return;
+  var mode = btn.getAttribute('data-cg-mode');
+  document.getElementById('cgModeInput').value = mode;
+  document.querySelectorAll('.cg-mode-btn').forEach(function (b) {
+    b.classList.toggle('active-emerald', b.getAttribute('data-cg-mode') === mode);
+  });
+});
+
+var cgModeChoices = document.getElementById('cgModeChoices');
+if (cgModeChoices) {
+  cgModeChoices.addEventListener('click', function (e) {
+    var btn = e.target.closest('.cg-mode-btn');
+    if (!btn) return;
+    var mode = btn.getAttribute('data-cg-mode') || 'trip_total';
+    var modeInput = document.getElementById('cgModeInput');
+    if (modeInput) modeInput.value = mode;
+    cgModeChoices.querySelectorAll('.cg-mode-btn').forEach(function (b) {
+b.classList.toggle('active-emerald', b === btn);
+    });
+  });
+}
+
+var createGroupForm = document.getElementById('createGroupForm');
+if (createGroupForm) {
+  createGroupForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!state.currentUser) { showToast('Nicht eingeloggt'); return; }
+
+    var nameInp = document.getElementById('newGroupNameInput');
+    var gName = (nameInp && nameInp.value || '').trim();
+    if (!gName) { showToast('Bitte Trip-Namen eingeben'); return; }
+
+    var startDate = (document.getElementById('newGroupStartInput') && document.getElementById('newGroupStartInput').value) || null;
+    var endDate = (document.getElementById('newGroupEndInput') && document.getElementById('newGroupEndInput').value) || null;
+    var myMode = (document.getElementById('cgModeInput') && document.getElementById('cgModeInput').value) || 'trip_total';
+    var myBudget = parseFloat(document.getElementById('cgPlannedBudgetInput') && document.getElementById('cgPlannedBudgetInput').value) || 0;
+
+    var submitBtn = document.getElementById('createGroupSubmitBtn');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+var gIns = await sb.from('groups').insert({
+  name: gName,
+  owner_id: state.currentUser.id,
+  start_date: startDate,
+  end_date: endDate
+}).select().single();
+
+if (gIns.error || !gIns.data) throw gIns.error || new Error('Keine Gruppe zurückgegeben');
+var gid = gIns.data.id;
+
+var gmIns = await sb.from('group_members').insert([{
+  group_id: gid,
+  user_id: state.currentUser.id,
+  role: 'owner',
+  status: 'accepted',
+  tracking_mode: myMode,
+  planned_budget: roundCents(myBudget)
+}]);
+if (gmIns.error) throw gmIns.error;
+
+nameInp.value = '';
+await loadGroups();
+state.activeGroupId = gid;
+switchTab('group-detail');
+showToast('Casino Trip erstellt');
+    } catch (err) {
+console.error('createGroupForm error:', err);
+showToast('Fehler beim Erstellen: ' + (err && err.message ? err.message : 'unbekannt'));
+    } finally {
+if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
+
+export async function renderGroupsList() {
+  await loadGroups();
+  var uid = state.currentUser ? state.currentUser.id : '';
+
+  // Offene Einladungen anzeigen
+  var invCard = document.getElementById('groupInvitesCard');
+  var invList = document.getElementById('groupInvitesList');
+  if (invCard && invList) {
+    if (state.myPendingGroupInvites.length > 0) {
+      invCard.classList.remove('hidden');
+      invList.innerHTML = state.myPendingGroupInvites.map(function (inv) {
+        var g = state.userGroups.find(function (x) { return x.id === inv.group_id; });
+        var gName = g ? g.name : 'Gruppe';
+        return '<div class="flex items-center justify-between gap-3 py-2.5 text-xs">' +
+          '<div><span class="font-semibold text-zinc-100">' + escapeHtml(gName) + '</span> <span class="ml-1 text-emerald-400">· Einladung</span></div>' +
+          '<div class="flex gap-2">' +
+            '<button type="button" data-accept-group="' + escapeHtml(inv.id) + '" class="accept-group rounded-lg border border-emerald-500 bg-emerald-500/20 px-3 py-1 font-semibold text-emerald-300 hover:bg-emerald-500/30">Annehmen</button>' +
+            '<button type="button" data-decline-group="' + escapeHtml(inv.id) + '" class="decline-group rounded-lg border border-zinc-700 bg-[#0a0a0c] px-3 py-1 text-zinc-400 hover:text-rose-300">Ablehnen</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    } else {
+      invCard.classList.add('hidden');
+    }
+  }
+
+  // Nur Gruppen anzeigen, denen man bereits beigetreten ist (oder die man besitzt)
+  var joinedGroups = state.userGroups.filter(function (g) {
+    var isOwner = g.owner_id === uid;
+    var isAcceptedMember = (state.groupMembersMap[g.id] || []).indexOf(uid) !== -1;
+    return isOwner || isAcceptedMember;
+  });
+
+  var container = document.getElementById('groupsSelectionList');
+  if (!joinedGroups.length) {
+    container.innerHTML = '<div class="col-span-full rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Casino Trips vorhanden. Klicke auf das <strong>+</strong> neben Casino Trips, um einen zu erstellen.</div>';
+    return;
+  }
+  container.innerHTML = joinedGroups.map(function (g) {
+    var mCount = (state.groupMembersMap[g.id] || []).length;
+    return '<button type="button" data-open-group="' + escapeHtml(g.id) + '" class="open-group-card flex flex-col items-start justify-between gap-2 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 text-left transition-colors hover:border-emerald-500/50 hover:bg-zinc-900/90">' +
+      '<div class="flex w-full items-center justify-between gap-2">' +
+        '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(g.name) + '</span>' +
+        '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>' +
+      '</div>' +
+      '<span class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">' + mCount + (mCount === 1 ? ' Mitglied' : ' Mitglieder') + '</span>' +
+    '</button>';
+  }).join('');
+}
+
+var groupInvitesListEl = document.getElementById('groupInvitesList');
+if (groupInvitesListEl) {
+  groupInvitesListEl.addEventListener('click', async function (e) {
+    var acc = e.target.closest('.accept-group');
+    if (acc) {
+      var invId = acc.getAttribute('data-accept-group');
+      var invRow = state.myPendingGroupInvites.find(function (x) { return x.id === invId; });
+      await sb.from('group_members').update({ status: 'accepted' }).eq('id', invId);
+      await loadGroups();
+      if (invRow && invRow.group_id) {
+        state.activeGroupId = invRow.group_id;
+        switchTab('group-detail');
+        // Direkt Modus & eigenes Budget abfragen
+        syncGmModeBtns('trip_total');
+        gmPlannedBudgetInput.value = '';
+        groupModeModal.classList.remove('hidden');
+        groupModeModal.classList.add('flex');
+      } else {
+        await renderGroupsList();
+      }
+      showToast('Einladung angenommen – bitte Budget eintragen');
+      return;
+    }
+    var dec = e.target.closest('.decline-group');
+    if (dec) {
+      await sb.from('group_members').delete().eq('id', dec.getAttribute('data-decline-group'));
+      await renderGroupsList();
+      showToast('Einladung abgelehnt');
+    }
+  });
+}
+
+document.getElementById('groupsSelectionList').addEventListener('click', function (e) {
+  var card = e.target.closest('.open-group-card');
+  if (!card) return;
+  state.activeGroupId = card.getAttribute('data-open-group');
+  switchTab('group-detail');
+});
+
+export function renderGroupDetail(gid) {
+  var g = state.userGroups.find(function (x) { return x.id === gid; });
+  if (!g) { switchTab('groups'); return; }
+  var memberIds = state.groupMembersMap[gid] || [];
+  document.getElementById('groupDetailTitle').textContent = g.name;
+  document.getElementById('groupDetailSubtitle').textContent = memberIds.length + (memberIds.length === 1 ? ' Mitglied' : ' Mitglieder');
+  document.getElementById('singleGroupMembersBadge').textContent = memberIds.length + (memberIds.length === 1 ? ' Mitglied' : ' Mitglieder');
+
+  var delBtn = document.getElementById('deleteGroupBtn');
+  var invBtn = document.getElementById('toggleGroupInviteBtn');
+  var isOwnerTop = state.currentUser && g.owner_id === state.currentUser.id;
+  delBtn.classList.toggle('hidden', !isOwnerTop);
+  if (invBtn) invBtn.classList.toggle('hidden', !isOwnerTop);
+
+  var isClosed = g.status === 'closed';
+  if (invBtn) invBtn.classList.toggle('hidden', !isOwnerTop || isClosed);
+  var endTripBtn = document.getElementById('openEndTripModalBtn');
+  if (endTripBtn) endTripBtn.classList.toggle('hidden', !isOwnerTop || isClosed);
+
+  var allCombined = state.entries.concat(state.friendEntries).filter(function (x) {
+    return memberIds.indexOf(x.userId) !== -1 && x.groupId === gid;
+  });
+
+  var rows = memberIds.map(function (mid) {
+    var isMe = state.currentUser && mid === state.currentUser.id;
+    var prof = isMe
+      ? { display_name: (state.myProfile && state.myProfile.display_name) || 'Du', friend_code: (state.myProfile && state.myProfile.friend_code) || '' }
+      : (state.friendProfilesMap[mid] || { display_name: 'Mitglied', friend_code: '' });
+    var mRow = (state.groupMemberRowsMap[gid] || []).find(function (m) { return m.user_id === mid; });
+    var items = allCombined.filter(function (x) { return x.userId === mid; });
+    var st = calcMemberTripStats(mRow, items);
+    return {
+      userId: mid,
+      isMe: isMe,
+      prof: prof,
+      items: items,
+      dep: st.totalIn,
+      res: st.totalOut,
+      net: st.net,
+      mode: st.mode,
+      isOver: st.isOver,
+      overBudget: st.overBudget
+    };
+  }).sort(function (a, b) { return b.net - a.net; });
+
+  var gDep = rows.reduce(function (a, r) { return a + r.dep; }, 0);
+  var gRes = rows.reduce(function (a, r) { return a + r.res; }, 0);
+  animateNumber(document.getElementById('statSingleGroupDeposit'), gDep, false);
+  document.getElementById('statSingleGroupCount').textContent = allCombined.length + (allCombined.length === 1 ? ' Eintrag' : ' Einträge');
+  animateNumber(document.getElementById('statSingleGroupResults'), gRes, false);
+  renderTrendSvg('singleGroupTrendChart', 'singleGroupChartBadge', allCombined);
+
+  document.getElementById('singleGroupLeaderboard').innerHTML = rows.map(function (r, idx) {
+    var cls = r.net >= 0 ? 'text-emerald-300' : 'text-rose-300';
+    var rankBg = 'hover:bg-zinc-800/50', rankNumCls = 'text-zinc-500';
+    if (idx === 0) { rankBg = 'rank-gold'; rankNumCls = 'text-amber-300'; }
+    else if (idx === 1) { rankBg = 'rank-silver'; rankNumCls = 'text-slate-100'; }
+    else if (idx === 2) { rankBg = 'rank-bronze'; rankNumCls = 'text-orange-400/90'; }
+    var meDot = r.isMe ? '<span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]"></span>' : '';
+    var overTag = r.isOver ? ' · <span class="text-rose-300">Over +' + formatEur(r.overBudget) + '</span>' : '';
+    return '<div class="flex w-full items-center justify-between gap-3 px-4 py-3.5 transition-colors ' + rankBg + '">' +
+      '<div class="flex min-w-0 items-center gap-3">' +
+        '<span class="w-5 text-xs font-semibold ' + rankNumCls + '">' + (idx + 1) + '.</span>' +
+        '<div class="min-w-0">' +
+          '<div class="flex items-center gap-2">' + meDot + '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(r.prof.display_name) + '</span></div>' +
+          '<p class="mt-0.5 text-[11px] text-zinc-500">Einsatz: ' + formatEur(r.dep) + ' · Raus: ' + formatEur(r.res) + overTag + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<span class="shrink-0 text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(r.net) + '</span>' +
+    '</div>';
+  }).join('');
+
+  renderGroupMyTripControls(gid);
+  renderGroupEntries(gid);
+  renderGroupInviteModalList();
+}
+
+var groupInviteModal = document.getElementById('groupInviteModal');
+var groupInviteLinkInput = document.getElementById('groupInviteLinkInput');
+var copyGroupInviteLinkBtn = document.getElementById('copyGroupInviteLinkBtn');
+
+function buildGroupInviteUrl(group) {
+  if (!group || !group.invite_code) return '';
+  var base = window.location.origin + window.location.pathname;
+  return base + '?join=' + encodeURIComponent(group.invite_code);
+}
+
+function renderGroupInviteModalList() {
+  var inviteChips = document.getElementById('groupDetailInviteChips');
+  if (!inviteChips || !state.activeGroupId || !state.currentUser) return;
+  var memberIds = state.groupMembersMap[state.activeGroupId] || [];
+  var pendingIds = groupPendingInvitesMap[state.activeGroupId] || [];
+  var uid = state.currentUser.id;
+
+  // Einladungslink aktualisieren
+  var activeGroup = state.userGroups.find(function (x) { return x.id === state.activeGroupId; });
+  if (groupInviteLinkInput) {
+    groupInviteLinkInput.value = buildGroupInviteUrl(activeGroup) || 'Link wird geladen…';
+  }
+
+  var availableFriends = state.friendships.filter(function (f) {
+    if (f.status !== 'accepted') return false;
+    var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
+    return memberIds.indexOf(peerId) === -1 && pendingIds.indexOf(peerId) === -1;
+  });
+
+  if (!availableFriends.length) {
+    inviteChips.innerHTML = '<p class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-center text-xs text-zinc-500">Alle deine Freunde sind bereits in dieser Gruppe oder wurden bereits eingeladen.</p>';
+    return;
+  }
+
+  inviteChips.innerHTML = availableFriends.map(function (f) {
+    var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
+    var prof = state.friendProfilesMap[peerId] || { display_name: 'Freund', friend_code: '' };
+    return (
+      '<button type="button" data-add-member="' + escapeHtml(peerId) + '" class="add-member-chip flex w-full items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left text-xs font-semibold text-zinc-200 transition-colors hover:border-emerald-500/60 hover:bg-emerald-500/15 hover:text-emerald-300">' +
+        '<span class="truncate">' + escapeHtml(prof.display_name || 'Freund') + '</span>' +
+        '<span class="shrink-0 font-mono text-[10px] font-normal text-zinc-500">' + escapeHtml(prof.friend_code || '') + '</span>' +
+      '</button>'
+    );
+  }).join('');
+}
+
+function openGroupInviteModal() {
+  if (!groupInviteModal) return;
+  renderGroupInviteModalList();
+  groupInviteModal.classList.remove('hidden');
+  groupInviteModal.classList.add('flex');
+}
+
+function closeGroupInviteModal() {
+  if (!groupInviteModal) return;
+  groupInviteModal.classList.add('hidden');
+  groupInviteModal.classList.remove('flex');
+}
+
+var toggleGroupInviteBtn = document.getElementById('toggleGroupInviteBtn');
+if (toggleGroupInviteBtn) toggleGroupInviteBtn.addEventListener('click', openGroupInviteModal);
+
+var closeInviteTop = document.getElementById('closeGroupInviteModalBtn');
+if (closeInviteTop) closeInviteTop.addEventListener('click', closeGroupInviteModal);
+
+var closeInviteFoot = document.getElementById('closeGroupInviteModalFooterBtn');
+if (closeInviteFoot) closeInviteFoot.addEventListener('click', closeGroupInviteModal);
+
+if (groupInviteModal) {
+  groupInviteModal.addEventListener('click', function (e) {
+    if (e.target === groupInviteModal) closeGroupInviteModal();
+  });
+}
+
+if (copyGroupInviteLinkBtn) {
+  copyGroupInviteLinkBtn.addEventListener('click', async function () {
+    var link = groupInviteLinkInput ? groupInviteLinkInput.value.trim() : '';
+    if (!link || link.indexOf('?join=') === -1) {
+      showToast('Kein Link verfügbar');
+      return;
+    }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(link);
+        showToast('Einladungslink kopiert');
+        return;
+      }
+    } catch (err) {}
+    try {
+      if (groupInviteLinkInput) {
+        groupInviteLinkInput.select();
+        document.execCommand('copy');
+        showToast('Einladungslink kopiert');
+      }
+    } catch (err2) {
+      showToast('Bitte Link manuell kopieren');
+    }
+  });
+}
+
+document.getElementById('groupDetailInviteChips').addEventListener('click', async function (e) {
+  var btn = e.target.closest('.add-member-chip');
+  if (!btn || !state.activeGroupId) return;
+  var fid = btn.getAttribute('data-add-member');
+  var res = await sb.from('group_members').insert({
+    group_id: state.activeGroupId,
+    user_id: fid,
+    role: 'member',
+    status: 'pending'
+  });
+  if (res.error) {
+    console.error('add member error:', res.error);
+    showToast('Fehler beim Einladen: ' + res.error.message);
+    return;
+  }
+  await loadGroups();
+  renderGroupDetail(state.activeGroupId);
+  showToast('Einladung gesendet');
+});
+
+document.getElementById('deleteGroupBtn').addEventListener('click', function () {
+  if (!state.activeGroupId) return;
+  openConfirm('Gruppe löschen?', 'Die Gruppe wird dauerhaft entfernt. Eure Einträge bleiben erhalten.', async function () {
+    await sb.from('groups').delete().eq('id', state.activeGroupId).eq('owner_id', state.currentUser.id);
+    state.activeGroupId = null;
+    await loadGroups();
+    switchTab('groups');
+    showToast('Gruppe gelöscht');
+  });
+});
+
+function calcMemberTripStats(mRow, mEntries) {
+  var planned = Number(mRow && mRow.planned_budget) || 0;
+  var mode = (mRow && mRow.tracking_mode) || 'trip_total';
+  var reloads = 0, buyIn = 0, cashOut = 0;
+
+  mEntries.forEach(function (e) {
+    if (e.entryType === 'reload') reloads += Number(e.amount) || 0;
+    else {
+      buyIn += Number(e.amount) || 0;
+      if (e.result !== null && e.result !== undefined) cashOut += Number(e.result) || 0;
+    }
+  });
+
+  if (mode === 'trip_total') {
+    var totalIn = planned + reloads;
+    var hasFinal = mRow && mRow.final_cash_out !== null && mRow.final_cash_out !== undefined;
+    var finalOut = hasFinal ? Number(mRow.final_cash_out) : 0;
+    return { mode: mode, planned: planned, totalIn: totalIn, totalOut: finalOut, net: hasFinal ? (finalOut - totalIn) : (0 - reloads), overBudget: reloads, isOver: reloads > 0 };
+  }
+  var totalInBC = buyIn + reloads;
+  var overBC = planned > 0 ? Math.max(0, totalInBC - planned) : reloads;
+  return { mode: mode, planned: planned, totalIn: totalInBC, totalOut: cashOut, net: cashOut - totalInBC, overBudget: overBC, isOver: overBC > 0 };
+}
+
+function renderGroupMyTripControls(gid) {
+  var box = document.getElementById('groupMyTripControls');
+  if (!box || !state.currentUser) return;
+  var mRow = (state.groupMemberRowsMap[gid] || []).find(function (m) { return m.user_id === state.currentUser.id; });
+  if (!mRow) { box.innerHTML = ''; return; }
+  var myEntries = state.entries.filter(function (x) { return x.groupId === gid; });
+  var st = calcMemberTripStats(mRow, myEntries);
+  var label = st.mode === 'trip_total' ? 'A · Gesamt' : (st.mode === 'sub_session' ? 'B · Besuche' : 'C · Spiele');
+  var budgetBadge = st.isOver
+    ? '<span class="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-rose-300">Over-Budget +' + formatEur(st.overBudget) + '</span>'
+    : '<span class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[10px] text-zinc-400">Budget: ' + formatEur(st.planned) + '</span>';
+
+  var btns = st.mode === 'trip_total'
+    ? '<button type="button" data-ga="reload" class="group-action-btn rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25">+ Top-up</button>' +
+      '<button type="button" data-ga="final_cash_out" class="group-action-btn rounded-xl border border-emerald-500 bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">Cashout</button>'
+    : '<button type="button" data-ga="' + st.mode + '" class="group-action-btn rounded-xl border border-emerald-500 bg-emerald-500 px-3.5 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">' + (st.mode === 'sub_session' ? '+ Besuch' : '+ Spiel') + '</button>';
+
+  box.innerHTML =
+    '<div class="flex flex-wrap items-center gap-2">' +
+      '<span class="rounded-full border border-zinc-700 bg-[#0a0a0c] px-2.5 py-0.5 text-[10px] font-medium text-zinc-200">' + label + '</span>' +
+      budgetBadge +
+    '</div>' +
+    '<div class="flex items-center gap-2">' +
+      btns +
+      '<button type="button" id="openGroupModeModalBtn" title="Modus & Budget ändern" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:text-zinc-100">⚙</button>' +
+    '</div>';
+}
+
+// Klicks in der A/B/C-Leiste (Reload / Restgeld / Besuch / Spiel / Einstellungen)
+var groupModeModal = document.getElementById('groupModeModal');
+var gmModeInput = document.getElementById('gmModeInput');
+var gmPlannedBudgetInput = document.getElementById('gmPlannedBudgetInput');
+
+function syncGmModeBtns(mode) {
+  gmModeInput.value = mode;
+  document.querySelectorAll('.gm-mode-btn').forEach(function (b) {
+    b.classList.toggle('active-emerald', b.getAttribute('data-gm-mode') === mode);
+  });
+}
+
+document.getElementById('groupMyTripControls').addEventListener('click', function (e) {
+  if (!state.activeGroupId || !state.currentUser) return;
+  if (e.target.closest('#openGroupModeModalBtn')) {
+    var mRow = (state.groupMemberRowsMap[state.activeGroupId] || []).find(function (m) { return m.user_id === state.currentUser.id; });
+    syncGmModeBtns((mRow && mRow.tracking_mode) || 'trip_total');
+    gmPlannedBudgetInput.value = mRow ? String(mRow.planned_budget || 0) : '';
+    groupModeModal.classList.remove('hidden');
+    groupModeModal.classList.add('flex');
+    return;
+  }
+  var actBtn = e.target.closest('.group-action-btn');
+  if (actBtn) {
+    activeGroupEntryAction = actBtn.getAttribute('data-ga') || 'game_entry';
+    var g = state.userGroups.find(function (x) { return x.id === state.activeGroupId; });
+    var titles = {
+      reload: 'Top-up / Over-Budget',
+      final_cash_out: 'Cashout am Ende',
+      sub_session: 'Neuer Besuch',
+      game_entry: 'Neues Spiel'
+    };
+    document.getElementById('groupEntryModalTitle').textContent =
+      (titles[activeGroupEntryAction] || 'Eintrag') + ' · ' + (g ? g.name : 'Trip');
+
+    var isSingle = activeGroupEntryAction === 'reload' || activeGroupEntryAction === 'final_cash_out';
+    var stdFields = document.getElementById('geStandardFields');
+    var singleWrap = document.getElementById('geSingleAmountWrap');
+    var singleLabel = document.getElementById('geSingleAmountLabel');
+    var singleInput = document.getElementById('geSingleAmount');
+
+    stdFields.classList.toggle('hidden', isSingle);
+    singleWrap.classList.toggle('hidden', !isSingle);
+
+    if (isSingle) {
+    singleLabel.textContent = activeGroupEntryAction === 'reload'
+        ? 'Top-up betrag eingeben:'
+        : 'Finaler betrag eingeben:';
+           singleInput.min = activeGroupEntryAction === 'reload' ? '0.01' : '0';
+           singleInput.value = '';
+    if (activeGroupEntryAction === 'final_cash_out') {
+     var mRowNow = (state.groupMemberRowsMap[state.activeGroupId] || []).find(function (m) {
+          return m.user_id === state.currentUser.id;
+    });
+    if (mRowNow && mRowNow.final_cash_out !== null && mRowNow.final_cash_out !== undefined) {
+    singleInput.value = String(mRowNow.final_cash_out);
+    }
+  }
+} else {
+      document.getElementById('geAmount').value = '';
+      document.getElementById('geResult').value = '';
+      document.getElementById('geLocation').value = state.primaryLocations[0] || state.locations[0] || '';
+      document.getElementById('geNote').value = '';
+    }
+
+    groupEntryModal.classList.remove('hidden');
+    groupEntryModal.classList.add('flex');
+    setTimeout(function () {
+      document.getElementById(isSingle ? 'geSingleAmount' : 'geAmount').focus();
+    }, 50);
+  }
+});
+
+document.getElementById('gmModeChoices').addEventListener('click', function (e) {
+  var btn = e.target.closest('.gm-mode-btn');
+  if (btn) syncGmModeBtns(btn.getAttribute('data-gm-mode'));
+});
+document.getElementById('cancelGroupModeBtn').addEventListener('click', function () {
+  groupModeModal.classList.add('hidden');
+  groupModeModal.classList.remove('flex');
+});
+document.getElementById('groupModeForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (!state.activeGroupId || !state.currentUser) return;
+  var upd = await sb.from('group_members').update({
+    tracking_mode: gmModeInput.value || 'trip_total',
+    planned_budget: roundCents(parseFloat(gmPlannedBudgetInput.value) || 0)
+  }).eq('group_id', state.activeGroupId).eq('user_id', state.currentUser.id);
+  if (upd.error) { showToast('Fehler: ' + upd.error.message); return; }
+  groupModeModal.classList.add('hidden');
+  groupModeModal.classList.remove('flex');
+  await loadGroups();
+  renderGroupDetail(state.activeGroupId);
+  showToast('Modus & Budget gespeichert');
+});
+
+// Gruppen-Verlauf rendern
+function renderGroupEntries(gid) {
+  var listEl = document.getElementById('groupEntriesList');
+  if (!listEl) return;
+  var uid = state.currentUser ? state.currentUser.id : '';
+  var list = state.entries.concat(state.friendEntries)
+    .filter(function (x) { return x.groupId === gid; })
+    .sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
+
+  if (!list.length) {
+    listEl.innerHTML = '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-4 text-center text-xs text-zinc-500"> Noch keine Einträge vorhanden</strong>.</div>';
+    return;
+  }
+
+  listEl.innerHTML = list.map(function (x) {
+    var isMe = x.userId === uid;
+    var name = isMe
+      ? ((state.myProfile && state.myProfile.display_name) || 'Du')
+      : ((state.friendProfilesMap[x.userId] && state.friendProfilesMap[x.userId].display_name) || 'Mitglied');
+    var resPart = (x.result !== null && x.result !== undefined)
+      ? ' · <span class="text-amber-400">Aus: ' + formatEur(x.result) + '</span>'
+      : '';
+    return '<div class="flex items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-xs">' +
+      '<div class="min-w-0 truncate">' +
+        '<span class="font-semibold text-zinc-100">' + escapeHtml(name) + '</span> · ' +
+        '<span class="text-zinc-300">' + escapeHtml(x.location) + '</span>' +
+        (x.note ? ' · <span class="text-zinc-400">' + escapeHtml(x.note) + '</span>' : '') +
+        ' <span class="text-[10px] text-zinc-500">' + formatDateTime(x.timestamp) + '</span>' +
+      '</div>' +
+      '<span class="shrink-0 tabular-nums text-sky-400">-' + formatEur(x.amount) + resPart + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+// Quick Entry Modal in Gruppe
+var groupEntryModal = document.getElementById('groupEntryModal');
+var groupEntryForm = document.getElementById('groupEntryForm');
+var openGroupEntryBtn = document.getElementById('openGroupEntryBtn');
+if (openGroupEntryBtn) {
+  openGroupEntryBtn.addEventListener('click', function () {
+    if (!state.activeGroupId) return;
+    var g = state.userGroups.find(function (x) { return x.id === state.activeGroupId; });
+    document.getElementById('groupEntryModalTitle').textContent = 'Eintrag · ' + (g ? g.name : 'Gruppe');
+    document.getElementById('geAmount').value = '';
+    document.getElementById('geResult').value = '';
+    document.getElementById('geLocation').value = state.primaryLocations[0] || state.locations[0] || '';
+    document.getElementById('geNote').value = '';
+    groupEntryModal.classList.remove('hidden');
+    groupEntryModal.classList.add('flex');
+    setTimeout(function () { document.getElementById('geAmount').focus(); }, 50);
+  });
+}
+document.getElementById('cancelGroupEntryBtn').addEventListener('click', function () {
+  groupEntryModal.classList.add('hidden');
+  groupEntryModal.classList.remove('flex');
+});
+groupEntryModal.addEventListener('click', function (e) {
+  if (e.target === groupEntryModal) {
+    groupEntryModal.classList.add('hidden');
+    groupEntryModal.classList.remove('flex');
+  }
+});
+groupEntryForm.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (!state.currentUser || !state.activeGroupId) return;
+
+  // Modus A: Restgeld speichern (überschreibbar)
+  if (activeGroupEntryAction === 'final_cash_out') {
+    var finalVal = parseFloat(document.getElementById('geSingleAmount').value);
+    if (isNaN(finalVal) || finalVal < 0) { showToast('Bitte gültige Bilanz eingeben'); return; }
+    var upd = await sb.from('group_members').update({
+      final_cash_out: roundCents(finalVal)
+    }).eq('group_id', state.activeGroupId).eq('user_id', state.currentUser.id);
+    if (upd.error) { showToast('Fehler: ' + upd.error.message); return; }
+    groupEntryModal.classList.add('hidden');
+    groupEntryModal.classList.remove('flex');
+    await loadGroups();
+    renderGroupDetail(state.activeGroupId);
+    showToast('Cashout gespeichert');
+    return;
+  }
+
+  // Modus A: Reload (nur ein Betragsfeld, result: null, is_over_budget: true)
+  if (activeGroupEntryAction === 'reload') {
+    var reloadAmt = parseFloat(document.getElementById('geSingleAmount').value);
+    if (isNaN(reloadAmt) || reloadAmt <= 0) { showToast('Bitte Betrag eingeben'); return; }
+    var pNameReload = (state.myProfile && state.myProfile.display_name) || state.players[0] || 'Ich';
+    var rRes = await sb.from('entries').insert({
+      user_id: state.currentUser.id,
+      player_name: pNameReload,
+      type: 'deposit',
+      amount: roundCents(reloadAmt),
+      location_name: 'Reload',
+      note: 'Top-up (Over-Budget)',
+      result: null,
+      group_id: state.activeGroupId,
+      entry_type: 'reload',
+      is_over_budget: true,
+      timestamp: new Date().toISOString()
+    }).select().single();
+    if (rRes.error) { showToast('Fehler: ' + rRes.error.message); return; }
+
+    state.entries.unshift({
+      id: rRes.data.id,
+      userId: rRes.data.user_id,
+      player: rRes.data.player_name,
+      type: rRes.data.type,
+      amount: Number(rRes.data.amount),
+      location: rRes.data.location_name,
+      note: rRes.data.note || '',
+      result: null,
+      splitGroupId: rRes.data.split_group_id || null,
+      groupId: rRes.data.group_id || null,
+      entryType: 'reload',
+      isOverBudget: true,
+      timestamp: rRes.data.timestamp
+    });
+
+    groupEntryModal.classList.add('hidden');
+    groupEntryModal.classList.remove('flex');
+    renderGroupDetail(state.activeGroupId);
+    showToast('Top-up gespeichert');
+    return;
+  }
+
+  // Standard-Eintrag (Modus B/C: Besuch oder Spiel)
+  var amount = parseFloat(document.getElementById('geAmount').value);
+  if (isNaN(amount) || amount <= 0) { showToast('Bitte Betrag eingeben'); return; }
+  var rawRes = document.getElementById('geResult').value.trim();
+  var result = rawRes !== '' ? parseFloat(rawRes) : null;
+  var loc = (document.getElementById('geLocation').value || '').trim() || 'Gruppe';
+  var note = (document.getElementById('geNote').value || '').trim();
+  var pName = (state.myProfile && state.myProfile.display_name) || state.players[0] || 'Ich';
+  var isOver = false;
+
+  var mRow = (state.groupMemberRowsMap[state.activeGroupId] || []).find(function (m) { return m.user_id === state.currentUser.id; });
+  if (mRow && Number(mRow.planned_budget) > 0) {
+    var prevSum = state.entries
+      .filter(function (x) { return x.groupId === state.activeGroupId; })
+      .reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+    if (prevSum + amount > Number(mRow.planned_budget)) isOver = true;
+  }
+
+  var res = await sb.from('entries').insert({
+    user_id: state.currentUser.id,
+    player_name: pName,
+    type: 'deposit',
+    amount: roundCents(amount),
+    location_name: loc,
+    note: note,
+    result: result !== null ? roundCents(result) : null,
+    group_id: state.activeGroupId,
+    entry_type: activeGroupEntryAction || 'game_entry',
+    is_over_budget: isOver,
+    timestamp: new Date().toISOString()
+  }).select().single();
+  if (res.error) { showToast('Fehler: ' + res.error.message); return; }
+
+  state.entries.unshift({
+    id: res.data.id,
+    userId: res.data.user_id,
+    player: res.data.player_name,
+    type: res.data.type,
+    amount: Number(res.data.amount),
+    location: res.data.location_name,
+    note: res.data.note || '',
+    result: res.data.result !== null ? Number(res.data.result) : null,
+    splitGroupId: res.data.split_group_id || null,
+    groupId: res.data.group_id || null,
+    entryType: res.data.entry_type || 'game_entry',
+    isOverBudget: Boolean(res.data.is_over_budget),
+    timestamp: res.data.timestamp
+  });
+
+  groupEntryModal.classList.add('hidden');
+  groupEntryModal.classList.remove('flex');
+  renderGroupDetail(state.activeGroupId);
+  showToast(isOver ? 'Gespeichert (Over-Budget)' : 'Gespeichert (Gruppe & privat)');
+});
+
+var endTripModal = document.getElementById('endTripModal');
+var endTripMembersList = document.getElementById('endTripMembersList');
+var endTripStatusHint = document.getElementById('endTripStatusHint');
+var confirmEndTripBtn = document.getElementById('confirmEndTripBtn');
+
+function getMemberTripCompletion(m, mEntries) {
+  var mode = m.tracking_mode || 'trip_total';
+  if (mode === 'trip_total') {
+    var hasFinal = m.final_cash_out !== null && m.final_cash_out !== undefined;
+    var outVal = hasFinal ? Number(m.final_cash_out) : 0;
+    return { ready: hasFinal, cashOut: outVal, mode: mode };
+  }
+  var sumRes = mEntries.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
+  var hasAnyRes = mEntries.some(function (x) { return x.result !== null && x.result !== undefined; });
+  return { ready: mEntries.length === 0 || hasAnyRes, cashOut: sumRes, mode: mode };
+}
+
+function openEndTripModal(gid) {
+  if (!endTripModal || !state.currentUser) return;
+  var g = state.userGroups.find(function (x) { return x.id === gid; });
+  if (!g) return;
+
+  var memberRows = state.groupMemberRowsMap[gid] || [];
+  var allGroupEntries = state.entries.concat(state.friendEntries).filter(function (x) {
+    return x.groupId === gid && x.entryType !== 'trip_summary';
+  });
+
+  document.getElementById('endTripTitle').textContent = 'Trip beenden · ' + g.name;
+
+  var missingCount = 0;
+  endTripMembersList.innerHTML = memberRows.map(function (m) {
+    var isMe = m.user_id === state.currentUser.id;
+    var prof = isMe ? (state.myProfile || { display_name: 'Du' }) : (state.friendProfilesMap[m.user_id] || { display_name: 'Mitglied' });
+    var mEntries = allGroupEntries.filter(function (x) { return x.userId === m.user_id; });
+    var comp = getMemberTripCompletion(m, mEntries);
+    if (!comp.ready) missingCount++;
+
+    var inputVal = comp.mode === 'trip_total'
+      ? (m.final_cash_out !== null && m.final_cash_out !== undefined ? String(m.final_cash_out) : '')
+      : String(comp.cashOut);
+
+    return '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 space-y-1.5">' +
+      '<div class="flex items-center justify-between text-xs">' +
+        '<span class="font-semibold text-zinc-100">' + escapeHtml(prof.display_name) + '</span>' +
+        '<span class="text-[10px] ' + (comp.ready ? 'text-emerald-400' : 'text-amber-400') + '">' + (comp.ready ? 'Bereit' : 'Offen') + '</span>' +
+      '</div>' +
+      '<input type="number" step="0.01" min="0" data-end-user="' + escapeHtml(m.user_id) + '" data-end-mode="' + escapeHtml(comp.mode) + '" ' +
+        'value="' + escapeHtml(inputVal) + '" ' + (!isMe ? 'disabled ' : '') +
+        'placeholder="Finaler Cashout (€)" ' +
+        'class="end-trip-cashout w-full rounded-lg border border-zinc-800 bg-[#111115] px-3 py-1.5 text-xs text-zinc-100 outline-none focus:border-emerald-500 disabled:opacity-60" />' +
+    '</div>';
+  }).join('');
+
+  endTripStatusHint.textContent = missingCount > 0
+    ? (missingCount + ' Teilnehmer hat/haben noch kein finales Ergebnis eingetragen.')
+    : 'Alle Teilnehmer sind bereit – beim Abschließen wird die Bilanz in den Verlauf übernommen.';
+  confirmEndTripBtn.disabled = missingCount > 0;
+
+  endTripModal.classList.remove('hidden');
+  endTripModal.classList.add('flex');
+}
+
+var openEndTripBtn = document.getElementById('openEndTripModalBtn');
+if (openEndTripBtn) {
+  openEndTripBtn.addEventListener('click', function () {
+    if (state.activeGroupId) openEndTripModal(state.activeGroupId);
+  });
+}
+var cancelEndTripBtn = document.getElementById('cancelEndTripBtn');
+if (cancelEndTripBtn) {
+  cancelEndTripBtn.addEventListener('click', function () {
+    endTripModal.classList.add('hidden');
+    endTripModal.classList.remove('flex');
+  });
+}
+
+var endTripForm = document.getElementById('endTripForm');
+if (endTripForm) {
+  endTripForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!state.currentUser || !state.activeGroupId) return;
+    var g = state.userGroups.find(function (x) { return x.id === state.activeGroupId; });
+    if (!g) return;
+
+    var myInput = endTripMembersList.querySelector('.end-trip-cashout[data-end-user="' + state.currentUser.id + '"]');
+    if (myInput && myInput.getAttribute('data-end-mode') === 'trip_total') {
+      var val = parseFloat(myInput.value);
+      if (isNaN(val) || val < 0) { showToast('Bitte den finalen Cashout eintragen'); return; }
+      var updRes = await sb.from('group_members')
+        .update({ final_cash_out: roundCents(val) })
+        .eq('group_id', state.activeGroupId)
+        .eq('user_id', state.currentUser.id);
+      if (updRes.error) { showToast('Fehler: ' + updRes.error.message); return; }
+    }
+
+    await loadGroups();
+    var memberRows = state.groupMemberRowsMap[state.activeGroupId] || [];
+    var allGroupEntries = state.entries.concat(state.friendEntries).filter(function (x) {
+      return x.groupId === state.activeGroupId && x.entryType !== 'trip_summary';
+    });
+
+    var allReady = memberRows.every(function (m) {
+      var mEntries = allGroupEntries.filter(function (x) { return x.userId === m.user_id; });
+      return getMemberTripCompletion(m, mEntries).ready;
+    });
+    if (!allReady) {
+      openEndTripModal(state.activeGroupId);
+      showToast('Noch nicht alle Bilanzen vollständig');
+      return;
+    }
+
+    var closeRes = await sb.from('groups')
+      .update({ status: 'closed' })
+      .eq('id', state.activeGroupId)
+      .eq('owner_id', state.currentUser.id);
+    if (closeRes.error) { showToast('Fehler: ' + closeRes.error.message); return; }
+
+    var myMember = memberRows.find(function (m) { return m.user_id === state.currentUser.id; });
+    if (myMember) {
+      var myEntries = allGroupEntries.filter(function (x) { return x.userId === state.currentUser.id; });
+      var st = calcMemberTripStats(myMember, myEntries);
+      var myName = (state.myProfile && state.myProfile.display_name) || 'Spieler';
+      var modeLabel = st.mode === 'trip_total' ? 'Modus A' : (st.mode === 'sub_session' ? 'Modus B' : 'Modus C');
+      await sb.from('entries').upsert({
+        user_id: state.currentUser.id,
+        player_name: myName,
+        type: 'deposit',
+        amount: roundCents(st.totalIn),
+        location_name: g.name,
+        note: 'Trip-Bilanz (' + modeLabel + ')',
+        result: roundCents(st.totalOut),
+        group_id: state.activeGroupId,
+        entry_type: 'trip_summary',
+        trip_summary_group_id: state.activeGroupId,
+        timestamp: new Date().toISOString()
+      }, { onConflict: 'user_id,trip_summary_group_id' });
+    }
+
+    endTripModal.classList.add('hidden');
+    endTripModal.classList.remove('flex');
+    await loadAllData();
+    switchTab('group-detail');
+    showToast('Trip beendet & in Verlauf übernommen');
+  });
+}
+
+// Nach dem Beitritt über einen Einladungslink
+export function askGroupModeIfMissing() {
+  var myMemberRow = (state.groupMemberRowsMap[state.activeGroupId] || []).find(function (m) { return m.user_id === state.currentUser.id; });
+  if (!myMemberRow || !(Number(myMemberRow.planned_budget) > 0)) {
+    syncGmModeBtns((myMemberRow && myMemberRow.tracking_mode) || 'trip_total');
+    gmPlannedBudgetInput.value = '';
+    groupModeModal.classList.remove('hidden');
+    groupModeModal.classList.add('flex');
+  }
+}
