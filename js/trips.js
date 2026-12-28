@@ -201,7 +201,7 @@ export async function renderGroupsList() {
 
   var container = document.getElementById('groupsSelectionList');
   if (!joinedGroups.length) {
-    container.innerHTML = '<div class="col-span-full rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Casino Trips vorhanden. Klicke auf das <strong>+</strong> neben Casino Trips, um einen zu erstellen.</div>';
+    container.innerHTML = '<div class="col-span-full rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Casino Trips vorhanden. Erstelle deinen ersten Trip über den Plus-Knopf.</div>';
     return;
   }
   var renderCard = function (g) {

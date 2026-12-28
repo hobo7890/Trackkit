@@ -91,6 +91,22 @@
     .mobile-nav-scroll { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
     .mobile-nav-scroll::-webkit-scrollbar { display: none; }
     .mobile-nav-scroll > button { flex: 0 0 18.4%; min-width: 0; }
+    /* Datumsfelder: iOS macht sie sonst breiter als ihre Spalte */
+    input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 2.6rem; }
+    div:has(> input[type="date"]) { min-width: 0; }
+
+    /* Nur Handy */
+    @media (max-width: 767px) {
+      /* Filter in zwei Spalten, damit die Texte lesbar sind */
+      select[id$="Filter"] { flex: 1 1 40%; }
+      /* Schnellbeträge in eine Reihe */
+      div:has(> .quick-amt) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+      .quick-amt { padding-top: 0.7rem; padding-bottom: 0.7rem; font-size: 1rem; }
+      /* Summenkarten nebeneinander: etwas enger */
+      .summary-pair > div { padding: 0.75rem; min-width: 0; }
+      .summary-pair p:first-child { letter-spacing: 0; }
+      #openFriendsManageBtnMobile, #openGroupsManageBtnMobile { flex-shrink: 0; white-space: nowrap; }
+    }
     .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
     @media (min-width: 768px) {
       #playerChips button, #primaryLocationBtns button, #secondaryLocationChips button { border-radius: 9999px; }
