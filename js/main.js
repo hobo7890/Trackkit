@@ -73,6 +73,9 @@ import { safeReadLS, showToast } from './utils.js';
             splitGroupId: row.split_group_id || null,
             groupId: row.group_id || null,
             entryType: row.entry_type || 'game_entry',
+            parentId: row.parent_entry_id || null,
+            gameType: row.game_type || '',
+            gameName: row.game_name || '',
             tripSummaryGroupId: row.trip_summary_group_id || null,
             isOverBudget: Boolean(row.is_over_budget),
             timestamp: row.timestamp

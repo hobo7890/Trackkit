@@ -466,6 +466,22 @@ document.getElementById('deleteGroupBtn').addEventListener('click', function () 
   });
 });
 
+// B/C: Wie viel Geld musste höchstens aus der eigenen Tasche kommen?
+// Auszahlungen früherer Besuche/Spiele werden zuerst wieder eingesetzt.
+function calcPocketMoney(items) {
+  var rounds = items.filter(function (x) { return !(x.entryType === 'reload' && x.parentId); })
+    .sort(function (a, b) { return new Date(a.timestamp) - new Date(b.timestamp); });
+  var balance = 0, peak = 0;
+  rounds.forEach(function (round) {
+    var stake = items.filter(function (x) { return x.parentId && x.parentId === round.id; })
+      .reduce(function (a, x) { return a + (Number(x.amount) || 0); }, Number(round.amount) || 0);
+    balance += stake;
+    peak = Math.max(peak, balance);
+    balance -= Number(round.result) || 0;
+  });
+  return roundCents(peak);
+}
+
 function calcMemberTripStats(mRow, mEntries) {
   var planned = Number(mRow && mRow.planned_budget) || 0;
   var mode = (mRow && mRow.tracking_mode) || 'trip_total';
@@ -486,7 +502,7 @@ function calcMemberTripStats(mRow, mEntries) {
     return { mode: mode, planned: planned, totalIn: totalIn, totalOut: finalOut, net: hasFinal ? (finalOut - totalIn) : (0 - reloads), overBudget: reloads, isOver: reloads > 0 };
   }
   var totalInBC = buyIn + reloads;
-  var overBC = planned > 0 ? Math.max(0, totalInBC - planned) : reloads;
+  var overBC = planned > 0 ? Math.max(0, roundCents(calcPocketMoney(mEntries) - planned)) : reloads;
   return { mode: mode, planned: planned, totalIn: totalInBC, totalOut: cashOut, net: cashOut - totalInBC, overBudget: overBC, isOver: overBC > 0 };
 }
 
@@ -500,6 +516,13 @@ function hasTripData(gid) {
   var mRow = (state.groupMemberRowsMap[gid] || []).find(function (m) { return m.user_id === state.currentUser.id; });
   var hasCashout = mRow && mRow.final_cash_out !== null && mRow.final_cash_out !== undefined;
   return hasCashout || state.entries.some(function (x) { return x.groupId === gid; });
+}
+
+// Der gerade laufende Besuch bzw. das laufende Spiel (noch ohne Auszahlung)
+function getOpenItem(gid) {
+  return state.entries.find(function (x) {
+    return x.groupId === gid && x.entryType !== 'reload' && x.entryType !== 'trip_summary' && x.result === null;
+  }) || null;
 }
 
 function renderGroupMyTripControls(gid) {
@@ -518,10 +541,17 @@ function renderGroupMyTripControls(gid) {
     ? '<span class="rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-rose-300">Over-Budget +' + formatEur(st.overBudget) + '</span>'
     : '<span class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[10px] text-zinc-400">Budget: ' + formatEur(st.planned) + '</span>';
 
-  var btns = st.mode === 'trip_total'
-    ? '<button type="button" data-ga="reload" class="group-action-btn rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25">+ Top-up</button>' +
-      '<button type="button" data-ga="final_cash_out" class="group-action-btn rounded-xl border border-emerald-500 bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">Cashout</button>'
-    : '<button type="button" data-ga="' + st.mode + '" class="group-action-btn rounded-xl border border-emerald-500 bg-emerald-500 px-3.5 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">' + (st.mode === 'sub_session' ? '+ Besuch' : '+ Spiel') + '</button>';
+  var open = getOpenItem(gid);
+  var btns;
+  if (st.mode === 'trip_total') {
+    btns = '<button type="button" data-ga="reload" class="group-action-btn rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25">+ Top-up</button>' +
+      '<button type="button" data-ga="final_cash_out" class="group-action-btn rounded-xl border border-emerald-500 bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">Cashout</button>';
+  } else if (open) {
+    btns = '<button type="button" data-ga="reload" class="group-action-btn rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-semibold text-amber-300 hover:bg-amber-500/25">+ Top-up</button>' +
+      '<button type="button" data-ga="close_item" class="group-action-btn rounded-xl border border-emerald-500 bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">' + (st.mode === 'sub_session' ? 'Besuch' : 'Spiel') + ' abschließen</button>';
+  } else {
+    btns = '<button type="button" data-ga="' + st.mode + '" class="group-action-btn rounded-xl border border-emerald-500 bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-400">' + (st.mode === 'sub_session' ? 'Besuch' : 'Spiel') + ' starten</button>';
+  }
 
   box.innerHTML =
     '<div class="flex flex-wrap items-center gap-2">' +
@@ -542,6 +572,12 @@ var gmPlannedBudgetInput = document.getElementById('gmPlannedBudgetInput');
 function syncGmModeBtns(mode) {
   gmModeInput.value = mode;
   var locked = hasTripData(state.activeGroupId);
+  // Auch das Budget ist dann fest. Ausnahme: Es wurde noch gar keines eingetragen.
+  var own = (state.groupMemberRowsMap[state.activeGroupId] || []).find(function (m) { return m.user_id === state.currentUser.id; });
+  var budgetLocked = locked && Number(own && own.planned_budget) > 0;
+  gmPlannedBudgetInput.disabled = budgetLocked;
+  gmPlannedBudgetInput.classList.toggle('opacity-40', budgetLocked);
+  gmPlannedBudgetInput.title = budgetLocked ? 'Budget ist fest, weil schon Einträge vorhanden sind. Nutze Top-up.' : '';
   document.querySelectorAll('.gm-mode-btn').forEach(function (b) {
     var other = b.getAttribute('data-gm-mode') !== mode;
     b.disabled = locked && other;
@@ -568,25 +604,32 @@ document.getElementById('groupMyTripControls').addEventListener('click', functio
     var titles = {
       reload: 'Top-up / Over-Budget',
       final_cash_out: 'Cashout am Ende',
-      sub_session: 'Neuer Besuch',
-      game_entry: 'Neues Spiel'
+      sub_session: 'Besuch starten',
+      game_entry: 'Neues Spiel',
+      per_game: 'Spiel starten',
+      close_item: 'Auszahlung eintragen'
     };
     document.getElementById('groupEntryModalTitle').textContent =
       (titles[activeGroupEntryAction] || 'Eintrag') + ' · ' + (g ? g.name : 'Trip');
 
-    var isSingle = activeGroupEntryAction === 'reload' || activeGroupEntryAction === 'final_cash_out';
+    var isSingle = ['reload', 'final_cash_out', 'close_item'].indexOf(activeGroupEntryAction) !== -1;
     var stdFields = document.getElementById('geStandardFields');
     var singleWrap = document.getElementById('geSingleAmountWrap');
     var singleLabel = document.getElementById('geSingleAmountLabel');
     var singleInput = document.getElementById('geSingleAmount');
 
     stdFields.classList.toggle('hidden', isSingle);
+    var isGame = activeGroupEntryAction === 'per_game';
+    document.getElementById('geGameFields').classList.toggle('hidden', !isGame);
+    document.getElementById('geResultWrap').classList.add('hidden'); // Auszahlung erst beim Abschließen
+    document.getElementById('geGameType').value = '';
+    document.getElementById('geGameName').value = '';
     singleWrap.classList.toggle('hidden', !isSingle);
 
     if (isSingle) {
     singleLabel.textContent = activeGroupEntryAction === 'reload'
         ? 'Top-up betrag eingeben:'
-        : 'Finaler betrag eingeben:';
+        : (activeGroupEntryAction === 'close_item' ? 'Auszahlung eingeben:' : 'Finaler betrag eingeben:');
            singleInput.min = activeGroupEntryAction === 'reload' ? '0.01' : '0';
            singleInput.value = '';
     if (activeGroupEntryAction === 'final_cash_out') {
@@ -661,7 +704,9 @@ function renderGroupEntries(gid) {
       '<div class="min-w-0 truncate">' +
         '<span class="font-semibold text-zinc-100">' + escapeHtml(name) + '</span> · ' +
         '<span class="text-zinc-300">' + escapeHtml(x.location) + '</span>' +
+        (x.gameName ? ' · <span class="text-zinc-300">' + escapeHtml(x.gameType + ': ' + x.gameName) + '</span>' : '') +
         (x.note ? ' · <span class="text-zinc-400">' + escapeHtml(x.note) + '</span>' : '') +
+        (x.result === null && (x.entryType === 'sub_session' || x.entryType === 'per_game') ? ' · <span class="text-amber-300">offen</span>' : '') +
         ' <span class="text-[10px] text-zinc-500">' + formatDateTime(x.timestamp) + '</span>' +
       '</div>' +
       '<span class="shrink-0 tabular-nums text-sky-400">-' + formatEur(x.amount) + resPart + '</span>' +
@@ -717,10 +762,31 @@ groupEntryForm.addEventListener('submit', async function (e) {
     return;
   }
 
-  // Modus A: Reload (nur ein Betragsfeld, result: null, is_over_budget: true)
+  // B/C: laufenden Besuch bzw. laufendes Spiel mit der Auszahlung abschließen
+  if (activeGroupEntryAction === 'close_item') {
+    var item = getOpenItem(state.activeGroupId);
+    var out = parseFloat(document.getElementById('geSingleAmount').value);
+    if (!item || isNaN(out) || out < 0) { showToast('Bitte Auszahlung eingeben'); return; }
+    var cRes = await sb.from('entries').update({ result: roundCents(out) }).eq('id', item.id);
+    if (cRes.error) { showToast('Fehler: ' + cRes.error.message, true); return; }
+    groupEntryModal.classList.add('hidden');
+    groupEntryModal.classList.remove('flex');
+    await loadAllData();
+    renderGroupDetail(state.activeGroupId);
+    showToast('Abgeschlossen');
+    return;
+  }
+
+  // Top-up (in B/C gehört er zum laufenden Besuch bzw. Spiel)
   if (activeGroupEntryAction === 'reload') {
     var reloadAmt = parseFloat(document.getElementById('geSingleAmount').value);
     if (isNaN(reloadAmt) || reloadAmt <= 0) { showToast('Bitte Betrag eingeben'); return; }
+    var mRowTop = (state.groupMemberRowsMap[state.activeGroupId] || []).find(function (m) { return m.user_id === state.currentUser.id; });
+    var parent = mRowTop && mRowTop.tracking_mode !== 'trip_total' ? getOpenItem(state.activeGroupId) : null;
+    // In B/C zählt ein Top-up erst als "over", wenn das Gesamtbudget überschritten ist
+    var over = !parent || calcPocketMoney(state.entries
+      .filter(function (x) { return x.groupId === state.activeGroupId; })
+      .concat({ entryType: 'reload', parentId: parent.id, amount: reloadAmt })) > Number(mRowTop.planned_budget || 0);
     var pNameReload = (state.myProfile && state.myProfile.display_name) || state.players[0] || 'Ich';
     var rRes = await sb.from('entries').insert({
       user_id: state.currentUser.id,
@@ -728,33 +794,19 @@ groupEntryForm.addEventListener('submit', async function (e) {
       type: 'deposit',
       amount: roundCents(reloadAmt),
       location_name: 'Reload',
-      note: 'Top-up (Over-Budget)',
+      note: over ? 'Top-up (Over-Budget)' : 'Top-up',
+      parent_entry_id: parent ? parent.id : null,
       result: null,
       group_id: state.activeGroupId,
       entry_type: 'reload',
-      is_over_budget: true,
+      is_over_budget: over,
       timestamp: new Date().toISOString()
     }).select().single();
     if (rRes.error) { showToast('Fehler: ' + rRes.error.message); return; }
 
-    state.entries.unshift({
-      id: rRes.data.id,
-      userId: rRes.data.user_id,
-      player: rRes.data.player_name,
-      type: rRes.data.type,
-      amount: Number(rRes.data.amount),
-      location: rRes.data.location_name,
-      note: rRes.data.note || '',
-      result: null,
-      splitGroupId: rRes.data.split_group_id || null,
-      groupId: rRes.data.group_id || null,
-      entryType: 'reload',
-      isOverBudget: true,
-      timestamp: rRes.data.timestamp
-    });
-
     groupEntryModal.classList.add('hidden');
     groupEntryModal.classList.remove('flex');
+    await loadAllData();
     renderGroupDetail(state.activeGroupId);
     showToast('Top-up gespeichert');
     return;
@@ -763,19 +815,22 @@ groupEntryForm.addEventListener('submit', async function (e) {
   // Standard-Eintrag (Modus B/C: Besuch oder Spiel)
   var amount = parseFloat(document.getElementById('geAmount').value);
   if (isNaN(amount) || amount <= 0) { showToast('Bitte Betrag eingeben'); return; }
-  var rawRes = document.getElementById('geResult').value.trim();
-  var result = rawRes !== '' ? parseFloat(rawRes) : null;
-  var loc = (document.getElementById('geLocation').value || '').trim() || 'Gruppe';
+  var result = null; // neuer Besuch bzw. neues Spiel ist zuerst offen
+  var isGameStart = activeGroupEntryAction === 'per_game';
+  var gameType = document.getElementById('geGameType').value;
+  var gameName = document.getElementById('geGameName').value.trim();
+  if (isGameStart && (!gameType || !gameName)) { showToast('Bitte Spielart und Spiel angeben'); return; }
+  var loc = activeGroupEntryAction === 'per_game' ? 'Spiel' : 'Besuch'; // Ort wird nicht mehr abgefragt
   var note = (document.getElementById('geNote').value || '').trim();
   var pName = (state.myProfile && state.myProfile.display_name) || state.players[0] || 'Ich';
   var isOver = false;
 
   var mRow = (state.groupMemberRowsMap[state.activeGroupId] || []).find(function (m) { return m.user_id === state.currentUser.id; });
   if (mRow && Number(mRow.planned_budget) > 0) {
-    var prevSum = state.entries
+    var items = state.entries
       .filter(function (x) { return x.groupId === state.activeGroupId; })
-      .reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
-    if (prevSum + amount > Number(mRow.planned_budget)) isOver = true;
+      .concat({ amount: amount, result: null, timestamp: new Date().toISOString() });
+    if (calcPocketMoney(items) > Number(mRow.planned_budget)) isOver = true;
   }
 
   var res = await sb.from('entries').insert({
@@ -785,7 +840,9 @@ groupEntryForm.addEventListener('submit', async function (e) {
     amount: roundCents(amount),
     location_name: loc,
     note: note,
-    result: result !== null ? roundCents(result) : null,
+    result: result,
+    game_type: isGameStart ? gameType : null,
+    game_name: isGameStart ? gameName : null,
     group_id: state.activeGroupId,
     entry_type: activeGroupEntryAction || 'game_entry',
     is_over_budget: isOver,
@@ -793,24 +850,9 @@ groupEntryForm.addEventListener('submit', async function (e) {
   }).select().single();
   if (res.error) { showToast('Fehler: ' + res.error.message); return; }
 
-  state.entries.unshift({
-    id: res.data.id,
-    userId: res.data.user_id,
-    player: res.data.player_name,
-    type: res.data.type,
-    amount: Number(res.data.amount),
-    location: res.data.location_name,
-    note: res.data.note || '',
-    result: res.data.result !== null ? Number(res.data.result) : null,
-    splitGroupId: res.data.split_group_id || null,
-    groupId: res.data.group_id || null,
-    entryType: res.data.entry_type || 'game_entry',
-    isOverBudget: Boolean(res.data.is_over_budget),
-    timestamp: res.data.timestamp
-  });
-
   groupEntryModal.classList.add('hidden');
   groupEntryModal.classList.remove('flex');
+  await loadAllData();
   renderGroupDetail(state.activeGroupId);
   showToast(isOver ? 'Gespeichert (Over-Budget)' : 'Gespeichert (Gruppe & privat)');
 });
@@ -828,8 +870,8 @@ function getMemberTripCompletion(m, mEntries) {
     return { ready: hasFinal, cashOut: outVal, mode: mode };
   }
   var sumRes = mEntries.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
-  var hasAnyRes = mEntries.some(function (x) { return x.result !== null && x.result !== undefined; });
-  return { ready: mEntries.length === 0 || hasAnyRes, cashOut: sumRes, mode: mode };
+  var hasOpen = mEntries.some(function (x) { return x.entryType !== 'reload' && x.result === null; });
+  return { ready: !hasOpen, cashOut: sumRes, mode: mode };
 }
 
 function openEndTripModal(gid) {

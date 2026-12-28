@@ -51,12 +51,16 @@ CREATE TABLE public.entries (
   entry_type text NOT NULL DEFAULT 'game_entry'::text,
   is_over_budget boolean NOT NULL DEFAULT false,
   trip_summary_group_id uuid,
+  parent_entry_id uuid,
+  game_type text,
+  game_name text,
   CONSTRAINT entries_pkey PRIMARY KEY (id),
   CONSTRAINT entries_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id),
   CONSTRAINT entries_group_id_fkey FOREIGN KEY (group_id) REFERENCES public.groups(id),
   CONSTRAINT entries_group_session_id_fkey FOREIGN KEY (group_session_id) REFERENCES public.group_sessions(id),
   CONSTRAINT entries_participant_session_id_fkey FOREIGN KEY (participant_session_id) REFERENCES public.participant_sessions(id),
-  CONSTRAINT entries_trip_summary_group_id_fkey FOREIGN KEY (trip_summary_group_id) REFERENCES public.groups(id)
+  CONSTRAINT entries_trip_summary_group_id_fkey FOREIGN KEY (trip_summary_group_id) REFERENCES public.groups(id),
+  CONSTRAINT entries_parent_entry_id_fkey FOREIGN KEY (parent_entry_id) REFERENCES public.entries(id)
 );
 CREATE TABLE public.friendships (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
