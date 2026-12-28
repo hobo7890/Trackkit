@@ -700,6 +700,9 @@
             </div>
           </div>
 
+          <!-- Dein Trip-Modus & Budget (A / B / C) -->
+          <div id="groupMyTripControls" class="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm"></div>
+
           <div class="summary-pair grid grid-cols-2 gap-3 sm:grid-cols-2">
             <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
               <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
@@ -717,7 +720,7 @@
             <div class="mb-3 flex items-center justify-between gap-2">
               <div>
                 <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</p>
-                <p class="text-[11px] text-zinc-500">Kumuliert aus allen Gruppenmitgliedern</p>
+                <p class="text-[11px] text-zinc-500">Kumuliert aus allen Mitgliedern</p>
               </div>
               <span id="singleGroupChartBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
             </div>
@@ -732,15 +735,13 @@
             <div id="singleGroupLeaderboard" class="divide-y divide-zinc-800/80"></div>
           </div>
 
-          <!-- Dein Trip-Modus & Budget (A / B / C) -->
-          <div id="groupMyTripControls" class="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm"></div>
           
           <!-- Gruppen-Verlauf (nur Einträge dieser Gruppe) -->
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-sm font-medium text-zinc-100">Trip-Verlauf</h2>
-                <p class="text-[11px] text-zinc-500">Nur Einträge aus dieser Gruppe (syncen auch privat).</p>
+                <p class="text-[11px] text-zinc-500">Alle Einträge dieses Trips.</p>
               </div>
               
             </div>

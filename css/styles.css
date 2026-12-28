@@ -97,6 +97,13 @@
 
     /* Nur Handy */
     @media (max-width: 767px) {
+      /* Trip-Ansicht: Name in eigener Zeile, Knöpfe darunter */
+      #tab-group-detail > div:first-child { flex-wrap: wrap; }
+      #tab-group-detail > div:first-child > div { width: 100%; }
+      #tab-group-detail > div:first-child > div:last-child > button:not(.hidden) { flex: 1; justify-content: center; white-space: nowrap; }
+      /* Eingabeknöpfe groß und gut zu treffen */
+      #groupMyTripControls div:has(> .group-action-btn) { width: 100%; }
+      #groupMyTripControls .group-action-btn { flex: 1; padding-top: 0.8rem; padding-bottom: 0.8rem; font-size: 0.875rem; }
       /* Filter in zwei Spalten, damit die Texte lesbar sind */
       select[id$="Filter"] { flex: 1 1 40%; }
       /* Schnellbeträge in eine Reihe */

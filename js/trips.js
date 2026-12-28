@@ -311,7 +311,13 @@ export function renderGroupDetail(gid) {
   animateNumber(document.getElementById('statSingleGroupDeposit'), gDep, false);
   document.getElementById('statSingleGroupCount').textContent = allCombined.length + (allCombined.length === 1 ? ' Eintrag' : ' Einträge');
   animateNumber(document.getElementById('statSingleGroupResults'), gRes, false);
-  renderTrendSvg('singleGroupTrendChart', 'singleGroupChartBadge', allCombined);
+  // Top-ups zählen zum Einsatz ihres Besuchs bzw. Spiels, sonst wäre der Verlauf zu hoch
+  var chartItems = allCombined.filter(function (x) { return x.entryType !== 'reload'; }).map(function (x) {
+    var topUps = allCombined.filter(function (y) { return y.parentId === x.id; })
+      .reduce(function (a, y) { return a + (Number(y.amount) || 0); }, 0);
+    return Object.assign({}, x, { amount: (Number(x.amount) || 0) + topUps });
+  });
+  renderTrendSvg('singleGroupTrendChart', 'singleGroupChartBadge', chartItems);
 
   document.getElementById('singleGroupLeaderboard').innerHTML = rows.map(function (r, idx) {
     var cls = r.net >= 0 ? 'text-emerald-300' : 'text-rose-300';
@@ -722,19 +728,20 @@ function renderGroupEntries(gid) {
     var name = isMe
       ? ((state.myProfile && state.myProfile.display_name) || 'Du')
       : ((state.friendProfilesMap[x.userId] && state.friendProfilesMap[x.userId].display_name) || 'Mitglied');
+    var isTopUp = x.entryType === 'reload';
+    var isOpen = x.result === null && (x.entryType === 'sub_session' || x.entryType === 'per_game');
+    var title = isTopUp ? (x.note || 'Top-up') : (x.gameName ? x.gameType + ': ' + x.gameName : x.location);
+    var details = [isTopUp ? '' : x.note, formatDateTime(x.timestamp)].filter(Boolean).join(' · ');
     var resPart = (x.result !== null && x.result !== undefined)
-      ? ' · <span class="text-amber-400">Aus: ' + formatEur(x.result) + '</span>'
-      : '';
-    return '<div class="flex items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-xs">' +
-      '<div class="min-w-0 truncate">' +
-        '<span class="font-semibold text-zinc-100">' + escapeHtml(name) + '</span> · ' +
-        '<span class="text-zinc-300">' + escapeHtml(x.location) + '</span>' +
-        (x.gameName ? ' · <span class="text-zinc-300">' + escapeHtml(x.gameType + ': ' + x.gameName) + '</span>' : '') +
-        (x.note ? ' · <span class="text-zinc-400">' + escapeHtml(x.note) + '</span>' : '') +
-        (x.result === null && (x.entryType === 'sub_session' || x.entryType === 'per_game') ? ' · <span class="text-amber-300">offen</span>' : '') +
-        ' <span class="text-[10px] text-zinc-500">' + formatDateTime(x.timestamp) + '</span>' +
+      ? '<div class="text-amber-400">Aus: ' + formatEur(x.result) + '</div>'
+      : (isOpen ? '<div class="text-amber-300">offen</div>' : '');
+    // Zwei Zeilen, damit auf dem Handy nichts abgeschnitten wird
+    return '<div class="flex items-start justify-between gap-3 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-xs">' +
+      '<div class="min-w-0 break-words">' +
+        '<div class="font-semibold text-zinc-100">' + escapeHtml(title) + '</div>' +
+        '<div class="text-[11px] text-zinc-500">' + escapeHtml(name) + ' · ' + escapeHtml(details) + '</div>' +
       '</div>' +
-      '<span class="shrink-0 tabular-nums text-sky-400">-' + formatEur(x.amount) + resPart + '</span>' +
+      '<div class="shrink-0 text-right tabular-nums"><div class="text-sky-400">-' + formatEur(x.amount) + '</div>' + resPart + '</div>' +
     '</div>';
   }).join('');
 }
