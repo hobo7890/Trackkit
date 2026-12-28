@@ -2,6 +2,8 @@
 
 export const DEFAULT_GAMES = ['Blackjack', 'Roulette', 'Book of Ra', 'Book of Dead', 'Eye of Horus', 'Gates of Olympus', 'Sweet Bonanza'];
 
+export const MAX_PRIMARY_LOCATIONS = 3;
+
 export const state = {
   currentUser: null,
   myProfile: null,
@@ -18,5 +20,7 @@ export const state = {
   myPendingGroupInvites: [],
   activeGroupId: null,
   groupMembersMap: {}, // { groupId: [user_id, ...] } nur 'accepted'
+  selectedPlayer: '', // Auswahl im Eingabeformular
+  selectedLocation: '',
   activeTab: 'add',
 };

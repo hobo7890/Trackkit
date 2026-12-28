@@ -1,0 +1,511 @@
+// Verlauf: Liste, Filter, Wetten auswerten und Löschen
+
+import { isSportsbookLocation } from './entry.js';
+import { matchesTimeFilter, isPrivateOrCompletedTripEntry } from './filters.js';
+import { formatEur, formatSignedEur } from './i18n.js';
+import { state } from './state.js';
+import { renderOverview } from './stats.js';
+import { sb } from './supabase.js';
+import { openConfirm } from './ui.js';
+import { roundCents, formatDateTime, escapeHtml, showToast } from './utils.js';
+
+function syncFeedDependentFilters() {
+  var fTime = document.getElementById('feedTimeFilter');
+  var fLoc = document.getElementById('feedLocationFilter');
+  var fGame = document.getElementById('feedGameFilter');
+  if (!fTime || !fLoc || !fGame) return;
+
+  var tFilter = fTime.value || 'all';
+  var prevLoc = fLoc.value || 'all';
+  var prevGame = fGame.value || 'all';
+  var now = new Date();
+
+  // 1. Einträge im gewählten Zeitraum
+  var byTime = state.entries.filter(function (item) {
+    return isPrivateOrCompletedTripEntry(item) && matchesTimeFilter(item, tFilter, now);
+  });
+
+  // 2. Anbieter-Dropdown aus diesen Einträgen befüllen
+  var locSet = {};
+  byTime.forEach(function (item) {
+    if (item.location) locSet[item.location] = true;
+  });
+  var availLocs = Object.keys(locSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+  fLoc.innerHTML = '<option value="all">Alle Anbieter</option>' + availLocs.map(function (l) {
+    return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
+  }).join('');
+  fLoc.value = availLocs.indexOf(prevLoc) !== -1 ? prevLoc : 'all';
+
+  // 3. Spiele-Dropdown anhand von Zeitraum + gewähltem Anbieter befüllen
+  var activeLoc = fLoc.value;
+  var gameSet = {};
+  byTime.forEach(function (item) {
+    if (activeLoc !== 'all' && item.location !== activeLoc) return;
+    var cleanGame = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
+    if (cleanGame) gameSet[cleanGame] = true;
+  });
+  var availGames = Object.keys(gameSet).sort(function (a, b) { return a.localeCompare(b, 'de'); });
+  fGame.innerHTML = '<option value="all">Alle Spiele</option>' + availGames.map(function (g) {
+    return '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>';
+  }).join('');
+  fGame.value = availGames.indexOf(prevGame) !== -1 ? prevGame : 'all';
+}
+
+document.getElementById('feedTimeFilter').addEventListener('change', function () {
+  syncFeedDependentFilters();
+  renderFeed();
+});
+document.getElementById('feedLocationFilter').addEventListener('change', function () {
+  syncFeedDependentFilters();
+  renderFeed();
+});
+document.getElementById('feedGameFilter').addEventListener('change', renderFeed);
+document.getElementById('resetFeedFiltersBtn').addEventListener('click', function () {
+  var fTime = document.getElementById('feedTimeFilter');
+  var fLoc = document.getElementById('feedLocationFilter');
+  var fGame = document.getElementById('feedGameFilter');
+  if (fTime) fTime.value = 'all';
+  if (fLoc) fLoc.value = 'all';
+  if (fGame) fGame.value = 'all';
+  syncFeedDependentFilters();
+  renderFeed();
+  showToast('Filter zurückgesetzt');
+});
+export function renderFeed() {
+  syncFeedDependentFilters();
+  var tFilter = (document.getElementById('feedTimeFilter') && document.getElementById('feedTimeFilter').value) || 'all';
+  var lFilter = (document.getElementById('feedLocationFilter') && document.getElementById('feedLocationFilter').value) || 'all';
+  var gFilter = (document.getElementById('feedGameFilter') && document.getElementById('feedGameFilter').value) || 'all';
+  var now = new Date();
+  var list = state.entries.filter(function (item) {
+    if (!isPrivateOrCompletedTripEntry(item)) return false;
+    if (lFilter !== 'all' && item.location !== lFilter) return false;
+    if (gFilter !== 'all') {
+      var itemNote = String(item.note || '').replace(/\s*\(Split\)$/i, '').trim();
+      if (itemNote !== gFilter) return false;
+    }
+    if (tFilter === 'today') {
+      if (new Date(item.timestamp).toDateString() !== now.toDateString()) return false;
+    } else if (tFilter === 'month') {
+      var d2 = new Date(item.timestamp);
+      if (d2.getMonth() !== now.getMonth() || d2.getFullYear() !== now.getFullYear()) return false;
+    }
+    return true;
+  });
+
+  var container = document.getElementById('feedList');
+  if (!list.length) {
+    container.innerHTML = '<div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Einträge vorhanden.</div>';
+    return;
+  }
+  var groups = [], groupMap = {};
+  list.forEach(function (item) {
+    if (item.splitGroupId) {
+      if (!groupMap[item.splitGroupId]) {
+        groupMap[item.splitGroupId] = { isSplit: true, id: item.splitGroupId, items: [] };
+        groups.push(groupMap[item.splitGroupId]);
+      }
+      groupMap[item.splitGroupId].items.push(item);
+    } else {
+      groups.push({ isSplit: false, item: item });
+    }
+  });
+
+  container.innerHTML = groups.map(function (grp, idx) {
+    var delay = Math.min(idx * 40, 400);
+    if (!grp.isSplit) {
+      var item = grp.item, resHtml = '';
+      if (item.result !== null && item.result !== undefined) {
+        var diff = Number(item.result) - Number(item.amount);
+        resHtml = '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(item.result) + '</span>' +
+          '<span class="text-xs font-semibold tabular-nums ' + (diff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(diff) + ')</span>';
+      }
+      var isSportsEntry =
+        isSportsbookLocation(item.location) ||
+        /\b(Einzelwette|Kombiwette|Cashout)\b/i.test(String(item.note || '').trim()) ||
+        /@\s*\d+(?:[.,]\d+)?/.test(String(item.note || ''));
+      var settleBtn = '';
+      if (isSportsEntry) {
+        var hasResult = item.result !== null && item.result !== undefined;
+        var maxWinFeed = getEntryPotentialWin(item);
+        var validCashoutAmount = hasResult &&
+          Number(item.result) > 0 &&
+          (maxWinFeed === null || Number(item.result) < maxWinFeed);
+        var isCashoutBet = validCashoutAmount && /\bCashout\b/i.test(String(item.note || ''));
+        var settleLabel = 'Wette auswerten';
+        var settleCls = 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20';
+
+        if (hasResult) {
+          if (isCashoutBet) {
+            settleLabel = 'Cashout';
+            settleCls = 'border-zinc-600/60 bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700/80';
+          } else if (Number(item.result) > Number(item.amount)) {
+            settleLabel = 'Wette gewonnen';
+            settleCls = 'border-amber-400/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25';
+          } else {
+            settleLabel = 'Wette verloren';
+            settleCls = 'border-rose-500/45 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25';
+          }
+        }
+
+        settleBtn = '<button type="button" data-settle="' + escapeHtml(item.id) + '" class="settle-bet shrink-0 rounded-lg border ' + settleCls + ' px-2.5 py-1.5 text-[11px] font-medium">' +
+          escapeHtml(settleLabel) +
+        '</button>';
+      }
+      return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim flex items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
+        '<div class="min-w-0">' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span>' +
+            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(item.location) + '</span>' +
+            '<span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span>' +
+          '</div>' +
+          '<div class="mt-1 flex flex-wrap items-center gap-3">' +
+            '<span class="text-xs font-semibold tabular-nums text-sky-400">-' + formatEur(item.amount) + '</span>' +
+            resHtml +
+            (item.note ? '<span class="text-xs text-zinc-400">' + escapeHtml(item.note) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="flex shrink-0 items-center gap-1.5">' +
+          settleBtn +
+          '<button type="button" data-del="' + escapeHtml(item.id) + '" class="del-entry shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    var first = grp.items[0];
+    var totalAmt = grp.items.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+    var hasRes = grp.items.some(function (x) { return x.result !== null && x.result !== undefined; });
+    var totalRes = grp.items.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
+    var totalDiff = totalRes - totalAmt;
+    var cleanNote = String(first.note || '').replace(/\s*\(Split\)$/i, '').trim();
+    var names = grp.items.map(function (x) { return escapeHtml(x.player); }).join(' · ');
+
+    var membersHtml = grp.items.map(function (x) {
+      var mRes = '';
+      if (x.result !== null && x.result !== undefined) {
+        var mDiff = Number(x.result) - Number(x.amount);
+        var mCls = mDiff >= 0 ? 'text-emerald-300' : 'text-rose-300';
+        mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span class="' + mCls + '">(' + formatSignedEur(mDiff) + ')</span>';
+      }
+      return '<div class="flex items-center justify-between text-[11px] text-zinc-400">' +
+        '<span class="font-medium text-zinc-300">' + escapeHtml(x.player) + '</span>' +
+        '<div class="flex items-center gap-3 tabular-nums">' +
+          '<span class="text-sky-400">-' + formatEur(x.amount) + '</span>' +
+          mRes +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    var isSplitSports =
+      isSportsbookLocation(first.location) ||
+      /\b(Einzelwette|Kombiwette|Cashout)\b/i.test(cleanNote) ||
+      /@\s*\d+(?:[.,]\d+)?/.test(cleanNote);
+    var splitSettleBtn = '';
+    if (isSplitSports) {
+      var splitHasResult = grp.items.some(function (x) { return x.result !== null && x.result !== undefined; });
+      var splitMaxWin = getEntryPotentialWin({ amount: totalAmt, note: cleanNote });
+      var splitValidCashout = splitHasResult &&
+        totalRes > 0 &&
+        (splitMaxWin === null || totalRes < splitMaxWin);
+      var splitIsCashout = splitValidCashout && /\bCashout\b/i.test(String(first.note || ''));
+      var splitLabel = 'Wette auswerten';
+      var splitCls = 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20';
+
+      if (splitHasResult) {
+        if (splitIsCashout) {
+          splitLabel = 'Cashout';
+          splitCls = 'border-zinc-600/60 bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700/80';
+        } else if (totalRes > totalAmt) {
+          splitLabel = 'Wette gewonnen';
+          splitCls = 'border-amber-400/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25';
+        } else {
+          splitLabel = 'Wette verloren';
+          splitCls = 'border-rose-500/45 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25';
+        }
+      }
+
+      splitSettleBtn = '<button type="button" data-settle-group="' + escapeHtml(grp.id) + '" class="settle-split-bet shrink-0 rounded-lg border ' + splitCls + ' px-2.5 py-1.5 text-[11px] font-medium">' +
+        escapeHtml(splitLabel) +
+      '</button>';
+    }
+
+    return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim space-y-2.5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
+      '<div class="flex items-start justify-between gap-3">' +
+        '<div class="min-w-0">' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">Split</span>' +
+            '<span class="text-sm font-semibold text-zinc-100">' + names + '</span>' +
+            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(first.location) + '</span>' +
+            '<span class="text-[11px] text-zinc-500">' + formatDateTime(first.timestamp) + '</span>' +
+          '</div>' +
+          '<div class="mt-1 flex flex-wrap items-center gap-3">' +
+            '<span class="text-xs font-semibold tabular-nums text-sky-400">Gesamt: -' + formatEur(totalAmt) + '</span>' +
+            (hasRes ? '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(totalRes) + '</span><span class="text-xs font-semibold tabular-nums ' + (totalDiff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(totalDiff) + ')</span>' : '') +
+            (cleanNote && cleanNote.toLowerCase() !== 'split' ? '<span class="text-xs text-zinc-400">' + escapeHtml(cleanNote) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="flex shrink-0 items-center gap-1.5">' +
+          splitSettleBtn +
+          '<button type="button" data-del-group="' + escapeHtml(grp.id) + '" class="del-group shrink-0 rounded-lg border border-zinc-800 bg-[#0a0a0c] px-2.5 py-1.5 text-[11px] text-zinc-400 hover:border-rose-500/50 hover:text-rose-300">Löschen</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="space-y-1 border-t border-zinc-800/80 pt-2">' + membersHtml + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function getEntryPotentialWin(item) {
+  if (!item) return null;
+  var oddsMatch = String(item.note || '').match(/@[\s\r\n]*(\d+(?:[.,]\d+)?)/);
+  var parsedOdds = oddsMatch ? parseFloat(oddsMatch[1].replace(',', '.')) : NaN;
+  var stake = Number(item.amount) || 0;
+  if (isNaN(parsedOdds) || parsedOdds < 1.01 || stake <= 0) return null;
+  return roundCents(stake * parsedOdds);
+}
+
+var settleBetId = null;
+var settleSplitGroupId = null;
+var settleBetModal = document.getElementById('settleBetModal');
+var settleBetForm = document.getElementById('settleBetForm');
+var settleBetAmount = document.getElementById('settleBetAmount');
+var settleBetMeta = document.getElementById('settleBetMeta');
+
+function closeSettleBetModal() {
+  if (!settleBetModal) return;
+  settleBetModal.classList.add('hidden');
+  settleBetModal.classList.remove('flex');
+  settleBetId = null;
+  settleSplitGroupId = null;
+}
+
+if (document.getElementById('cancelSettleBetBtn')) {
+  document.getElementById('cancelSettleBetBtn').addEventListener('click', closeSettleBetModal);
+}
+if (settleBetModal) {
+  settleBetModal.addEventListener('click', function (e) {
+    if (e.target === settleBetModal) closeSettleBetModal();
+  });
+}
+if (document.getElementById('settleBetZeroBtn')) {
+  document.getElementById('settleBetZeroBtn').addEventListener('click', function () {
+    if (settleBetAmount) settleBetAmount.value = '0.00';
+  });
+}
+if (settleBetForm) {
+  settleBetForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!state.currentUser || (!settleBetId && !settleSplitGroupId)) return;
+    var isSplitMode = Boolean(settleSplitGroupId);
+    var grpItems = isSplitMode
+      ? state.entries.filter(function (x) { return x.splitGroupId === settleSplitGroupId; })
+      : [];
+    var target = isSplitMode
+      ? grpItems[0]
+      : state.entries.find(function (x) { return x.id === settleBetId; });
+    if (!target) return;
+    var rawVal = settleBetAmount ? String(settleBetAmount.value || '').trim().replace(',', '.') : '';
+    var val = rawVal !== '' ? parseFloat(rawVal) : NaN;
+
+    if (rawVal === '' && settleBetAmount) {
+      var phRaw = String(settleBetAmount.placeholder || '').trim().replace(',', '.');
+      var phVal = parseFloat(phRaw);
+      if (!isNaN(phVal) && phVal > 0) {
+        val = phVal;
+      }
+    }
+
+    if (isNaN(val) || val < 0) {
+      showToast('Bitte gültigen Betrag eingeben', true);
+      return;
+    }
+    var checkItem = isSplitMode
+      ? {
+          amount: grpItems.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0),
+          note: String(target.note || '').replace(/\s*\(Split\)$/i, '').trim()
+        }
+      : target;
+    var maxWin = getEntryPotentialWin(checkItem);
+
+    if (maxWin !== null && roundCents(val) > maxWin) {
+      showToast('Betrag darf den Gewinn-Betrag (' + formatEur(maxWin) + ') nicht überschreiten', true);
+      return;
+    }
+
+    var rounded = roundCents(val);
+    var cashoutCb = document.getElementById('settleBetCashout');
+    var markCashout = Boolean(cashoutCb && cashoutCb.checked);
+
+    if (markCashout) {
+      if (rounded <= 0) {
+        showToast('Cashout nur möglich, wenn der Betrag größer als 0,00 € ist', true);
+        return;
+      }
+      if (maxWin !== null && rounded >= maxWin) {
+        showToast('Cashout nur möglich, wenn der Betrag unter ' + formatEur(maxWin) + ' liegt', true);
+        return;
+      }
+    }
+
+    var baseNote = String(target.note || '').replace(/\s*·\s*Cashout\b/gi, '').trim();
+    var nextNote = markCashout ? (baseNote ? baseNote + ' · Cashout' : 'Cashout') : baseNote;
+
+    if (isSplitMode) {
+      var totalStake = grpItems.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0) || 1;
+      var allocRes = 0;
+      var splitBaseNote = String(target.note || '')
+        .replace(/\s*·\s*Cashout\b/gi, '')
+        .replace(/\s*\(Split\)$/i, '')
+        .trim();
+      var splitNextNote = markCashout
+        ? (splitBaseNote ? splitBaseNote + ' · Cashout (Split)' : 'Cashout (Split)')
+        : (splitBaseNote ? splitBaseNote + ' (Split)' : 'Split');
+
+      for (var i = 0; i < grpItems.length; i++) {
+        var entryRow = grpItems[i];
+        var isLast = i === grpItems.length - 1;
+        var partRes = isLast
+          ? roundCents(rounded - allocRes)
+          : roundCents(rounded * ((Number(entryRow.amount) || 0) / totalStake));
+        allocRes = roundCents(allocRes + partRes);
+
+        var gUpd = await sb.from('entries')
+          .update({ result: partRes, note: splitNextNote })
+          .eq('id', entryRow.id)
+          .eq('user_id', state.currentUser.id);
+        if (gUpd.error) {
+          showToast('Fehler beim Auswerten', true);
+          return;
+        }
+        entryRow.result = partRes;
+        entryRow.note = splitNextNote;
+      }
+    } else {
+      var upd = await sb.from('entries')
+        .update({ result: rounded, note: nextNote })
+        .eq('id', target.id)
+        .eq('user_id', state.currentUser.id);
+      if (upd.error) {
+        showToast('Fehler beim Auswerten', true);
+        return;
+      }
+      target.result = rounded;
+      target.note = nextNote;
+    }
+
+    closeSettleBetModal();
+    renderFeed();
+    renderOverview();
+    showToast('Wette ausgewertet · ' + formatEur(rounded));
+  });
+}
+
+if (settleBetAmount) {
+  settleBetAmount.addEventListener('input', function () {
+    var checkItem = null;
+    if (settleSplitGroupId) {
+      var grpRows = state.entries.filter(function (x) { return x.splitGroupId === settleSplitGroupId; });
+      if (!grpRows.length) return;
+      checkItem = {
+        amount: grpRows.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0),
+        note: String(grpRows[0].note || '').replace(/\s*\(Split\)$/i, '').trim()
+      };
+    } else if (settleBetId) {
+      checkItem = state.entries.find(function (x) { return x.id === settleBetId; }) || null;
+    }
+    var maxWin = getEntryPotentialWin(checkItem);
+    if (maxWin === null) return;
+    var raw = String(settleBetAmount.value || '').trim().replace(',', '.');
+    var num = parseFloat(raw);
+    if (!isNaN(num) && num > maxWin) {
+      settleBetAmount.value = maxWin.toFixed(2);
+    }
+  });
+}
+
+document.getElementById('feedList').addEventListener('click', function (e) {
+  var settleBtn = e.target.closest('.settle-bet');
+  if (settleBtn) {
+    var sid = settleBtn.getAttribute('data-settle');
+    var target = state.entries.find(function (x) { return x.id === sid; });
+    if (!target || !settleBetModal) return;
+    settleBetId = sid;
+    if (settleBetMeta) {
+      settleBetMeta.textContent = target.location + (target.note ? ' · ' + target.note : '') + ' · Einsatz: ' + formatEur(target.amount);
+    }
+    if (settleBetAmount) {
+      var noteStr = String(target.note || '');
+      var oddsMatch = noteStr.match(/@[\s\r\n]*(\d+(?:[.,]\d+)?)/);
+      var parsedOdds = oddsMatch ? parseFloat(oddsMatch[1].replace(',', '.')) : NaN;
+      var stake = Number(target.amount) || 0;
+      var potentialWin = (!isNaN(parsedOdds) && parsedOdds >= 1.01 && stake > 0)
+        ? roundCents(stake * parsedOdds)
+        : null;
+
+      settleBetAmount.placeholder = potentialWin !== null
+        ? potentialWin.toFixed(2)
+        : '0.00';
+      settleBetAmount.value = (target.result !== null && target.result !== undefined)
+        ? Number(target.result).toFixed(2)
+        : '';
+    }
+    var cashoutCb = document.getElementById('settleBetCashout');
+    if (cashoutCb) {
+      cashoutCb.checked = /\bCashout\b/i.test(String(target.note || ''));
+    }
+    settleBetModal.classList.remove('hidden');
+    settleBetModal.classList.add('flex');
+    setTimeout(function () { if (settleBetAmount) settleBetAmount.focus(); }, 40);
+    return;
+  }
+  var splitSettleBtn = e.target.closest('.settle-split-bet');
+  if (splitSettleBtn) {
+    var gid = splitSettleBtn.getAttribute('data-settle-group');
+    var grpItems = state.entries.filter(function (x) { return x.splitGroupId === gid; });
+    if (!grpItems.length || !settleBetModal) return;
+
+    settleBetId = null;
+    settleSplitGroupId = gid;
+
+    var firstItem = grpItems[0];
+    var totalStake = grpItems.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+    var hasAnyRes = grpItems.some(function (x) { return x.result !== null && x.result !== undefined; });
+    var totalResult = grpItems.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
+    var cleanNote = String(firstItem.note || '').replace(/\s*\(Split\)$/i, '').trim();
+
+    if (settleBetMeta) {
+      settleBetMeta.textContent = 'Split · ' + firstItem.location + (cleanNote ? ' · ' + cleanNote : '') + ' · Einsatz: ' + formatEur(totalStake);
+    }
+    if (settleBetAmount) {
+      var potWin = getEntryPotentialWin({ amount: totalStake, note: cleanNote });
+      settleBetAmount.placeholder = potWin !== null ? potWin.toFixed(2) : '0.00';
+      settleBetAmount.value = hasAnyRes ? totalResult.toFixed(2) : '';
+    }
+    var cashoutCb = document.getElementById('settleBetCashout');
+    if (cashoutCb) {
+      cashoutCb.checked = /\bCashout\b/i.test(String(firstItem.note || ''));
+    }
+
+    settleBetModal.classList.remove('hidden');
+    settleBetModal.classList.add('flex');
+    setTimeout(function () { if (settleBetAmount) settleBetAmount.focus(); }, 40);
+    return;
+  }
+  var grpBtn = e.target.closest('.del-group');
+  if (grpBtn) {
+    var gid = grpBtn.getAttribute('data-del-group');
+    openConfirm('Split-Gruppe löschen?', 'Alle Einträge dieser Split-Session werden entfernt.', async function () {
+      await sb.from('entries').delete().eq('split_group_id', gid).eq('user_id', state.currentUser.id);
+      state.entries = state.entries.filter(function (x) { return x.splitGroupId !== gid; });
+      renderFeed(); renderOverview(); showToast('Gelöscht');
+    });
+    return;
+  }
+  var btn = e.target.closest('.del-entry');
+  if (!btn) return;
+  var id = btn.getAttribute('data-del');
+  openConfirm('Eintrag löschen?', 'Dieser Eintrag wird dauerhaft entfernt.', async function () {
+    await sb.from('entries').delete().eq('id', id).eq('user_id', state.currentUser.id);
+    state.entries = state.entries.filter(function (x) { return x.id !== id; });
+    renderFeed(); renderOverview(); showToast('Gelöscht');
+  });
+});
