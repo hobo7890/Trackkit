@@ -1,3 +1,4 @@
+import { initRefresh } from './refresh.js';
 import { ensureProfile, initAuth } from './auth.js';
 import { renderPlayerChips, renderLocationButtons } from './entry.js';
 import { renderFeed } from './feed.js';
@@ -85,8 +86,9 @@ import { safeReadLS, showToast } from './utils.js';
         state.entries = allEntries.filter(function (x) { return x.userId === uid; });
         state.friendEntries = allEntries.filter(function (x) { return x.userId !== uid; });
 
-        state.selectedPlayer = state.players[0] || '';
-        state.selectedLocation = state.primaryLocations[0] || state.locations[0] || '';
+        // Eine bestehende Auswahl bleibt erhalten
+        if (state.players.indexOf(state.selectedPlayer) === -1) state.selectedPlayer = state.players[0] || '';
+        if (state.locations.indexOf(state.selectedLocation) === -1) state.selectedLocation = state.primaryLocations[0] || state.locations[0] || '';
 
         renderPlayerChips();
         renderLocationButtons();
@@ -136,6 +138,7 @@ import { safeReadLS, showToast } from './utils.js';
 
       initGroups({ loadAllData: loadAllData, switchTab: switchTab });
       initSettings({ loadAllData: loadAllData });
+      initRefresh({ loadAllData: loadAllData });
       initAuth({
         getUser: function () { return state.currentUser; },
         onSignedIn: onSignedIn,
