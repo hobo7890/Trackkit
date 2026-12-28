@@ -125,6 +125,8 @@ if (createGroupForm) {
     var myMode = (document.getElementById('cgModeInput') && document.getElementById('cgModeInput').value) || 'trip_total';
     var myBudget = parseFloat(document.getElementById('cgPlannedBudgetInput') && document.getElementById('cgPlannedBudgetInput').value) || 0;
 
+    if (!(myBudget > 0)) { showToast('Bitte dein geplantes Budget eingeben', true); return; }
+
     var submitBtn = document.getElementById('createGroupSubmitBtn');
     if (submitBtn) submitBtn.disabled = true;
 
@@ -333,6 +335,7 @@ export function renderGroupDetail(gid) {
   renderGroupMyTripControls(gid);
   renderGroupEntries(gid);
   renderGroupInviteModalList();
+  if (state.activeTab === 'group-detail') openBudgetModalIfMissing(gid);
 }
 
 var groupInviteModal = document.getElementById('groupInviteModal');
@@ -525,6 +528,21 @@ function getOpenItem(gid) {
   }) || null;
 }
 
+// Ohne eigenes Budget geht es in einem laufenden Trip nicht weiter
+function needsBudget(gid) {
+  var mRow = (state.groupMemberRowsMap[gid] || []).find(function (m) { return m.user_id === state.currentUser.id; });
+  return Boolean(mRow) && !isTripClosed(gid) && !(Number(mRow.planned_budget) > 0);
+}
+
+function openBudgetModalIfMissing(gid) {
+  if (!needsBudget(gid) || !groupModeModal.classList.contains('hidden')) return;
+  var mRow = (state.groupMemberRowsMap[gid] || []).find(function (m) { return m.user_id === state.currentUser.id; });
+  syncGmModeBtns(mRow.tracking_mode || 'trip_total');
+  gmPlannedBudgetInput.value = '';
+  groupModeModal.classList.remove('hidden');
+  groupModeModal.classList.add('flex');
+}
+
 function renderGroupMyTripControls(gid) {
   var box = document.getElementById('groupMyTripControls');
   if (!box || !state.currentUser) return;
@@ -662,10 +680,16 @@ document.getElementById('gmModeChoices').addEventListener('click', function (e) 
 document.getElementById('cancelGroupModeBtn').addEventListener('click', function () {
   groupModeModal.classList.add('hidden');
   groupModeModal.classList.remove('flex');
+  // Abbrechen ohne Budget führt zurück zur Trip-Liste
+  if (state.activeGroupId && needsBudget(state.activeGroupId)) switchTab('groups');
 });
 document.getElementById('groupModeForm').addEventListener('submit', async function (e) {
   e.preventDefault();
   if (!state.activeGroupId || !state.currentUser) return;
+  if (!(parseFloat(gmPlannedBudgetInput.value) > 0) && !gmPlannedBudgetInput.disabled) {
+    showToast('Bitte dein geplantes Budget eingeben', true);
+    return;
+  }
   var upd = await sb.from('group_members').update({
     tracking_mode: gmModeInput.value || 'trip_total',
     planned_budget: roundCents(parseFloat(gmPlannedBudgetInput.value) || 0)
