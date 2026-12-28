@@ -87,6 +87,10 @@
     .tab-slide-left { animation: slideInLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes itemRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .feed-item-anim { opacity: 0; animation: itemRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    /* Handy-Leiste: seitlich wischbar, der angeschnittene Knopf zeigt, dass es weitergeht */
+    .mobile-nav-scroll { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .mobile-nav-scroll::-webkit-scrollbar { display: none; }
+    .mobile-nav-scroll > button { flex: 0 0 18.4%; min-width: 0; }
     .pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
     @media (min-width: 768px) {
       #playerChips button, #primaryLocationBtns button, #secondaryLocationChips button { border-radius: 9999px; }

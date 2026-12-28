@@ -48,6 +48,7 @@ export async function loadGroups() {
     var profRes = await sb.from('profiles').select('id, display_name, friend_code').in('id', missingIds);
     (profRes.data || []).forEach(function (p) { state.friendProfilesMap[p.id] = p; });
   }
+  document.getElementById('groupInviteBadgeMobile').classList.toggle('hidden', state.myPendingGroupInvites.length === 0);
   var grpBadgeDesk = document.getElementById('groupInviteBadgeDesktop');
   if (grpBadgeDesk) {
     if (state.myPendingGroupInvites.length > 0) {

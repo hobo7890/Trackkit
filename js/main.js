@@ -173,6 +173,10 @@ import { safeReadLS, showToast } from './utils.js';
         var grpPlusBtn = document.getElementById('openGroupsManageBtn');
         if (grpPlusBtn) grpPlusBtn.classList.toggle('active-emerald', isGroupsManage);
 
+        // Aktiven Knopf in der Handy-Leiste sichtbar machen
+        var activeMobileBtn = document.querySelector('.mobile-nav-btn.active-emerald');
+        if (activeMobileBtn) activeMobileBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+
         if (tab === 'feed') renderFeed();
         if (tab === 'overview') renderOverview();
         if (tab === 'friends' || tab === 'friends-manage') renderFriendsTab();
