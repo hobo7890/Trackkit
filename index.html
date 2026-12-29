@@ -39,7 +39,7 @@
         <h1 class="mt-4 text-xl font-semibold tracking-tight text-zinc-100">Trackkit</h1>
         <p class="mt-1 text-xs text-zinc-500">Dein privater Gambling-Tracker</p>
       </div>
-      <div class="mt-6 grid grid-cols-2 rounded-full border border-zinc-800 bg-[#0a0a0c] p-1">
+      <div id="authTabs" class="mt-6 grid grid-cols-2 rounded-full border border-zinc-800 bg-[#0a0a0c] p-1">
         <button type="button" id="authTabLogin" class="active-emerald rounded-full border border-transparent py-1.5 text-xs font-semibold text-zinc-300">Anmelden</button>
         <button type="button" id="authTabRegister" class="rounded-full border border-transparent py-1.5 text-xs font-semibold text-zinc-400 hover:text-zinc-200">Registrieren</button>
       </div>
@@ -52,13 +52,30 @@
           <label for="authEmail" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">E-Mail</label>
           <input id="authEmail" type="email" autocomplete="email" placeholder="name@beispiel.de" required class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
         </div>
-        <div class="space-y-1.5">
+        <div id="authPasswordWrap" class="space-y-1.5">
           <label for="authPassword" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Passwort</label>
           <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mind. 6 Zeichen" required class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+          <div class="text-right"><button type="button" id="forgotPasswordBtn" class="text-xs font-medium text-zinc-400 hover:text-emerald-300">Passwort vergessen?</button></div>
         </div>
         <p id="authError" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></p>
         <p id="authSuccess" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300"></p>
         <button type="submit" id="authSubmitBtn" class="w-full rounded-xl border border-emerald-500 bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400">Anmelden</button>
+        <div class="text-center"><button type="button" id="backToLoginBtn" class="hidden text-xs font-medium text-zinc-400 hover:text-emerald-300">Zurück zum Login</button></div>
+      </form>
+
+      <form id="newPasswordForm" class="mt-6 hidden space-y-3.5" novalidate>
+        <h2 class="text-center text-sm font-semibold text-zinc-100">Neues Passwort vergeben</h2>
+        <div class="space-y-1.5">
+          <label for="newPassword" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Neues Passwort</label>
+          <input id="newPassword" type="password" autocomplete="new-password" placeholder="Mind. 6 Zeichen" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-base text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:text-sm" />
+        </div>
+        <div class="space-y-1.5">
+          <label for="newPasswordRepeat" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Passwort wiederholen</label>
+          <input id="newPasswordRepeat" type="password" autocomplete="new-password" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-base text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:text-sm" />
+        </div>
+        <p id="newPasswordError" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></p>
+        <button type="submit" id="newPasswordBtn" class="w-full rounded-xl border border-emerald-500 bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400">Passwort speichern</button>
+        <div class="text-center"><button type="button" id="cancelRecoveryBtn" class="text-xs font-medium text-zinc-400 hover:text-emerald-300">Abbrechen</button></div>
       </form>
     </div>
   </div>

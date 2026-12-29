@@ -3,6 +3,28 @@
 import { sb } from './supabase.js';
 import { showToast } from './utils.js';
 
+// Sofort beim Laden lesen: Supabase räumt den Teil hinter dem # danach selbst weg
+const startHash = new URLSearchParams(window.location.hash.slice(1));
+const RECOVERY_KEY = 'trackkit_recovery';
+
+function cleanUrl() {
+  window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+}
+
+// Übersetzt die englischen Meldungen von Supabase
+function germanError(err, fallback) {
+  var code = (err && err.code) || '';
+  var msg = ((err && err.message) || '').toLowerCase();
+  if ((err && err.status === 429) || msg.includes('rate limit') || msg.includes('security purposes')) return 'Zu viele Versuche. Bitte warte etwas und probier es später noch einmal.';
+  if (code === 'email_address_invalid' || msg.includes('validate email') || (msg.includes('email address') && msg.includes('invalid'))) return 'Diese E-Mail-Adresse ist ungültig.';
+  if (code === 'email_address_not_authorized' || msg.includes('not authorized')) return 'An diese Adresse kann gerade keine Mail verschickt werden.';
+  if (code === 'same_password' || msg.includes('different from the old')) return 'Das neue Passwort muss sich vom alten unterscheiden.';
+  if (code === 'weak_password' || msg.includes('at least')) return 'Das Passwort ist zu kurz oder zu schwach.';
+  if (code === 'session_not_found' || msg.includes('session')) return 'Der Link ist abgelaufen. Bitte fordere einen neuen an.';
+  if (msg.includes('fetch')) return 'Keine Verbindung. Bitte prüfe das Internet.';
+  return fallback;
+}
+
 export async function ensureProfile(user, fallbackName) {
   var existing = await sb.from('profiles').select('id, display_name, friend_code').eq('id', user.id).maybeSingle();
   if (!existing.data) {
@@ -32,6 +54,48 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
   const authScreen = document.getElementById('authScreen');
   const appShell = document.getElementById('appShell');
   let authMode = 'login';
+  const authTabs = document.getElementById('authTabs');
+  const authPasswordWrap = document.getElementById('authPasswordWrap');
+  const backToLoginBtn = document.getElementById('backToLoginBtn');
+  const newPasswordForm = document.getElementById('newPasswordForm');
+  const newPasswordInput = document.getElementById('newPassword');
+  const newPasswordRepeat = document.getElementById('newPasswordRepeat');
+  const newPasswordError = document.getElementById('newPasswordError');
+  const newPasswordBtn = document.getElementById('newPasswordBtn');
+
+  // Solange true, geht es nicht in die App, sondern erst zum neuen Passwort
+  let recovery = startHash.get('type') === 'recovery' || sessionStorage.getItem(RECOVERY_KEY) === '1';
+
+  function submitLabel() {
+    return authMode === 'register' ? 'Konto erstellen' : (authMode === 'reset' ? 'Link senden' : 'Anmelden');
+  }
+
+  function showError(text) {
+    authError.textContent = text;
+    authError.classList.remove('hidden');
+  }
+
+  function showNewPasswordForm(show) {
+    newPasswordForm.classList.toggle('hidden', !show);
+    authForm.classList.toggle('hidden', show);
+    authTabs.classList.toggle('hidden', show);
+    if (show) { appShell.classList.add('hidden'); authScreen.classList.remove('hidden'); }
+  }
+
+  function startRecovery() {
+    recovery = true;
+    sessionStorage.setItem(RECOVERY_KEY, '1');
+    showNewPasswordForm(true);
+  }
+
+  function endRecovery() {
+    recovery = false;
+    sessionStorage.removeItem(RECOVERY_KEY);
+    newPasswordForm.reset();
+    newPasswordError.classList.add('hidden');
+    showNewPasswordForm(false);
+    cleanUrl();
+  }
 
   function setAuthMode(mode) {
     authMode = mode;
@@ -40,12 +104,67 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     authTabRegister.classList.toggle('active-emerald', isReg);
     authNameWrap.classList.toggle('hidden', !isReg);
     authNameInput.required = isReg;
-    authSubmitBtn.textContent = isReg ? 'Konto erstellen' : 'Anmelden';
+    authSubmitBtn.textContent = submitLabel();
+    var isReset = mode === 'reset';
+    authTabs.classList.toggle('hidden', isReset);
+    authPasswordWrap.classList.toggle('hidden', isReset);
+    backToLoginBtn.classList.toggle('hidden', !isReset);
+    document.getElementById('forgotPasswordBtn').classList.toggle('hidden', mode !== 'login');
     authError.classList.add('hidden');
     authSuccess.classList.add('hidden');
   }
   authTabLogin.addEventListener('click', function () { setAuthMode('login'); });
   authTabRegister.addEventListener('click', function () { setAuthMode('register'); });
+
+  // Die E-Mail bleibt beim Umschalten im Feld stehen
+  document.getElementById('forgotPasswordBtn').addEventListener('click', function () { setAuthMode('reset'); authEmailInput.focus(); });
+  backToLoginBtn.addEventListener('click', function () { setAuthMode('login'); });
+
+  async function requestReset(email) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('Bitte gib eine gültige E-Mail-Adresse ein.'); return; }
+    authSubmitBtn.disabled = true;
+    authSubmitBtn.textContent = 'Bitte warten…';
+    try {
+      var res = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+      if (res.error) throw res.error;
+      authSuccess.textContent = 'Falls ein Konto mit dieser E-Mail existiert, haben wir dir einen Link zum Zurücksetzen geschickt – bitte auch den Spam-Ordner prüfen.';
+      authSuccess.classList.remove('hidden');
+    } catch (err) {
+      console.error(err);
+      showError(germanError(err, 'Der Link konnte nicht verschickt werden.'));
+    } finally {
+      authSubmitBtn.disabled = false;
+      authSubmitBtn.textContent = submitLabel();
+    }
+  }
+
+  newPasswordForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    newPasswordError.classList.add('hidden');
+    function fail(text) { newPasswordError.textContent = text; newPasswordError.classList.remove('hidden'); }
+    var pw = newPasswordInput.value || '';
+    if (pw.length < 6) return fail('Das Passwort muss mindestens 6 Zeichen haben.');
+    if (pw !== newPasswordRepeat.value) return fail('Die Passwörter stimmen nicht überein.');
+    newPasswordBtn.disabled = true;
+    try {
+      var res = await sb.auth.updateUser({ password: pw });
+      if (res.error) throw res.error;
+      endRecovery();
+      showToast('Passwort geändert');
+      await onSignedIn(res.data.user);
+    } catch (err) {
+      console.error(err);
+      fail(germanError(err, 'Das Passwort konnte nicht gespeichert werden.'));
+    } finally {
+      newPasswordBtn.disabled = false;
+    }
+  });
+
+  document.getElementById('cancelRecoveryBtn').addEventListener('click', async function () {
+    await sb.auth.signOut();
+    endRecovery();
+    setAuthMode('login');
+  });
 
   authForm.addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -54,6 +173,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     var email = (authEmailInput.value || '').trim();
     var password = authPasswordInput.value || '';
     var displayName = (authNameInput.value || '').trim();
+    if (authMode === 'reset') { await requestReset(email); return; }
     if (!email || password.length < 6) {
       authError.textContent = 'Bitte gültige E-Mail und Passwort (mind. 6 Zeichen) eingeben.';
       authError.classList.remove('hidden');
@@ -102,7 +222,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
       authError.classList.remove('hidden');
     } finally {
       authSubmitBtn.disabled = false;
-      authSubmitBtn.textContent = authMode === 'register' ? 'Konto erstellen' : 'Anmelden';
+      authSubmitBtn.textContent = submitLabel();
     }
   });
 
@@ -119,6 +239,9 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
 
   sb.auth.onAuthStateChange(async function (event, session) {
     const currentUser = getUser();
+    if (event === 'PASSWORD_RECOVERY') { startRecovery(); return; }
+    if (event === 'SIGNED_OUT' && recovery) endRecovery();
+    if (recovery) return;
     if (session && session.user && (!currentUser || currentUser.id !== session.user.id)) {
       await onSignedIn(session.user);
     } else if (event === 'SIGNED_OUT') {
@@ -128,8 +251,22 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     }
   });
 
+  function linkExpired() {
+    cleanUrl();
+    setAuthMode('reset');
+    showError('Der Link ist ungültig oder abgelaufen. Fordere hier einen neuen an.');
+  }
+
   // Bereits angemeldet? Dann direkt in die App
   sb.auth.getSession().then(function (sess) {
-    if (sess.data && sess.data.session && sess.data.session.user) return onSignedIn(sess.data.session.user);
+    var user = sess.data && sess.data.session && sess.data.session.user;
+    if (recovery) {
+      if (user) { startRecovery(); return; }
+      endRecovery();
+      linkExpired();
+      return;
+    }
+    if (startHash.get('error_code') || startHash.get('error')) { linkExpired(); return; }
+    if (user) return onSignedIn(user);
   });
 }
