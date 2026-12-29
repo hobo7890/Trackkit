@@ -9,7 +9,7 @@ import { sb } from './supabase.js';
 import { openConfirm } from './ui.js';
 import { escapeHtml, showToast } from './utils.js';
 
-// loadAllData kommt aus app.js und wird beim Start übergeben
+// loadAllData kommt aus main.js und wird beim Start übergeben
 let loadAllData;
 export function initFriends(deps) {
   loadAllData = deps.loadAllData;
@@ -323,7 +323,7 @@ export function renderFriendsTab() {
         });
         var tripCount = Object.keys(sharedTripIds).length;
 
-        var peerItems = state.friendEntries.filter(function (x) { return x.userId === peerId; });
+        var peerItems = state.friendEntries.filter(function (x) { return x.userId === peerId && isPrivateOrCompletedTripEntry(x); });
         var latestTs = 0;
         peerItems.forEach(function (x) {
           var t = new Date(x.timestamp).getTime();
@@ -575,10 +575,10 @@ document.getElementById('friendsStatsList').addEventListener('click', function (
   if (peerId === '__ME__') {
     var myName = (state.myProfile && state.myProfile.display_name) || (currentLang === 'en' ? 'You' : 'Du');
     var myCode = (state.myProfile && state.myProfile.friend_code) || '';
-    openStatsModal(myName, (currentLang === 'en' ? 'You' : 'Du') + (myCode ? ' · ' + myCode : ''), state.entries);
+    openStatsModal(myName, (currentLang === 'en' ? 'You' : 'Du') + (myCode ? ' · ' + myCode : ''), state.entries.filter(isPrivateOrCompletedTripEntry));
     return;
   }
   var prof = state.friendProfilesMap[peerId] || { display_name: 'Freund' };
-  var items = state.friendEntries.filter(function (x) { return x.userId === peerId; });
+  var items = state.friendEntries.filter(function (x) { return x.userId === peerId && isPrivateOrCompletedTripEntry(x); });
   openStatsModal(prof.display_name || 'Freund', (currentLang === 'en' ? 'Friend' : 'Freund') + ' · ' + (prof.friend_code || ''), items);
 });
