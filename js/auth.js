@@ -62,15 +62,24 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     authSubmitBtn.textContent = 'Bitte warten…';
     try {
       if (authMode === 'register') {
-        var res = await sb.auth.signUp({ email: email, password: password, options: { data: { display_name: displayName || email.split('@')[0] } } });
+        var redirectUrl = window.location.origin + window.location.pathname;
+        var res = await sb.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            emailRedirectTo: redirectUrl,
+            data: { display_name: displayName || email.split('@')[0] }
+          }
+        });
         if (res.error) throw res.error;
         if (res.data.session) {
           await ensureProfile(res.data.user, displayName || email.split('@')[0]);
           await onSignedIn(res.data.user);
         } else {
-          authSuccess.textContent = 'Konto erstellt! Bitte bestätige deine E-Mail-Adresse.'; 
-          authSuccess.classList.remove('hidden');
           setAuthMode('login');
+          authSuccess.textContent = 'Konto erstellt! Bitte bestätige zuerst deine E-Mail-Adresse über den Link in deinem Postfach (auch Spam prüfen), bevor du dich anmeldest.';
+          authSuccess.classList.remove('hidden');
+          showToast('Konto erstellt – bitte E-Mail bestätigen');
         }
       } else {
         var loginRes = await sb.auth.signInWithPassword({ email: email, password: password });
@@ -78,7 +87,11 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
         await onSignedIn(loginRes.data.user);
       }
     } catch (err) {
-      authError.textContent = err && err.message ? err.message : 'Anmeldung fehlgeschlagen.';
+      var msg = err && err.message ? err.message : 'Anmeldung fehlgeschlagen.';
+      if (msg.toLowerCase().includes('email not confirmed')) {
+        msg = 'Deine E-Mail-Adresse wurde noch nicht bestätigt. Bitte klicke zuerst auf den Link in deinem Postfach (auch Spam prüfen).';
+      }
+      authError.textContent = msg;
       authError.classList.remove('hidden');
     } finally {
       authSubmitBtn.disabled = false;
