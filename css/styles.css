@@ -133,3 +133,13 @@
       body::before { animation: none; }
       .tab-slide-right, .tab-slide-left, .feed-item-anim { animation: none; opacity: 1; transform: none; }
     }
+
+    /* Roulette-Feld: am Handy hochkant (3 Spalten), ab Tablet quer wie der Tisch */
+    #roulettePad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; flex-shrink: 0; }
+    #roulettePad button { min-height: 2rem; }
+    #roulettePad [data-number="0"] { grid-column: 1 / -1; }
+    @media (min-width: 640px) {
+      #roulettePad { grid-template-columns: repeat(13, minmax(0, 1fr)); }
+      #roulettePad button { grid-column: var(--col); grid-row: var(--row); min-height: 2.6rem; }
+      #roulettePad [data-number="0"] { grid-column: 1; grid-row: 1 / 4; }
+    }

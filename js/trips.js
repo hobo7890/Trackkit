@@ -743,6 +743,37 @@ document.getElementById('groupModeForm').addEventListener('submit', async functi
   showToast('Modus & Budget gespeichert');
 });
 
+// Roulette in Modus C: getroffene Zahlen
+var RED_NUMBERS = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+var rouletteEntryId = null;
+var rouletteSaving = false;
+
+function isRoulette(x) {
+  return x.entryType === 'per_game' && /roulett/i.test(x.gameType + ' ' + x.gameName);
+}
+
+function numberColor(n) {
+  if (n === 0) return 'border border-emerald-500/50 bg-emerald-500/15 text-emerald-300';
+  return RED_NUMBERS.indexOf(n) !== -1
+    ? 'border border-rose-500/40 bg-rose-500/15 text-rose-300'
+    : 'border border-zinc-700 bg-[#0a0a0c] text-zinc-200';
+}
+
+function numberChips(numbers) {
+  return numbers.map(function (n) {
+    return '<span class="inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[11px] font-semibold ' + numberColor(n) + '">' + n + '</span>';
+  }).join('');
+}
+
+function rouletteBlock(x, canEdit) {
+  var numbers = x.rouletteNumbers || [];
+  if (!isRoulette(x) || (!numbers.length && !canEdit)) return '';
+  return '<div class="mt-2 flex flex-col items-center gap-2 border-t border-zinc-800/80 pt-2">' +
+    (numbers.length ? '<div class="flex flex-wrap justify-center gap-1">' + numberChips(numbers) + '</div>' : '') +
+    (canEdit ? '<button type="button" data-roulette="' + escapeHtml(x.id) + '" class="open-roulette rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-[11px] font-semibold text-emerald-300 hover:bg-emerald-500/20">Getroffene Zahlen</button>' : '') +
+  '</div>';
+}
+
 // Gruppen-Verlauf rendern
 function renderGroupEntries(gid) {
   var listEl = document.getElementById('groupEntriesList');
@@ -786,15 +817,84 @@ function renderGroupEntries(gid) {
       ? '<div class="text-amber-400">Aus: ' + formatEur(x.result) + '</div>'
       : (isOpen ? '<div class="text-amber-300">offen</div>' : '');
     // Zwei Zeilen, damit auf dem Handy nichts abgeschnitten wird
-    return '<div class="flex items-start justify-between gap-3 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-xs">' +
+    return '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-xs">' +
+      '<div class="flex items-start justify-between gap-3">' +
       '<div class="min-w-0 break-words">' +
         '<div class="font-semibold text-zinc-100">' + escapeHtml(title) + '</div>' +
         '<div class="text-[11px] text-zinc-500">' + escapeHtml(name) + ' · ' + escapeHtml(details) + '</div>' +
       '</div>' +
       '<div class="shrink-0 text-right tabular-nums"><div class="text-sky-400">-' + formatEur(x.amount) + '</div>' + resPart + '</div>' +
+      '</div>' +
+      rouletteBlock(x, isMe && !isTripClosed(gid)) +
     '</div>';
   }).join('');
 }
+
+// Roulette-Zahlen: jede Änderung wird sofort gespeichert
+var rouletteModal = document.getElementById('rouletteModal');
+var roulettePad = document.getElementById('roulettePad');
+roulettePad.innerHTML = Array.from({ length: 37 }, function (_, n) {
+  // Platz wie auf dem Tisch: oben 3, 6, 9 …, Mitte 2, 5, 8 …, unten 1, 4, 7 …
+  var place = n ? ' style="--col:' + (Math.ceil(n / 3) + 1) + ';--row:' + (3 - (n - 1) % 3) + '"' : '';
+  return '<button type="button" data-number="' + n + '"' + place + ' class="rounded-md text-xs font-semibold ' + numberColor(n) + '">' + n + '</button>';
+}).join('');
+
+function rouletteEntry() {
+  return state.entries.find(function (x) { return x.id === rouletteEntryId; });
+}
+
+function renderRouletteModal() {
+  var entry = rouletteEntry();
+  var numbers = (entry && entry.rouletteNumbers) || [];
+  document.getElementById('rouletteList').innerHTML = numbers.length
+    ? numberChips(numbers)
+    : '<span class="text-xs text-zinc-500">Noch keine Zahl eingetragen.</span>';
+  document.getElementById('rouletteUndoBtn').disabled = !numbers.length;
+}
+
+async function saveRouletteNumbers(numbers) {
+  var entry = rouletteEntry();
+  if (!entry || rouletteSaving) return;
+  rouletteSaving = true;
+  try {
+    var res = await sb.from('entries').update({ roulette_numbers: numbers }).eq('id', entry.id).select('id');
+    if (res.error || !res.data.length) {
+      console.error(res.error);
+      showToast('Zahl nicht gespeichert', true);
+      return;
+    }
+    entry.rouletteNumbers = numbers;
+    renderRouletteModal();
+  } finally {
+    rouletteSaving = false;
+  }
+}
+
+function closeRouletteModal() {
+  rouletteModal.classList.add('hidden');
+  rouletteModal.classList.remove('flex');
+  renderGroupDetail(state.activeGroupId);
+}
+
+document.getElementById('groupEntriesList').addEventListener('click', function (e) {
+  var btn = e.target.closest('.open-roulette');
+  if (!btn) return;
+  rouletteEntryId = btn.getAttribute('data-roulette');
+  renderRouletteModal();
+  rouletteModal.classList.remove('hidden');
+  rouletteModal.classList.add('flex');
+});
+roulettePad.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-number]');
+  var entry = rouletteEntry();
+  if (btn && entry) saveRouletteNumbers((entry.rouletteNumbers || []).concat(Number(btn.getAttribute('data-number'))));
+});
+document.getElementById('rouletteUndoBtn').addEventListener('click', function () {
+  var entry = rouletteEntry();
+  if (entry) saveRouletteNumbers((entry.rouletteNumbers || []).slice(0, -1));
+});
+document.getElementById('closeRouletteBtn').addEventListener('click', closeRouletteModal);
+rouletteModal.addEventListener('click', function (e) { if (e.target === rouletteModal) closeRouletteModal(); });
 
 // Ausgaben anlegen, bearbeiten, löschen
 var expenseModal = document.getElementById('tripExpenseModal');
