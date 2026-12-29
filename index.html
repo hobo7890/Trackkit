@@ -54,7 +54,10 @@
         </div>
         <div id="authPasswordWrap" class="space-y-1.5">
           <label for="authPassword" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Passwort</label>
-          <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mind. 6 Zeichen" required class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+          <div class="relative">
+            <input id="authPassword" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password" placeholder="Mind. 6 Zeichen" required class="w-full pr-11 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
+            <button type="button" data-toggle-password="authPassword" aria-label="Passwort anzeigen" aria-pressed="false" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-zinc-500 hover:text-emerald-300"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash hidden" d="M3 3l18 18"/></svg></button>
+          </div>
           <div class="text-right"><button type="button" id="forgotPasswordBtn" class="text-xs font-medium text-zinc-400 hover:text-emerald-300">Passwort vergessen?</button></div>
         </div>
         <p id="authError" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></p>
@@ -67,11 +70,17 @@
         <h2 class="text-center text-sm font-semibold text-zinc-100">Neues Passwort vergeben</h2>
         <div class="space-y-1.5">
           <label for="newPassword" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Neues Passwort</label>
-          <input id="newPassword" type="password" autocomplete="new-password" placeholder="Mind. 6 Zeichen" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-base text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:text-sm" />
+          <div class="relative">
+            <input id="newPassword" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password" placeholder="Mind. 6 Zeichen" class="w-full pr-11 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-base text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:text-sm" />
+            <button type="button" data-toggle-password="newPassword" aria-label="Passwort anzeigen" aria-pressed="false" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-zinc-500 hover:text-emerald-300"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash hidden" d="M3 3l18 18"/></svg></button>
+          </div>
         </div>
         <div class="space-y-1.5">
           <label for="newPasswordRepeat" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Passwort wiederholen</label>
-          <input id="newPasswordRepeat" type="password" autocomplete="new-password" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-base text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:text-sm" />
+          <div class="relative">
+            <input id="newPasswordRepeat" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password" class="w-full pr-11 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-base text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:text-sm" />
+            <button type="button" data-toggle-password="newPasswordRepeat" aria-label="Passwort anzeigen" aria-pressed="false" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-zinc-500 hover:text-emerald-300"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash hidden" d="M3 3l18 18"/></svg></button>
+          </div>
         </div>
         <p id="newPasswordError" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></p>
         <button type="submit" id="newPasswordBtn" class="w-full rounded-xl border border-emerald-500 bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400">Passwort speichern</button>

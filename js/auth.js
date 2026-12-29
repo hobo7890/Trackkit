@@ -66,6 +66,25 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
   // Solange true, geht es nicht in die App, sondern erst zum neuen Passwort
   let recovery = startHash.get('type') === 'recovery' || sessionStorage.getItem(RECOVERY_KEY) === '1';
 
+  // Augen-Symbol: Passwort anzeigen oder verstecken
+  const eyeButtons = document.querySelectorAll('[data-toggle-password]');
+  function setPasswordVisible(btn, visible) {
+    document.getElementById(btn.getAttribute('data-toggle-password')).type = visible ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', String(visible));
+    btn.setAttribute('aria-label', visible ? 'Passwort verbergen' : 'Passwort anzeigen');
+    btn.querySelector('.eye-slash').classList.toggle('hidden', !visible);
+  }
+  function hidePasswords() {
+    eyeButtons.forEach(function (btn) { setPasswordVisible(btn, false); });
+  }
+  eyeButtons.forEach(function (btn) {
+    // Der Fokus bleibt im Feld, damit die Handy-Tastatur nicht zuklappt
+    btn.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    btn.addEventListener('click', function () {
+      setPasswordVisible(btn, btn.getAttribute('aria-pressed') !== 'true');
+    });
+  });
+
   function submitLabel() {
     return authMode === 'register' ? 'Konto erstellen' : (authMode === 'reset' ? 'Link senden' : 'Anmelden');
   }
@@ -92,6 +111,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     recovery = false;
     sessionStorage.removeItem(RECOVERY_KEY);
     newPasswordForm.reset();
+    hidePasswords();
     newPasswordError.classList.add('hidden');
     showNewPasswordForm(false);
     cleanUrl();
@@ -99,6 +119,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
 
   function setAuthMode(mode) {
     authMode = mode;
+    hidePasswords();
     var isReg = mode === 'register';
     authTabLogin.classList.toggle('active-emerald', !isReg);
     authTabRegister.classList.toggle('active-emerald', isReg);
@@ -232,6 +253,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     appShell.classList.add('hidden');
     authScreen.classList.remove('hidden');
     authPasswordInput.value = '';
+    hidePasswords();
     showToast('Abgemeldet');
   }
   document.getElementById('logoutBtnDesktop').addEventListener('click', handleLogout);
