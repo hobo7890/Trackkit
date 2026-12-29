@@ -14,9 +14,18 @@ export function roundCents(val) { return Math.round(Number(val) * 100) / 100; }
 export function formatDateTime(iso) {
   try {
     var d = new Date(iso);
-    return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' · ' +
+    return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' · ' +
       d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   } catch (e) { return ''; }
+}
+
+// Liest das optionale Datumsfeld: leer = jetzt, ungültig oder in der Zukunft = null
+export function readEntryTimestamp(inputId) {
+  const value = document.getElementById(inputId).value;
+  if (!value) return new Date().toISOString();
+  const date = new Date(value);
+  if (isNaN(date.getTime()) || date.getTime() > Date.now() + 5 * 60000) return null;
+  return date.toISOString();
 }
 
 export function escapeHtml(str) {

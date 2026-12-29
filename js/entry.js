@@ -4,7 +4,7 @@ import { getAllGames, syncLocationFilters } from './filters.js';
 import { currentLang, formatEur } from './i18n.js';
 import { MAX_PRIMARY_LOCATIONS, state } from './state.js';
 import { sb } from './supabase.js';
-import { roundCents, escapeHtml, showToast } from './utils.js';
+import { roundCents, escapeHtml, showToast, readEntryTimestamp } from './utils.js';
 
 var selectedAmount = null;
 var moreLocationsOpen = false;
@@ -363,6 +363,9 @@ entryForm.addEventListener('submit', async function (e) {
     return;
   }
 
+  var entryTime = readEntryTimestamp('entryDate');
+  if (!entryTime) { showToast('Das Datum darf nicht in der Zukunft liegen', true); return; }
+
   var oddsSuffix = hasOdds ? ' @ ' + oddsVal.toFixed(2) : '';
   var note = isSportsbookLocation(state.selectedLocation)
     ? (rawNote ? selectedBetType + ' · ' + rawNote + oddsSuffix : selectedBetType + oddsSuffix)
@@ -374,7 +377,7 @@ entryForm.addEventListener('submit', async function (e) {
     var res = await sb.from('entries').insert({
       user_id: state.currentUser.id, player_name: state.selectedPlayer, type: 'deposit',
       amount: roundCents(amount), location_name: state.selectedLocation, note: note,
-      result: result !== null ? roundCents(result) : null, timestamp: new Date().toISOString()
+      result: result !== null ? roundCents(result) : null, timestamp: entryTime
     }).select().single();
     if (res.error) throw res.error;
     state.entries.unshift({
@@ -382,6 +385,8 @@ entryForm.addEventListener('submit', async function (e) {
       amount: Number(res.data.amount), location: res.data.location_name, note: res.data.note || '',
       result: res.data.result !== null ? Number(res.data.result) : null, splitGroupId: res.data.split_group_id || null, timestamp: res.data.timestamp
     });
+    state.entries.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
+    document.getElementById('entryDate').value = '';
     entryAmountInput.value = ''; entryNoteInput.value = ''; entryResultInput.value = ''; if (oddsInp) oddsInp.value = ''; selectedAmount = null;
     sportsResultMode = '';
     syncPresetButtons(); syncResultZeroButton(); syncSportsResultButtons(); showToast('Gespeichert');

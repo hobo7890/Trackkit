@@ -47,7 +47,8 @@ var I18N = {
     save_split: 'Save Split',
     logout: 'Log out',
     map: {
-      'Achtung: Freunde sehen gegenseitig ALLE privaten Einträge!!!': 'Note: Friends see ALL of each other’s entries, including private sessions, with amounts, venue, notes and time.',
+      'Datum & Uhrzeit (leer = jetzt)': 'Date & time (empty = now)',
+      'Achtung: Freunde sehen gegenseitig den privaten Verlauf mit Beträgen, Anbieter, Notizen und Uhrzeit. Von Trips nur die Abschlussbilanz.': 'Note: Friends see each other’s private history with amounts, venue, notes and time. For trips only the final summary.',
       // Navigation & Auth
       'Eintragen': 'Log Entry',
       'Verlauf': 'History',
@@ -80,7 +81,7 @@ var I18N = {
       'Aufteilung': 'Split ratio',
       'Gleichmäßig teilen': 'Split equally',
       'Bitte oben mindestens 2 Spieler auswählen.': 'Please select at least 2 players above.',
-      'Gesamt-Ergebnis (optional)': 'Total payout (optional)',
+      'Gesamt-Ergebnis': 'Total payout (optional)',
 
       // Filter & Verlauf
       'Alle Spieler': 'All players',

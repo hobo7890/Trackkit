@@ -91,9 +91,11 @@
     .mobile-nav-scroll { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
     .mobile-nav-scroll::-webkit-scrollbar { display: none; }
     .mobile-nav-scroll > button { flex: 0 0 18.4%; min-width: 0; }
+    input[type="datetime-local"] { color-scheme: dark; }
+
     /* Datumsfelder: iOS macht sie sonst breiter als ihre Spalte */
-    input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 2.6rem; }
-    div:has(> input[type="date"]) { min-width: 0; }
+    input[type="date"], input[type="datetime-local"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 2.6rem; }
+    div:has(> input[type="date"]), div:has(> input[type="datetime-local"]) { min-width: 0; }
 
     /* Nur Handy */
     @media (max-width: 767px) {

@@ -4,7 +4,7 @@ import { isSportsbookLocation } from './entry.js';
 import { currentLang, formatEur } from './i18n.js';
 import { MAX_PRIMARY_LOCATIONS, state } from './state.js';
 import { sb } from './supabase.js';
-import { roundCents, escapeHtml, showToast } from './utils.js';
+import { roundCents, escapeHtml, showToast, readEntryTimestamp } from './utils.js';
 
 const entryForm = document.getElementById('entryForm');
 var splitSelectedBetType = 'Einzelwette';
@@ -253,7 +253,9 @@ splitForm.addEventListener('submit', async function (e) {
   var note = isSplitSports
     ? sportsNote + ' (Split)'
     : (noteBase ? noteBase + ' (Split)' : 'Split');
-  var ts = new Date().toISOString(), sum = splitSelectedPlayers.reduce(function (a, p) { return a + (splitShares[p] || 0); }, 0) || 1;
+  var ts = readEntryTimestamp('splitDate');
+  if (!ts) { showToast('Das Datum darf nicht in der Zukunft liegen', true); return; }
+  var sum = splitSelectedPlayers.reduce(function (a, p) { return a + (splitShares[p] || 0); }, 0) || 1;
   var splitGroupId = 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), allocAmt = 0, allocRes = 0;
   var rows = splitSelectedPlayers.map(function (p, i) {
     var isLast = i === splitSelectedPlayers.length - 1, ratio = (splitShares[p] || 0) / sum;
@@ -264,6 +266,9 @@ splitForm.addEventListener('submit', async function (e) {
   var res = await sb.from('entries').insert(rows).select();
   if (res.error) { showToast('Fehler beim Speichern'); return; }
   (res.data || []).forEach(function (row) { state.entries.unshift({ id: row.id, userId: row.user_id, splitGroupId: row.split_group_id, player: row.player_name, type: row.type, amount: Number(row.amount), location: row.location_name, note: row.note || '', result: row.result !== null ? Number(row.result) : null, timestamp: row.timestamp }); });
+  // Nachgetragene Einträge an die richtige Stelle sortieren
+  state.entries.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
+  document.getElementById('splitDate').value = '';
   document.getElementById('splitTotalAmount').value = ''; document.getElementById('splitTotalResult').value = ''; document.getElementById('splitNote').value = '';
   resetSplitEqual(); renderSplitSliders(); showToast('Split gespeichert');
 });
