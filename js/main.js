@@ -1,7 +1,7 @@
 import { initRefresh } from './refresh.js';
 import { ensureProfile, initAuth } from './auth.js';
 import { renderPlayerChips, renderLocationButtons } from './entry.js';
-import { renderFeed } from './feed.js';
+import { initFeed, renderFeed } from './feed.js';
 import { syncLocationFilters, syncPlayerFilter } from './filters.js';
 import { initFriends, renderFriendsTab } from './friends.js';
 import { currentLang, currentCurrency, saveLanguage, saveCurrency, t, translateStaticTexts, getCurrencySymbol } from './i18n.js';
@@ -139,6 +139,7 @@ import { safeReadLS, showToast } from './utils.js';
 
       initGroups({ loadAllData: loadAllData, switchTab: switchTab });
       initSettings({ loadAllData: loadAllData });
+      initFeed({ switchTab: switchTab });
       initRefresh({ loadAllData: loadAllData });
       initAuth({
         getUser: function () { return state.currentUser; },

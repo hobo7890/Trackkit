@@ -9,6 +9,24 @@ import { sb } from './supabase.js';
 import { openConfirm } from './ui.js';
 import { roundCents, formatDateTime, escapeHtml, showToast } from './utils.js';
 
+// switchTab kommt aus main.js und wird beim Start übergeben
+let switchTab;
+export function initFeed(deps) {
+  switchTab = deps.switchTab;
+}
+
+// Trip-Name als Verweis, aber nur wenn es den beendeten Trip noch gibt
+function locationBadge(item) {
+  var cls = 'rounded-md border px-2 py-0.5 text-[10px] ';
+  var gid = item.entryType === 'trip_summary' ? (item.tripSummaryGroupId || item.groupId) : null;
+  var trip = gid && state.userGroups.find(function (g) { return g.id === gid && g.status === 'closed'; });
+  if (!trip) return '<span class="' + cls + 'border-zinc-800 bg-[#0a0a0c] text-zinc-400">' + escapeHtml(item.location) + '</span>';
+  // Der unsichtbare Rand oben und unten macht den Knopf am Handy leichter zu treffen
+  return '<button type="button" data-open-trip="' + escapeHtml(trip.id) + '" title="Trip ansehen" class="open-trip -my-2 py-2">' +
+    '<span class="' + cls + 'inline-block border-emerald-500/40 bg-emerald-500/10 text-emerald-300">' + escapeHtml(item.location) + ' ›</span>' +
+  '</button>';
+}
+
 function syncFeedDependentFilters() {
   var fTime = document.getElementById('feedTimeFilter');
   var fLoc = document.getElementById('feedLocationFilter');
@@ -156,7 +174,7 @@ export function renderFeed() {
         '<div class="min-w-0">' +
           '<div class="flex flex-wrap items-center gap-2">' +
             '<span class="text-sm font-semibold text-zinc-100">' + escapeHtml(item.player) + '</span>' +
-            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(item.location) + '</span>' +
+            locationBadge(item) +
             '<span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span>' +
           '</div>' +
           '<div class="mt-1 flex flex-wrap items-center gap-3">' +
@@ -423,6 +441,13 @@ if (settleBetAmount) {
 }
 
 document.getElementById('feedList').addEventListener('click', function (e) {
+  var tripBtn = e.target.closest('.open-trip');
+  if (tripBtn) {
+    state.activeGroupId = tripBtn.getAttribute('data-open-trip');
+    switchTab('group-detail');
+    window.scrollTo(0, 0);
+    return;
+  }
   var settleBtn = e.target.closest('.settle-bet');
   if (settleBtn) {
     var sid = settleBtn.getAttribute('data-settle');
