@@ -68,7 +68,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
           await ensureProfile(res.data.user, displayName || email.split('@')[0]);
           await onSignedIn(res.data.user);
         } else {
-          authSuccess.textContent = 'Konto erstellt! Bitte bestätige kurz deine E-Mail-Adresse.';
+          authSuccess.textContent = 'Konto erstellt! Bitte bestätige deine E-Mail-Adresse.'; 
           authSuccess.classList.remove('hidden');
           setAuthMode('login');
         }
