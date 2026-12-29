@@ -1,12 +1,10 @@
--- Trip löschen: Beendet = nur die Abschlussbilanz bleibt. Laufend = alle Trip-Einträge weg.
+-- Trip löschen entfernt alles: Einträge und Abschlussbilanzen aller Mitglieder
 begin;
 
 create or replace function public.clean_up_trip_entries()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  delete from entries
-   where group_id = old.id
-     and (old.status is distinct from 'closed' or entry_type is distinct from 'trip_summary');
+  delete from entries where group_id = old.id or trip_summary_group_id = old.id;
   return old;
 end;
 $$;

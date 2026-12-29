@@ -483,7 +483,7 @@ document.getElementById('deleteGroupBtn').addEventListener('click', function () 
   var gid = state.activeGroupId;
   if (!gid) return;
   var warning = isTripClosed(gid)
-    ? 'Die Abschlussbilanzen bleiben im Verlauf. Die einzelnen Trip-Einträge werden gelöscht.'
+    ? 'Der Trip wird mit allen Einträgen und Abschlussbilanzen gelöscht, auch aus dem Verlauf und den Statistiken aller Mitglieder.'
     : 'ACHTUNG: Der Trip läuft noch. ALLE Einträge aller Mitglieder werden dauerhaft gelöscht und zählen in keiner Statistik mehr.';
   openConfirm('Trip löschen?', warning, async function () {
     // select() zeigt, ob wirklich etwas gelöscht wurde
