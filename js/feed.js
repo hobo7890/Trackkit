@@ -160,7 +160,7 @@ export function renderFeed() {
             '<span class="text-[11px] text-zinc-500">' + formatDateTime(item.timestamp) + '</span>' +
           '</div>' +
           '<div class="mt-1 flex flex-wrap items-center gap-3">' +
-            '<span class="text-xs font-semibold tabular-nums text-sky-400">-' + formatEur(item.amount) + '</span>' +
+            '<span class="text-xs font-semibold tabular-nums text-sky-400">Einzahlung: ' + formatEur(item.amount) + '</span>' +
             resHtml +
             (item.note ? '<span class="text-xs text-zinc-400">' + escapeHtml(item.note) + '</span>' : '') +
           '</div>' +
@@ -190,7 +190,7 @@ export function renderFeed() {
       return '<div class="flex items-center justify-between text-[11px] text-zinc-400">' +
         '<span class="font-medium text-zinc-300">' + escapeHtml(x.player) + '</span>' +
         '<div class="flex items-center gap-3 tabular-nums">' +
-          '<span class="text-sky-400">-' + formatEur(x.amount) + '</span>' +
+          '<span class="text-sky-400">Einzahlung: ' + formatEur(x.amount) + '</span>' +
           mRes +
         '</div>' +
       '</div>';
@@ -239,7 +239,7 @@ export function renderFeed() {
             '<span class="text-[11px] text-zinc-500">' + formatDateTime(first.timestamp) + '</span>' +
           '</div>' +
           '<div class="mt-1 flex flex-wrap items-center gap-3">' +
-            '<span class="text-xs font-semibold tabular-nums text-sky-400">Gesamt: -' + formatEur(totalAmt) + '</span>' +
+            '<span class="text-xs font-semibold tabular-nums text-sky-400">Einzahlung: ' + formatEur(totalAmt) + '</span>' +
             (hasRes ? '<span class="text-xs font-semibold tabular-nums text-amber-400">Auszahlung: ' + formatEur(totalRes) + '</span><span class="text-xs font-semibold tabular-nums ' + (totalDiff >= 0 ? 'text-emerald-300' : 'text-rose-300') + '">(' + formatSignedEur(totalDiff) + ')</span>' : '') +
             (cleanNote && cleanNote.toLowerCase() !== 'split' ? '<span class="text-xs text-zinc-400">' + escapeHtml(cleanNote) + '</span>' : '') +
           '</div>' +
