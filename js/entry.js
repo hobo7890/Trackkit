@@ -356,6 +356,13 @@ entryForm.addEventListener('submit', async function (e) {
     oddsPill.classList.remove('border-rose-500', 'ring-1', 'ring-rose-500/50');
   }
 
+  // Ohne Ergebnis wird nicht gespeichert. Sportwetten dürfen offen bleiben und werden später ausgewertet.
+  if (!isSports && (result === null || isNaN(result) || result < 0)) {
+    showToast('Endbetrag fehlt – bei Totalverlust bitte 0 eintragen', true);
+    entryResultInput.focus();
+    return;
+  }
+
   var oddsSuffix = hasOdds ? ' @ ' + oddsVal.toFixed(2) : '';
   var note = isSportsbookLocation(state.selectedLocation)
     ? (rawNote ? selectedBetType + ' · ' + rawNote + oddsSuffix : selectedBetType + oddsSuffix)

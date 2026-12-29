@@ -242,6 +242,11 @@ splitForm.addEventListener('submit', async function (e) {
   clearSplitOddsError();
 
   var rawRes = document.getElementById('splitTotalResult').value.trim(), totalRes = rawRes === '' ? null : parseFloat(rawRes);
+  if (!isSplitSports && (totalRes === null || isNaN(totalRes) || totalRes < 0)) {
+    showToast('Endbetrag fehlt – bei Totalverlust bitte 0 eintragen', true);
+    document.getElementById('splitTotalResult').focus();
+    return;
+  }
   var noteBase = (document.getElementById('splitNote').value || '').trim();
   var oddsSuffix = hasSplitOdds ? ' @ ' + splitOddsVal.toFixed(2) : '';
   var sportsNote = noteBase ? splitSelectedBetType + ' · ' + noteBase + oddsSuffix : splitSelectedBetType + oddsSuffix;
