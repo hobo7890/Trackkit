@@ -47,7 +47,7 @@ var I18N = {
     save_split: 'Save Split',
     logout: 'Log out',
     map: {
-      'Datum & Uhrzeit (leer = jetzt)': 'Date & time (empty = now)',
+      'Datum & Uhrzeit': 'Date & time',
       'Achtung: Freunde sehen gegenseitig den privaten Verlauf mit Beträgen, Anbieter, Notizen und Uhrzeit. Von Trips nur die Abschlussbilanz.': 'Note: Friends see each other’s private history with amounts, venue, notes and time. For trips only the final summary.',
       // Navigation & Auth
       'Eintragen': 'Log Entry',

@@ -4,7 +4,7 @@ import { getAllGames, syncLocationFilters } from './filters.js';
 import { currentLang, formatEur } from './i18n.js';
 import { MAX_PRIMARY_LOCATIONS, state } from './state.js';
 import { sb } from './supabase.js';
-import { roundCents, escapeHtml, showToast, readEntryTimestamp } from './utils.js';
+import { roundCents, escapeHtml, showToast, readEntryTimestamp, setupDateField, resetDateField } from './utils.js';
 
 var selectedAmount = null;
 var moreLocationsOpen = false;
@@ -386,9 +386,11 @@ entryForm.addEventListener('submit', async function (e) {
       result: res.data.result !== null ? Number(res.data.result) : null, splitGroupId: res.data.split_group_id || null, timestamp: res.data.timestamp
     });
     state.entries.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
-    document.getElementById('entryDate').value = '';
+    resetDateField('entryDate');
     entryAmountInput.value = ''; entryNoteInput.value = ''; entryResultInput.value = ''; if (oddsInp) oddsInp.value = ''; selectedAmount = null;
     sportsResultMode = '';
     syncPresetButtons(); syncResultZeroButton(); syncSportsResultButtons(); showToast('Gespeichert');
   } catch (err) { showToast('Fehler beim Speichern'); } finally { submitBtn.disabled = false; }
 });
+
+setupDateField('entryDate');

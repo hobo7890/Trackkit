@@ -28,6 +28,32 @@ export function readEntryTimestamp(inputId) {
   return date.toISOString();
 }
 
+// Zeigt das gewählte Datum im kleinen Feld an und öffnet beim Klick die Auswahl
+export function setupDateField(inputId) {
+  const input = document.getElementById(inputId);
+  const text = document.getElementById(inputId + 'Text');
+  const show = function () {
+    text.textContent = input.value ? formatDateTime(input.value).replace(' · ', ' ') : 'tt.mm.jjjj';
+  };
+  input.addEventListener('input', show);
+  input.addEventListener('change', show);
+  input.addEventListener('click', function () {
+    // Mit "jetzt" vorbelegen, damit ein Klick auf ein anderes Datum genügt
+    if (!input.value) {
+      const now = new Date();
+      input.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      show();
+    }
+    try { input.showPicker(); } catch (e) {}
+  });
+}
+
+export function resetDateField(inputId) {
+  const input = document.getElementById(inputId);
+  input.value = '';
+  input.dispatchEvent(new Event('input'));
+}
+
 export function escapeHtml(str) {
   return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
