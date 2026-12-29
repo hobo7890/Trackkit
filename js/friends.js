@@ -97,6 +97,13 @@ function getAcceptedFriendsPool() {
   return { accepted: accepted, acceptedIds: acceptedIds, entries: baseEntries };
 }
 
+// Bei "Alle Freunde" zählt der eigene Account mit, so wie in der Rangliste
+function getEntriesForSelection(pool, selected) {
+  if (selected !== 'all') return pool.entries.filter(function (x) { return x.userId === selected; });
+  if (!pool.accepted.length) return [];
+  return pool.entries.concat(state.entries.filter(isPrivateOrCompletedTripEntry));
+}
+
 function syncFriendsDependentFilters() {
   var fFriend = document.getElementById('friendsFriendFilter');
   var fTime = document.getElementById('friendsTimeFilter');
@@ -124,10 +131,7 @@ function syncFriendsDependentFilters() {
   fFriend.value = validFriendIds.indexOf(prevFriend) !== -1 ? prevFriend : 'all';
 
   // 2. Basis nach Freund
-  var activeFriend = fFriend.value;
-  var byFriend = pool.entries.filter(function (item) {
-    return activeFriend === 'all' || item.userId === activeFriend;
-  });
+  var byFriend = getEntriesForSelection(pool, fFriend.value);
 
   // Zeit-Auswahl ggf. beibehalten
   fTime.value = (prevTime === 'today' || prevTime === 'month') ? prevTime : 'all';
@@ -172,8 +176,7 @@ function getFilteredFriendsEntries() {
   var fGame = (document.getElementById('friendsGameFilter') && document.getElementById('friendsGameFilter').value) || 'all';
   var now = new Date();
 
-  return pool.entries.filter(function (item) {
-    if (fFriend !== 'all' && item.userId !== fFriend) return false;
+  return getEntriesForSelection(pool, fFriend).filter(function (item) {
     if (!matchesTimeFilter(item, fTime, now)) return false;
     if (fLoc !== 'all' && item.location !== fLoc) return false;
     if (fGame !== 'all') {
@@ -430,20 +433,7 @@ export function renderFriendsTab() {
 
   // Dich selbst nur bei "Alle Freunde" in der Rangliste mitführen
   if (state.currentUser && selectedFriendId === 'all') {
-    var fTimeVal = (document.getElementById('friendsTimeFilter') && document.getElementById('friendsTimeFilter').value) || 'all';
-    var fLocVal = (document.getElementById('friendsLocationFilter') && document.getElementById('friendsLocationFilter').value) || 'all';
-    var fGameVal = (document.getElementById('friendsGameFilter') && document.getElementById('friendsGameFilter').value) || 'all';
-    var now = new Date();
-    var myItems = state.entries.filter(function (x) {
-      if (!isPrivateOrCompletedTripEntry(x)) return false;
-      if (!matchesTimeFilter(x, fTimeVal, now)) return false;
-      if (fLocVal !== 'all' && x.location !== fLocVal) return false;
-      if (fGameVal !== 'all') {
-        var cleanGame = String(x.note || '').replace(/\s*\(Split\)$/i, '').trim();
-        if (cleanGame !== fGameVal) return false;
-      }
-      return true;
-    });
+    var myItems = allAcceptedEntries.filter(function (x) { return x.userId === uid; });
     var myDep = 0, myRes = 0, myBase = 0;
     myItems.forEach(function (x) {
       myDep += Number(x.amount) || 0;
