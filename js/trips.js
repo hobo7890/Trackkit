@@ -466,13 +466,23 @@ document.getElementById('groupDetailInviteChips').addEventListener('click', asyn
 });
 
 document.getElementById('deleteGroupBtn').addEventListener('click', function () {
-  if (!state.activeGroupId) return;
-  openConfirm('Gruppe löschen?', 'Die Gruppe wird dauerhaft entfernt. Eure Einträge bleiben erhalten.', async function () {
-    await sb.from('groups').delete().eq('id', state.activeGroupId).eq('owner_id', state.currentUser.id);
+  var gid = state.activeGroupId;
+  if (!gid) return;
+  var warning = isTripClosed(gid)
+    ? 'Die Abschlussbilanzen bleiben im Verlauf. Die einzelnen Trip-Einträge werden gelöscht.'
+    : 'ACHTUNG: Der Trip läuft noch. ALLE Einträge aller Mitglieder werden dauerhaft gelöscht und zählen in keiner Statistik mehr.';
+  openConfirm('Trip löschen?', warning, async function () {
+    // select() zeigt, ob wirklich etwas gelöscht wurde
+    var del = await sb.from('groups').delete().eq('id', gid).eq('owner_id', state.currentUser.id).select('id');
+    if (del.error || !del.data.length) {
+      console.error(del.error);
+      showToast('Trip konnte nicht gelöscht werden', true);
+      return;
+    }
     state.activeGroupId = null;
-    await loadGroups();
+    await loadAllData();
     switchTab('groups');
-    showToast('Gruppe gelöscht');
+    showToast('Trip gelöscht');
   });
 });
 
