@@ -25,6 +25,8 @@ import { safeReadLS, showToast } from './utils.js';
 
 
 
+      var LS_TAB = 'trackkit_last_tab_v1';
+
       var authScreen = document.getElementById('authScreen');
       var appShell = document.getElementById('appShell');
 
@@ -112,7 +114,18 @@ import { safeReadLS, showToast } from './utils.js';
         document.getElementById('myFriendCodeDisplay').textContent = state.myProfile.friend_code || 'TRK-------';
         authScreen.classList.add('hidden');
         appShell.classList.remove('hidden');
+
+        // Zuletzt geöffneten Tab dieses Accounts wiederherstellen
+        var saved = safeReadLS(LS_TAB, null);
+        var lastTab = saved && saved.user === user.id && TAB_ORDER.indexOf(saved.tab) !== -1 ? saved.tab : 'add';
+        // Eine Trip-Ansicht braucht zuerst die Daten, bis dahin die Trip-Liste
+        switchTab(lastTab === 'group-detail' ? 'groups' : lastTab);
         await loadAllData();
+        if (lastTab === 'group-detail' && state.activeTab === 'groups' &&
+            state.userGroups.some(function (g) { return g.id === saved.group; })) {
+          state.activeGroupId = saved.group;
+          switchTab('group-detail');
+        }
         // Prüfen, ob ein Gruppen-Einladungslink (?join=CODE) geöffnet wurde
         var urlParams = new URLSearchParams(window.location.search);
         var joinCode = urlParams.get('join');
@@ -144,7 +157,11 @@ import { safeReadLS, showToast } from './utils.js';
       initAuth({
         getUser: function () { return state.currentUser; },
         onSignedIn: onSignedIn,
-        onSignedOut: function () { state.currentUser = null; state.myProfile = null; }
+        onSignedOut: function () {
+          state.currentUser = null; state.myProfile = null;
+          try { localStorage.removeItem(LS_TAB); } catch (e) {}
+          switchTab('add');
+        }
       });
 
       // --- NAVIGATION & TABS ---
@@ -153,6 +170,9 @@ import { safeReadLS, showToast } from './utils.js';
         var oldIdx = TAB_ORDER.indexOf(state.activeTab), newIdx = TAB_ORDER.indexOf(tab);
         var slideClass = newIdx >= oldIdx ? 'tab-slide-right' : 'tab-slide-left';
         state.activeTab = tab;
+        if (state.currentUser) {
+          try { localStorage.setItem(LS_TAB, JSON.stringify({ user: state.currentUser.id, tab: tab, group: state.activeGroupId })); } catch (e) {}
+        }
         document.querySelectorAll('.tab-panel').forEach(function (sec) {
           var isTarget = sec.id === 'tab-' + tab;
           sec.classList.remove('tab-slide-right', 'tab-slide-left');
