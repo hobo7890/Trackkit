@@ -774,8 +774,43 @@ function rouletteBlock(x, canEdit) {
   '</div>';
 }
 
+// Suche im Trip-Verlauf
+var tripSearchBtn = document.getElementById('tripSearchBtn');
+var tripSearchInput = document.getElementById('tripSearchInput');
+var searchGroupId = null;
+
+function setTripSearch(open) {
+  tripSearchInput.classList.toggle('hidden', !open);
+  tripSearchInput.classList.toggle('block', open);
+  tripSearchBtn.classList.toggle('text-emerald-300', open);
+  tripSearchBtn.setAttribute('aria-expanded', String(open));
+  if (!open) tripSearchInput.value = '';
+}
+
+tripSearchBtn.addEventListener('click', function () {
+  var open = tripSearchInput.classList.contains('hidden');
+  setTripSearch(open);
+  if (open) tripSearchInput.focus();
+  renderGroupEntries(state.activeGroupId);
+});
+tripSearchInput.addEventListener('input', function () { renderGroupEntries(state.activeGroupId); });
+
+function matchesTripSearch(x, query) {
+  var numbers = x.rouletteNumbers || [];
+  // Eine ein- oder zweistellige Zahl sucht gezielt nach Roulette-Treffern
+  if (/^\d{1,2}$/.test(query)) return numbers.indexOf(Number(query)) !== -1;
+  var profile = state.currentUser && x.userId === state.currentUser.id ? state.myProfile : state.friendProfilesMap[x.userId];
+  var type = x.isExpense ? 'ausgabe' : (x.entryType === 'reload' ? 'top-up' : (x.entryType === 'per_game' ? 'spiel' : 'besuch'));
+  var text = [type, profile && profile.display_name, x.note, x.gameType, x.gameName,
+    numbers.length ? 'zahlen' : '', formatDateTime(x.timestamp), formatEur(x.amount),
+    x.result === null || x.result === undefined ? '' : formatEur(x.result)].join(' ');
+  return text.toLowerCase().indexOf(query) !== -1;
+}
+
 // Gruppen-Verlauf rendern
 function renderGroupEntries(gid) {
+  // Beim Wechsel zu einem anderen Trip beginnt die Suche leer
+  if (searchGroupId !== gid) { searchGroupId = gid; setTripSearch(false); }
   var listEl = document.getElementById('groupEntriesList');
   if (!listEl) return;
   var uid = state.currentUser ? state.currentUser.id : '';
@@ -786,6 +821,15 @@ function renderGroupEntries(gid) {
   list = list.concat(tripExpenses.filter(function (x) { return x.group_id === gid; }).map(function (x) {
     return { isExpense: true, id: x.id, userId: x.user_id, amount: Number(x.amount), note: x.note, timestamp: x.created_at };
   })).sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
+
+  var query = tripSearchInput.value.trim().toLowerCase();
+  if (query) {
+    list = list.filter(function (x) { return matchesTripSearch(x, query); });
+    if (!list.length) {
+      listEl.innerHTML = '<div class="p-3 text-center text-xs text-zinc-500">Keine Treffer.</div>';
+      return;
+    }
+  }
 
   if (!list.length) {
     listEl.innerHTML = '<div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-4 text-center text-xs text-zinc-500"> Noch keine Einträge vorhanden</strong>.</div>';
