@@ -25,7 +25,7 @@ export function initRefresh({ loadAllData }) {
     if (busy || isBusy()) return;
     busy = true;
     try {
-      const results = await Promise.all(['entries', 'friendships', 'groups', 'group_members', 'profiles']
+      const results = await Promise.all(['entries', 'friendships', 'groups', 'group_members', 'profiles', 'trip_expenses']
         .map(function (table) { return sb.from(table).select('*').order('id'); }));
       // Bei Funkloch nichts anfassen, sonst würde die Ansicht geleert
       if (results.some(function (r) { return r.error; })) return;

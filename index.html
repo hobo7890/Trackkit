@@ -1155,6 +1155,29 @@
     </form>
   </div>
 
+  <!-- Ausgabe im Trip -->
+  <div id="tripExpenseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <form id="tripExpenseForm" class="w-full max-w-sm space-y-3.5 rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl" novalidate>
+      <div>
+        <h3 id="tripExpenseTitle" class="text-sm font-semibold text-zinc-100">Neue Ausgabe</h3>
+        <p class="mt-0.5 text-[11px] text-zinc-500">Aus dem Trip-Budget bezahlt. Zählt nicht als Spielverlust.</p>
+      </div>
+      <div class="space-y-1">
+        <label for="tripExpenseAmount" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Betrag (€)</label>
+        <input id="tripExpenseAmount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="10" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-base text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:text-sm" />
+      </div>
+      <div class="space-y-1">
+        <label for="tripExpenseNote" class="block text-[10px] font-medium uppercase tracking-wider text-zinc-500">Notiz</label>
+        <input id="tripExpenseNote" type="text" maxlength="80" autocomplete="off" placeholder="z.B. Getränke, Essen…" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-base text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:text-sm" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="deleteTripExpenseBtn" class="mr-auto hidden rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2 text-xs font-semibold text-rose-300">Löschen</button>
+        <button type="button" id="cancelTripExpenseBtn" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Abbrechen</button>
+        <button type="submit" id="saveTripExpenseBtn" class="rounded-xl border border-emerald-500 bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400">Speichern</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Trip Mode & Budget Modal (für Mitglieder / nachträgliche Änderung) -->
   <div id="groupModeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
     <form id="groupModeForm" class="w-full max-w-sm rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl space-y-4">
