@@ -61,6 +61,7 @@ var I18N = {
       'Konto erstellen': 'Create account',
       'Anzeigename': 'Display name',
       'Passwort': 'Password',
+      'So sehen dich Freunde und Trip-Mitglieder.': 'This is how friends and trip members see you.',
       'Dein privater Gambling-Tracker': 'Your private gambling tracker',
 
       // Eintragen (Einzel & Split)

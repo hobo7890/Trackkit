@@ -108,6 +108,7 @@ import { safeReadLS, showToast } from './utils.js';
         var displayName = state.myProfile.display_name || user.email.split('@')[0];
         document.getElementById('sidebarUserName').textContent = displayName;
         document.getElementById('mobileUserName').textContent = displayName;
+        document.getElementById('displayNameInput').value = displayName;
         document.getElementById('myFriendCodeDisplay').textContent = state.myProfile.friend_code || 'TRK-------';
         authScreen.classList.add('hidden');
         appShell.classList.remove('hidden');

@@ -39,6 +39,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     authTabLogin.classList.toggle('active-emerald', !isReg);
     authTabRegister.classList.toggle('active-emerald', isReg);
     authNameWrap.classList.toggle('hidden', !isReg);
+    authNameInput.required = isReg;
     authSubmitBtn.textContent = isReg ? 'Konto erstellen' : 'Anmelden';
     authError.classList.add('hidden');
     authSuccess.classList.add('hidden');
@@ -58,6 +59,12 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
       authError.classList.remove('hidden');
       return;
     }
+    if (authMode === 'register' && !displayName) {
+      authError.textContent = 'Bitte gib einen Anzeigenamen ein.';
+      authError.classList.remove('hidden');
+      authNameInput.focus();
+      return;
+    }
     authSubmitBtn.disabled = true;
     authSubmitBtn.textContent = 'Bitte warten…';
     try {
@@ -68,12 +75,12 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
           password: password,
           options: {
             emailRedirectTo: redirectUrl,
-            data: { display_name: displayName || email.split('@')[0] }
+            data: { display_name: displayName }
           }
         });
         if (res.error) throw res.error;
         if (res.data.session) {
-          await ensureProfile(res.data.user, displayName || email.split('@')[0]);
+          await ensureProfile(res.data.user, displayName);
           await onSignedIn(res.data.user);
         } else {
           setAuthMode('login');

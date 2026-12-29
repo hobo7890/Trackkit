@@ -37,6 +37,43 @@ export function renderSettings() {
   document.getElementById('settingsGamesList').innerHTML = state.games.map(function (g) { return '<li class="flex items-center justify-between py-2 text-xs"><span class="text-zinc-200">' + escapeHtml(g) + '</span><button type="button" data-rm-game="' + escapeHtml(g) + '" class="rm-game text-zinc-500 hover:text-rose-300">Entfernen</button></li>'; }).join('');
 }
 
+document.getElementById('displayNameForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (!state.currentUser) return;
+  var inp = document.getElementById('displayNameInput'), btn = document.getElementById('displayNameBtn');
+  var name = (inp.value || '').trim();
+  if (!name) { showToast('Bitte gib einen Anzeigenamen ein', true); inp.focus(); return; }
+  var oldName = state.myProfile && state.myProfile.display_name;
+  btn.disabled = true;
+  try {
+    // Profil und Namenskopien ändert die Datenbank (supabase/rename_display_name.sql)
+    var res = await sb.rpc('rename_display_name', { p_name: name });
+    if (res.error) {
+      console.error(res.error);
+      showToast('Name konnte nicht gespeichert werden. Bitte versuch es erneut.', true);
+      return;
+    }
+    if (state.myProfile) state.myProfile.display_name = name;
+    if (!res.data && state.selectedPlayer === oldName) state.selectedPlayer = name;
+    inp.value = name;
+    document.getElementById('sidebarUserName').textContent = name;
+    document.getElementById('mobileUserName').textContent = name;
+    var authRes = await sb.auth.updateUser({ data: { display_name: name } });
+    await loadAllData();
+    if (authRes.error) {
+      console.error(authRes.error);
+      showToast('Name nur teilweise gespeichert. Bitte nochmal speichern.', true);
+      return;
+    }
+    showToast(res.data ? 'Name gespeichert. Spieler „' + name + '“ gab es schon, alte Einträge bleiben getrennt.' : 'Name gespeichert');
+  } catch (err) {
+    console.error(err);
+    showToast('Keine Verbindung. Bitte prüfe das Internet und versuch es erneut.', true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 document.getElementById('addPlayerForm').addEventListener('submit', async function (e) {
   e.preventDefault(); var inp = document.getElementById('newPlayerInput'), name = (inp.value || '').trim();
   if (!name || !state.currentUser) return;
