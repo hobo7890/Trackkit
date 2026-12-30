@@ -196,24 +196,83 @@ function renderSplitUI() {
   document.getElementById('splitSecondaryLocationsBox').classList.toggle('hidden', !(extras.length > 0 && (prims.length === 0 || splitMoreLocationsOpen)));
   renderSplitSliders();
 }
-export function renderSplitSliders() {
-  var total = parseFloat(document.getElementById('splitTotalAmount').value) || 0, box = document.getElementById('splitSlidersContainer');
-  if (splitSelectedPlayers.length < 2) { box.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte oben mindestens 2 Spieler auswählen.</div>'; return; }
-  if (splitSelectedPlayers.length === 2) {
-    var p1 = splitSelectedPlayers[0], p2 = splitSelectedPlayers[1], pct1 = Math.round(splitShares[p1] !== undefined ? splitShares[p1] : 50), pct2 = 100 - pct1;
-    var amt1 = roundCents((total * pct1) / 100), amt2 = roundCents(total - amt1);
-    box.innerHTML = '<div class="flex items-center justify-between text-xs font-semibold"><span class="text-emerald-300">' + escapeHtml(p1) + ': ' + formatEur(amt1) + ' (' + pct1 + '%)</span><span class="text-zinc-200">' + escapeHtml(p2) + ': ' + formatEur(amt2) + ' (' + pct2 + '%)</span></div><input type="range" id="splitTwoSlider" min="0" max="100" step="1" value="' + pct1 + '" class="w-full accent-emerald-500 cursor-pointer" />';
-    document.getElementById('splitTwoSlider').addEventListener('input', function (e) { var v = Number(e.target.value); splitShares[p1] = v; splitShares[p2] = 100 - v; renderSplitSliders(); });
-    return;
-  }
-  var sum = splitSelectedPlayers.reduce(function (a, p) { return a + (splitShares[p] || 0); }, 0) || 1, alloc = 0;
-  box.innerHTML = splitSelectedPlayers.map(function (p, i) {
-    var norm = ((splitShares[p] || 0) / sum) * 100, amt = i === splitSelectedPlayers.length - 1 ? roundCents(total - alloc) : roundCents((total * norm) / 100);
-    alloc = roundCents(alloc + amt);
-    return '<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-medium text-zinc-200">' + escapeHtml(p) + '</span><span class="tabular-nums text-emerald-300">' + formatEur(amt) + ' (' + norm.toFixed(0) + '%)</span></div><input type="range" data-sp-slider="' + escapeHtml(p) + '" min="0" max="100" step="1" value="' + Math.round(splitShares[p] || 0) + '" class="split-multi-slider w-full accent-emerald-500 cursor-pointer" /></div>';
-  }).join('');
-  box.querySelectorAll('.split-multi-slider').forEach(function (inp) { inp.addEventListener('input', function (e) { splitShares[e.target.getAttribute('data-sp-slider')] = Number(e.target.value); renderSplitSliders(); }); });
+// Verteilt eine ganze Zahl (Cent oder Prozent) nach Anteilen, die Summe stimmt immer genau
+function allocate(units, weights) {
+  var sum = weights.reduce(function (a, w) { return a + w; }, 0) || 1;
+  var exact = weights.map(function (w) { return (units * w) / sum; });
+  var parts = exact.map(function (v) { return Math.floor(v + 1e-7); });
+  var rest = units - parts.reduce(function (a, v) { return a + v; }, 0);
+  exact.map(function (v, i) { return { i: i, frac: v - parts[i] }; })
+    .sort(function (a, b) { return b.frac - a.frac || a.i - b.i; })
+    .slice(0, rest)
+    .forEach(function (x) { parts[x.i] += 1; });
+  return parts;
 }
+
+function splitWeights() {
+  return splitSelectedPlayers.map(function (p) { return splitShares[p] || 0; });
+}
+
+function splitAmounts(total) {
+  return allocate(Math.round(total * 100), splitWeights()).map(function (cents) { return cents / 100; });
+}
+
+// Anteile der anderen beim Beginn des Ziehens, damit ihr Verhältnis erhalten bleibt
+var dragStart = null;
+
+function moveShare(player, value) {
+  if (!dragStart || dragStart.player !== player) dragStart = { player: player, shares: Object.assign({}, splitShares) };
+  var others = splitSelectedPlayers.filter(function (p) { return p !== player; });
+  var before = others.reduce(function (a, p) { return a + (dragStart.shares[p] || 0); }, 0);
+  splitShares[player] = value;
+  others.forEach(function (p) {
+    var ratio = before > 0 ? (dragStart.shares[p] || 0) / before : 1 / others.length;
+    splitShares[p] = (100 - value) * ratio;
+  });
+}
+
+// Nur Texte und die anderen Regler ändern, nichts neu aufbauen
+function updateSplitDisplay(activeSlider) {
+  var box = document.getElementById('splitSlidersContainer');
+  var total = parseFloat(document.getElementById('splitTotalAmount').value) || 0;
+  var amounts = splitAmounts(total), percents = allocate(100, splitWeights());
+  box.querySelectorAll('[data-sp-label]').forEach(function (el) {
+    var i = Number(el.getAttribute('data-sp-label'));
+    el.textContent = formatEur(amounts[i]) + ' (' + percents[i] + '%)';
+  });
+  box.querySelectorAll('[data-sp-slider]').forEach(function (inp) {
+    if (inp !== activeSlider) inp.value = splitShares[splitSelectedPlayers[Number(inp.getAttribute('data-sp-slider'))]] || 0;
+  });
+}
+
+function sliderHtml(i, disabled) {
+  return '<input type="range" data-sp-slider="' + i + '" min="0" max="100" step="1" aria-label="Anteil ' + escapeHtml(splitSelectedPlayers[i]) + '"' + (disabled ? ' disabled' : '') + ' class="split-slider w-full accent-emerald-500 cursor-pointer" />';
+}
+
+export function renderSplitSliders() {
+  var box = document.getElementById('splitSlidersContainer'), count = splitSelectedPlayers.length;
+  dragStart = null;
+  if (!count) { box.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte oben mindestens 2 Spieler auswählen.</div>'; return; }
+  function name(i) { return escapeHtml(splitSelectedPlayers[i]); }
+  if (count === 2) {
+    box.innerHTML = '<div class="flex items-center justify-between gap-3 text-xs font-semibold"><span class="text-emerald-300">' + name(0) + ': <span class="tabular-nums" data-sp-label="0"></span></span><span class="text-right text-zinc-200">' + name(1) + ': <span class="tabular-nums" data-sp-label="1"></span></span></div>' + sliderHtml(0);
+  } else {
+    box.innerHTML = splitSelectedPlayers.map(function (p, i) {
+      return '<div class="space-y-1"><div class="flex justify-between text-xs"><span class="font-medium text-zinc-200">' + name(i) + '</span><span class="tabular-nums text-emerald-300" data-sp-label="' + i + '"></span></div>' + sliderHtml(i, count === 1) + '</div>';
+    }).join('') + (count === 1 ? '<div class="text-center text-xs text-zinc-500">Wähle mindestens noch einen Spieler.</div>' : '');
+  }
+  updateSplitDisplay(null);
+}
+
+var slidersBox = document.getElementById('splitSlidersContainer');
+slidersBox.addEventListener('input', function (e) {
+  var slider = e.target.closest('[data-sp-slider]');
+  if (!slider) return;
+  moveShare(splitSelectedPlayers[Number(slider.getAttribute('data-sp-slider'))], Number(slider.value));
+  updateSplitDisplay(slider);
+});
+// Loslassen: Beim nächsten Ziehen gilt das neue Verhältnis
+slidersBox.addEventListener('change', function () { dragStart = null; });
 document.getElementById('splitPlayerChips').addEventListener('click', function (e) { var btn = e.target.closest('.split-p-chip'); if (!btn) return; var p = btn.getAttribute('data-split-player'), idx = splitSelectedPlayers.indexOf(p); if (idx === -1) splitSelectedPlayers.push(p); else splitSelectedPlayers.splice(idx, 1); resetSplitEqual(); renderSplitUI(); });
 function onSplitLoc(e) { var btn = e.target.closest('.split-loc-chip'); if (btn) { splitSelectedLocation = btn.getAttribute('data-split-loc'); renderSplitUI(); } }
 document.getElementById('splitPrimaryLocationChips').addEventListener('click', onSplitLoc);
@@ -255,13 +314,11 @@ splitForm.addEventListener('submit', async function (e) {
     : (noteBase ? noteBase + ' (Split)' : 'Split');
   var ts = readEntryTimestamp('splitDate');
   if (!ts) { showToast('Das Datum darf nicht in der Zukunft liegen', true); return; }
-  var sum = splitSelectedPlayers.reduce(function (a, p) { return a + (splitShares[p] || 0); }, 0) || 1;
-  var splitGroupId = 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), allocAmt = 0, allocRes = 0;
+  var splitGroupId = 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  // Dieselbe Rechnung wie in der Anzeige
+  var amounts = splitAmounts(totalAmt), results = totalRes !== null ? splitAmounts(totalRes) : null;
   var rows = splitSelectedPlayers.map(function (p, i) {
-    var isLast = i === splitSelectedPlayers.length - 1, ratio = (splitShares[p] || 0) / sum;
-    var pAmt = isLast ? roundCents(totalAmt - allocAmt) : roundCents(totalAmt * ratio); allocAmt = roundCents(allocAmt + pAmt);
-    var pRes = totalRes !== null ? (isLast ? roundCents(totalRes - allocRes) : roundCents(totalRes * ratio)) : null; if (pRes !== null) allocRes = roundCents(allocRes + pRes);
-    return { user_id: state.currentUser.id, split_group_id: splitGroupId, player_name: p, type: 'deposit', amount: pAmt, location_name: splitSelectedLocation, note: note, result: pRes, timestamp: ts };
+    return { user_id: state.currentUser.id, split_group_id: splitGroupId, player_name: p, type: 'deposit', amount: amounts[i], location_name: splitSelectedLocation, note: note, result: results ? results[i] : null, timestamp: ts };
   });
   var res = await sb.from('entries').insert(rows).select();
   if (res.error) { showToast('Fehler beim Speichern'); return; }

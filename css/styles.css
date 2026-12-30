@@ -144,3 +144,6 @@
       #roulettePad [data-number="0"] { grid-column: 1; grid-row: 1 / 4; }
     }
     #roulettePad button.number-picked { outline: 2px solid #34d399; outline-offset: -2px; background-color: #10b981; color: #09090b; }
+
+    /* Split-Regler: größere Greiffläche; waagerecht ziehen, senkrecht weiter scrollen */
+    .split-slider { touch-action: pan-y; height: 2rem; transition: none; }
