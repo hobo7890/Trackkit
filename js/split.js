@@ -14,12 +14,11 @@ export function initSplit(deps) {
   loadAllData = deps.loadAllData;
 }
 
-// Geteilter Modus: '@f:<id>' ist ein Freund, '@l:<nr>' ein freier Platz per Link
-var splitShared = false, linkCounter = 0;
-function isExternal(key) { return splitShared && /^@[fl]:/.test(key); }
+// Geteilter Modus: '@f:<id>' ist ein Freund
+var splitShared = false;
+function isExternal(key) { return splitShared && key.indexOf('@f:') === 0; }
 function splitName(key) {
   if (!isExternal(key)) return key;
-  if (key.indexOf('@l:') === 0) return 'Link-Platz ' + key.slice(3);
   var profile = state.friendProfilesMap[key.slice(3)];
   return (profile && profile.display_name) || 'Freund';
 }
@@ -30,26 +29,30 @@ function renderSharedPanel() {
   var uid = state.currentUser.id;
   var friends = state.friendships.filter(function (f) { return f.status === 'accepted'; })
     .map(function (f) { return '@f:' + (f.requester_id === uid ? f.addressee_id : f.requester_id); });
-  var links = splitSelectedPlayers.filter(function (k) { return k.indexOf('@l:') === 0; });
   function chip(key, active, text) {
     return '<button type="button" data-shared-key="' + escapeHtml(key) + '" class="rounded-full border px-3.5 py-2 text-xs font-semibold ' + (active ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300') + '">' + escapeHtml(text) + '</button>';
   }
   document.getElementById('splitSharedChips').innerHTML =
-    friends.map(function (k) { return chip(k, splitSelectedPlayers.indexOf(k) !== -1, splitName(k)); }).join('') +
-    links.map(function (k) { return chip(k, true, splitName(k) + ' ×'); }).join('') +
-    '<button type="button" data-shared-key="new-link" class="rounded-full border border-dashed border-zinc-700 px-3.5 py-2 text-xs font-medium text-zinc-400 hover:border-emerald-500 hover:text-emerald-300">+ Platz per Link</button>';
+    friends.map(function (k) { return chip(k, splitSelectedPlayers.indexOf(k) !== -1, splitName(k)); }).join('') ||
+    '<span class="text-xs text-zinc-500">Noch keine bestätigten Freunde.</span>';
 }
 
-document.getElementById('splitSharedToggle').addEventListener('change', function (e) {
-  if (!e.target.checked) splitSelectedPlayers = splitSelectedPlayers.filter(function (k) { return !isExternal(k); });
-  splitShared = e.target.checked;
+function setSplitShared(open) {
+  // Beim Schließen fallen die gewählten Freunde wieder raus
+  if (!open) splitSelectedPlayers = splitSelectedPlayers.filter(function (k) { return !isExternal(k); });
+  splitShared = open;
+  var btn = document.getElementById('splitSharedToggle');
+  btn.classList.toggle('active-emerald', open);
+  btn.setAttribute('aria-expanded', String(open));
+}
+document.getElementById('splitSharedToggle').addEventListener('click', function () {
+  setSplitShared(!splitShared);
   resetSplitEqual(); renderSplitUI();
 });
 document.getElementById('splitSharedChips').addEventListener('click', function (e) {
   var btn = e.target.closest('[data-shared-key]');
   if (!btn) return;
   var key = btn.getAttribute('data-shared-key');
-  if (key === 'new-link') key = '@l:' + (++linkCounter);
   var idx = splitSelectedPlayers.indexOf(key);
   if (idx === -1) splitSelectedPlayers.push(key); else splitSelectedPlayers.splice(idx, 1);
   resetSplitEqual(); renderSplitUI();
@@ -447,14 +450,13 @@ splitForm.addEventListener('submit', async function (e) {
         p_total_result: totalRes, p_timestamp: ts,
         p_slots: splitSelectedPlayers.map(function (k, i) {
           if (!isExternal(k)) return { type: 'local', name: k, amount: amounts[i] };
-          return k.indexOf('@f:') === 0 ? { type: 'friend', user_id: k.slice(3), amount: amounts[i] } : { type: 'link', amount: amounts[i] };
+          return { type: 'friend', user_id: k.slice(3), amount: amounts[i] };
         })
       });
       if (shared.error) { console.error(shared.error); showToast(shared.error.message, true); return; }
-      var hasLink = splitSelectedPlayers.some(function (k) { return k.indexOf('@l:') === 0; });
       resetSplitForm();
       await loadAllData();
-      showToast(hasLink ? 'Gespeichert. Den Link findest du im Verlauf.' : 'Geteilter Split gespeichert');
+      showToast('Geteilter Split gespeichert');
     } finally {
       submitBtn.disabled = false;
     }
@@ -472,10 +474,8 @@ function resetSplitForm() {
   resetDateField('splitDate');
   ['splitTotalAmount', 'splitTotalResult', 'splitNote', 'splitOdds'].forEach(function (id) { document.getElementById(id).value = ''; });
   splitSportsResultMode = '';
-  // Freunde und Link-Plätze gelten nur für diesen einen Split
-  splitSelectedPlayers = splitSelectedPlayers.filter(function (k) { return !isExternal(k); });
-  splitShared = false; linkCounter = 0;
-  document.getElementById('splitSharedToggle').checked = false;
+  // Freunde gelten nur für diesen einen Split
+  setSplitShared(false);
   resetSplitEqual(); renderSplitUI(); syncSplitSportsResultButtons();
 }
 

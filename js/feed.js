@@ -32,10 +32,6 @@ function betInfo(gid) {
   };
 }
 
-function splitLink(code) {
-  return window.location.origin + window.location.pathname + '?split=' + encodeURIComponent(code);
-}
-
 // Alle Plätze eines geteilten Splits, aufgebaut wie die Zeilen eines lokalen Splits
 function sharedPeople(s) {
   var uid = state.currentUser ? state.currentUser.id : '';
@@ -292,7 +288,6 @@ export function renderFeed() {
       }
       return '<div class="flex items-center justify-between gap-3 text-[11px] text-zinc-400">' +
         '<span class="flex min-w-0 flex-wrap items-center gap-2 font-medium text-zinc-300">' + escapeHtml(x.player) +
-          (x.code ? '<button type="button" data-copy-split="' + escapeHtml(x.code) + '" class="copy-split rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-emerald-300">Link kopieren</button>' : '') +
         '</span>' +
         '<div class="flex items-center gap-3 tabular-nums">' +
           '<span class="text-sky-400">Einzahlung: ' + formatEur(x.amount) + '</span>' +
@@ -529,14 +524,6 @@ if (settleBetAmount) {
 }
 
 document.getElementById('feedList').addEventListener('click', function (e) {
-  var copyBtn = e.target.closest('.copy-split');
-  if (copyBtn) {
-    var url = splitLink(copyBtn.getAttribute('data-copy-split'));
-    var fallback = function () { window.prompt('Link kopieren:', url); };
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { showToast('Einladungslink kopiert'); }, fallback);
-    else fallback();
-    return;
-  }
   var tripBtn = e.target.closest('.open-trip');
   if (tripBtn) {
     state.activeGroupId = tripBtn.getAttribute('data-open-trip');
@@ -614,7 +601,7 @@ document.getElementById('feedList').addEventListener('click', function (e) {
     var gid = grpBtn.getAttribute('data-del-group');
     var sharedDel = sharedSplit(gid);
     if (sharedDel && sharedDel.owner_id === state.currentUser.id) {
-      openConfirm('Geteilten Split löschen?', 'Er verschwindet bei ALLEN Beteiligten, und offene Links werden ungültig.', async function () {
+      openConfirm('Geteilten Split löschen?', 'Er verschwindet bei ALLEN Beteiligten.', async function () {
         var del = await sb.rpc('delete_shared_split', { p_split_id: sharedDel.id });
         if (del.error) { showToast(del.error.message, true); return; }
         await loadAllData(); showToast('Gelöscht');

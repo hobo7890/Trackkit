@@ -141,19 +141,6 @@ import { safeReadLS, showToast } from './utils.js';
         }
         // Prüfen, ob ein Gruppen-Einladungslink (?join=CODE) geöffnet wurde
         var urlParams = new URLSearchParams(window.location.search);
-        // Einladung zu einem geteilten Split (?split=CODE)
-        var splitCode = urlParams.get('split');
-        if (splitCode) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-          var claim = await sb.rpc('claim_split_slot', { p_code: splitCode });
-          if (claim.error) {
-            showToast(claim.error.message, true);
-          } else {
-            await loadAllData();
-            switchTab('feed');
-            showToast('Anteil übernommen');
-          }
-        }
         var joinCode = urlParams.get('join');
         if (joinCode) {
           try {
