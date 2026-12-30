@@ -52,10 +52,6 @@ function sharedPeople(s) {
   });
 }
 
-function greenTag(text) {
-  return '<span class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">' + text + '</span>';
-}
-
 // Trip-Name als Verweis, aber nur wenn es den beendeten Trip noch gibt
 function locationBadge(item) {
   var cls = 'rounded-md border px-2 py-0.5 text-[10px] ';
@@ -337,11 +333,10 @@ export function renderFeed() {
       '<div class="flex items-start justify-between gap-3">' +
         '<div class="min-w-0">' +
           '<div class="flex flex-wrap items-center gap-2">' +
-            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">Split</span>' +
+            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + (shared ? 'Freunde-Split' : 'Split') + '</span>' +
             '<span class="text-sm font-semibold text-zinc-100">' + names + '</span>' +
             '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(first.location) + '</span>' +
             '<span class="text-[11px] text-zinc-500">' + formatDateTime(first.timestamp) + '</span>' +
-            (shared ? greenTag('Neues Feature') : '') +
           '</div>' +
           '<div class="mt-1 flex flex-wrap items-center gap-3">' +
             '<span class="text-xs font-semibold tabular-nums text-sky-400">Einzahlung: ' + formatEur(totalAmt) + '</span>' +
