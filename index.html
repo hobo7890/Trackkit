@@ -331,6 +331,14 @@
                 <span id="splitPlayerCountBadge" class="text-[11px] font-medium text-emerald-400">0 gewählt</span>
               </div>
               <div id="splitPlayerChips" class="date-clear flex flex-wrap gap-2"></div>
+              <label class="flex min-h-11 cursor-pointer items-center gap-2.5 text-xs text-zinc-300">
+                <input id="splitSharedToggle" type="checkbox" class="h-5 w-5 rounded accent-emerald-500" />
+                <span>Mit anderen Accounts teilen</span>
+              </label>
+              <div id="splitSharedPanel" class="hidden space-y-2 rounded-xl border border-zinc-800 bg-[#0a0a0c]/70 p-3">
+                <p class="text-[11px] text-zinc-500">Freunde bekommen den Eintrag sofort. Für alle anderen gibt es einen Einladungslink, den du danach im Verlauf kopierst. Wähle oben mindestens einen eigenen Spieler.</p>
+                <div id="splitSharedChips" class="flex flex-wrap gap-2"></div>
+              </div>
               <div id="splitNoPlayersHint" class="hidden rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 text-xs text-zinc-400 md:border-0 md:bg-transparent md:px-0">
                 <span>Noch keine Spieler angelegt.</span>
                 <button type="button" id="splitGoToSettingsPlayersBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">Jetzt anlegen</button>

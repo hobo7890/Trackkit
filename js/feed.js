@@ -10,9 +10,45 @@ import { openConfirm } from './ui.js';
 import { roundCents, formatDateTime, escapeHtml, showToast } from './utils.js';
 
 // switchTab kommt aus main.js und wird beim Start übergeben
-let switchTab;
+let switchTab, loadAllData;
 export function initFeed(deps) {
   switchTab = deps.switchTab;
+  loadAllData = deps.loadAllData;
+}
+
+function sharedSplit(gid) { return (state.sharedSplits || {})[gid] || null; }
+
+// Einsatz, Ergebnis und Notiz der ganzen Wette. Bei geteilten Splits zählt der ganze Topf
+function betInfo(gid) {
+  var s = sharedSplit(gid);
+  if (s) return { amount: Number(s.total_amount), note: s.note, result: s.total_result === null ? null : Number(s.total_result) };
+  var rows = state.entries.filter(function (x) { return x.splitGroupId === gid; });
+  if (!rows.length) return null;
+  var has = rows.some(function (x) { return x.result !== null && x.result !== undefined; });
+  return {
+    amount: rows.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0),
+    note: String(rows[0].note || '').replace(/\s*\(Split\)$/i, '').trim(),
+    result: has ? rows.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0) : null
+  };
+}
+
+function splitLink(code) {
+  return window.location.origin + window.location.pathname + '?split=' + encodeURIComponent(code);
+}
+
+// Die anderen Plätze sieht nur der Ersteller, samt Link für freie Plätze
+function sharedDetails(s) {
+  var own = state.currentUser && s.owner_id === state.currentUser.id;
+  var head = '<div class="text-[11px] text-zinc-500">Ganzer Topf: ' + formatEur(s.total_amount) + (own ? '' : ' · hier steht dein Anteil') + '</div>';
+  var others = own ? s.slots.filter(function (x) { return x.user_id !== s.owner_id; }) : [];
+  return '<div class="space-y-1 border-t border-zinc-800/80 pt-2">' + head + others.map(function (x) {
+    var free = Boolean(x.invite_code);
+    var profile = x.user_id && state.friendProfilesMap[x.user_id];
+    return '<div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400">' +
+      '<span class="min-w-0 truncate">' + (free ? 'Freier Platz' : escapeHtml((profile && profile.display_name) || x.player_name)) + ' · <span class="tabular-nums">' + formatEur(x.amount) + '</span></span>' +
+      (free ? '<button type="button" data-copy-split="' + escapeHtml(x.invite_code) + '" class="copy-split shrink-0 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-emerald-300">Link kopieren</button>' : '') +
+    '</div>';
+  }).join('') + '</div>';
 }
 
 // Trip-Name als Verweis, aber nur wenn es den beendeten Trip noch gibt
@@ -251,17 +287,21 @@ export function renderFeed() {
       '</div>';
     }).join('');
 
+    var shared = sharedSplit(grp.id);
+    var isOwner = !shared || (state.currentUser && shared.owner_id === state.currentUser.id);
     var isSplitSports =
+      (shared && shared.odds !== null) ||
       isSportsbookLocation(first.location) ||
       /\b(Einzelwette|Kombiwette|Cashout)\b/i.test(cleanNote) ||
       /@\s*\d+(?:[.,]\d+)?/.test(cleanNote);
     var splitSettleBtn = '';
     if (isSplitSports) {
-      var splitHasResult = grp.items.some(function (x) { return x.result !== null && x.result !== undefined; });
-      var splitMaxWin = getEntryPotentialWin({ amount: totalAmt, note: cleanNote });
+      var bet = betInfo(grp.id);
+      var splitHasResult = bet.result !== null;
+      var splitMaxWin = getEntryPotentialWin(bet);
       var splitValidCashout = splitHasResult &&
-        totalRes > 0 &&
-        (splitMaxWin === null || totalRes < splitMaxWin);
+        bet.result > 0 &&
+        (splitMaxWin === null || bet.result < splitMaxWin);
       var splitIsCashout = splitValidCashout && /\bCashout\b/i.test(String(first.note || ''));
       var splitLabel = 'Wette auswerten';
       var splitCls = 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20';
@@ -270,7 +310,7 @@ export function renderFeed() {
         if (splitIsCashout) {
           splitLabel = 'Cashout';
           splitCls = 'border-zinc-600/60 bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700/80';
-        } else if (totalRes > totalAmt) {
+        } else if (bet.result > bet.amount) {
           splitLabel = 'Wette gewonnen';
           splitCls = 'border-amber-400/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25';
         } else {
@@ -279,16 +319,17 @@ export function renderFeed() {
         }
       }
 
-      splitSettleBtn = '<button type="button" data-settle-group="' + escapeHtml(grp.id) + '" class="settle-split-bet shrink-0 rounded-lg border ' + splitCls + ' px-2.5 py-1.5 text-[11px] font-medium">' +
-        escapeHtml(splitLabel) +
-      '</button>';
+      // Auswerten darf nur der Ersteller, alle anderen sehen den Stand
+      splitSettleBtn = isOwner
+        ? '<button type="button" data-settle-group="' + escapeHtml(grp.id) + '" class="settle-split-bet shrink-0 rounded-lg border ' + splitCls + ' px-2.5 py-1.5 text-[11px] font-medium">' + escapeHtml(splitLabel) + '</button>'
+        : '<span class="shrink-0 rounded-lg border ' + splitCls + ' px-2.5 py-1.5 text-[11px] font-medium">' + escapeHtml(splitHasResult ? splitLabel : 'Wette offen') + '</span>';
     }
 
     return '<div style="animation-delay:' + delay + 'ms" class="feed-item-anim space-y-2.5 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-3.5 backdrop-blur-sm">' +
       '<div class="flex items-start justify-between gap-3">' +
         '<div class="min-w-0">' +
           '<div class="flex flex-wrap items-center gap-2">' +
-            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">Split</span>' +
+            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + (shared ? 'Geteilt' : 'Split') + '</span>' +
             '<span class="text-sm font-semibold text-zinc-100">' + names + '</span>' +
             '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(first.location) + '</span>' +
             '<span class="text-[11px] text-zinc-500">' + formatDateTime(first.timestamp) + '</span>' +
@@ -305,6 +346,7 @@ export function renderFeed() {
         '</div>' +
       '</div>' +
       '<div class="space-y-1 border-t border-zinc-800/80 pt-2">' + membersHtml + '</div>' +
+      (shared ? sharedDetails(shared) : '') +
     '</div>';
   }).join('');
 }
@@ -373,12 +415,7 @@ if (settleBetForm) {
       showToast('Bitte gültigen Betrag eingeben', true);
       return;
     }
-    var checkItem = isSplitMode
-      ? {
-          amount: grpItems.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0),
-          note: String(target.note || '').replace(/\s*\(Split\)$/i, '').trim()
-        }
-      : target;
+    var checkItem = isSplitMode ? betInfo(settleSplitGroupId) : target;
     var maxWin = getEntryPotentialWin(checkItem);
 
     if (maxWin !== null && roundCents(val) > maxWin) {
@@ -404,7 +441,13 @@ if (settleBetForm) {
     var baseNote = String(target.note || '').replace(/\s*·\s*Cashout\b/gi, '').trim();
     var nextNote = markCashout ? (baseNote ? baseNote + ' · Cashout' : 'Cashout') : baseNote;
 
-    if (isSplitMode) {
+    var shared = isSplitMode && sharedSplit(settleSplitGroupId);
+    if (shared) {
+      // Die Datenbank verteilt das Ergebnis auf alle Beteiligten
+      var sRes = await sb.rpc('settle_shared_split', { p_split_id: shared.id, p_result: rounded, p_cashout: markCashout });
+      if (sRes.error) { showToast(sRes.error.message, true); return; }
+      await loadAllData();
+    } else if (isSplitMode) {
       var totalStake = grpItems.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0) || 1;
       var allocRes = 0;
       var splitBaseNote = String(target.note || '')
@@ -458,12 +501,7 @@ if (settleBetAmount) {
   settleBetAmount.addEventListener('input', function () {
     var checkItem = null;
     if (settleSplitGroupId) {
-      var grpRows = state.entries.filter(function (x) { return x.splitGroupId === settleSplitGroupId; });
-      if (!grpRows.length) return;
-      checkItem = {
-        amount: grpRows.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0),
-        note: String(grpRows[0].note || '').replace(/\s*\(Split\)$/i, '').trim()
-      };
+      checkItem = betInfo(settleSplitGroupId);
     } else if (settleBetId) {
       checkItem = state.entries.find(function (x) { return x.id === settleBetId; }) || null;
     }
@@ -478,6 +516,14 @@ if (settleBetAmount) {
 }
 
 document.getElementById('feedList').addEventListener('click', function (e) {
+  var copyBtn = e.target.closest('.copy-split');
+  if (copyBtn) {
+    var url = splitLink(copyBtn.getAttribute('data-copy-split'));
+    var fallback = function () { window.prompt('Link kopieren:', url); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { showToast('Einladungslink kopiert'); }, fallback);
+    else fallback();
+    return;
+  }
   var tripBtn = e.target.closest('.open-trip');
   if (tripBtn) {
     state.activeGroupId = tripBtn.getAttribute('data-open-trip');
@@ -529,10 +575,8 @@ document.getElementById('feedList').addEventListener('click', function (e) {
     settleSplitGroupId = gid;
 
     var firstItem = grpItems[0];
-    var totalStake = grpItems.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
-    var hasAnyRes = grpItems.some(function (x) { return x.result !== null && x.result !== undefined; });
-    var totalResult = grpItems.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
-    var cleanNote = String(firstItem.note || '').replace(/\s*\(Split\)$/i, '').trim();
+    var info = betInfo(gid);
+    var totalStake = info.amount, hasAnyRes = info.result !== null, totalResult = info.result, cleanNote = info.note;
 
     if (settleBetMeta) {
       settleBetMeta.textContent = 'Split · ' + firstItem.location + (cleanNote ? ' · ' + cleanNote : '') + ' · Einsatz: ' + formatEur(totalStake);
@@ -555,6 +599,15 @@ document.getElementById('feedList').addEventListener('click', function (e) {
   var grpBtn = e.target.closest('.del-group');
   if (grpBtn) {
     var gid = grpBtn.getAttribute('data-del-group');
+    var sharedDel = sharedSplit(gid);
+    if (sharedDel && sharedDel.owner_id === state.currentUser.id) {
+      openConfirm('Geteilten Split löschen?', 'Er verschwindet bei ALLEN Beteiligten, und offene Links werden ungültig.', async function () {
+        var del = await sb.rpc('delete_shared_split', { p_split_id: sharedDel.id });
+        if (del.error) { showToast(del.error.message, true); return; }
+        await loadAllData(); showToast('Gelöscht');
+      });
+      return;
+    }
     openConfirm('Split-Gruppe löschen?', 'Alle Einträge dieser Split-Session werden entfernt.', async function () {
       await sb.from('entries').delete().eq('split_group_id', gid).eq('user_id', state.currentUser.id);
       state.entries = state.entries.filter(function (x) { return x.splitGroupId !== gid; });

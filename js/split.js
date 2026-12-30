@@ -7,6 +7,53 @@ import { sb } from './supabase.js';
 import { roundCents, escapeHtml, showToast, readEntryTimestamp, setupDateField, resetDateField } from './utils.js';
 
 const entryForm = document.getElementById('entryForm');
+
+// loadAllData kommt aus main.js und wird beim Start übergeben
+let loadAllData;
+export function initSplit(deps) {
+  loadAllData = deps.loadAllData;
+}
+
+// Geteilter Modus: '@f:<id>' ist ein Freund, '@l:<nr>' ein freier Platz per Link
+var splitShared = false, linkCounter = 0;
+function isExternal(key) { return splitShared && /^@[fl]:/.test(key); }
+function splitName(key) {
+  if (!isExternal(key)) return key;
+  if (key.indexOf('@l:') === 0) return 'Link-Platz ' + key.slice(3);
+  var profile = state.friendProfilesMap[key.slice(3)];
+  return (profile && profile.display_name) || 'Freund';
+}
+
+function renderSharedPanel() {
+  document.getElementById('splitSharedPanel').classList.toggle('hidden', !splitShared);
+  if (!splitShared || !state.currentUser) return;
+  var uid = state.currentUser.id;
+  var friends = state.friendships.filter(function (f) { return f.status === 'accepted'; })
+    .map(function (f) { return '@f:' + (f.requester_id === uid ? f.addressee_id : f.requester_id); });
+  var links = splitSelectedPlayers.filter(function (k) { return k.indexOf('@l:') === 0; });
+  function chip(key, active, text) {
+    return '<button type="button" data-shared-key="' + escapeHtml(key) + '" class="rounded-full border px-3.5 py-2 text-xs font-semibold ' + (active ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300') + '">' + escapeHtml(text) + '</button>';
+  }
+  document.getElementById('splitSharedChips').innerHTML =
+    friends.map(function (k) { return chip(k, splitSelectedPlayers.indexOf(k) !== -1, splitName(k)); }).join('') +
+    links.map(function (k) { return chip(k, true, splitName(k) + ' ×'); }).join('') +
+    '<button type="button" data-shared-key="new-link" class="rounded-full border border-dashed border-zinc-700 px-3.5 py-2 text-xs font-medium text-zinc-400 hover:border-emerald-500 hover:text-emerald-300">+ Platz per Link</button>';
+}
+
+document.getElementById('splitSharedToggle').addEventListener('change', function (e) {
+  if (!e.target.checked) splitSelectedPlayers = splitSelectedPlayers.filter(function (k) { return !isExternal(k); });
+  splitShared = e.target.checked;
+  resetSplitEqual(); renderSplitUI();
+});
+document.getElementById('splitSharedChips').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-shared-key]');
+  if (!btn) return;
+  var key = btn.getAttribute('data-shared-key');
+  if (key === 'new-link') key = '@l:' + (++linkCounter);
+  var idx = splitSelectedPlayers.indexOf(key);
+  if (idx === -1) splitSelectedPlayers.push(key); else splitSelectedPlayers.splice(idx, 1);
+  resetSplitEqual(); renderSplitUI();
+});
 var splitSelectedBetType = 'Einzelwette';
 var splitSportsResultMode = ''; // '' | 'zero' | 'cashout' | 'win'
 
@@ -187,6 +234,7 @@ function renderSplitUI() {
   var count = Math.max(2, splitSelectedPlayers.length), base = count * 25;
   document.getElementById('splitTotalAmount').placeholder = base;
   document.querySelectorAll('.split-quick-amt').forEach(function (btn, idx) { var v = base * (idx + 1); btn.setAttribute('data-split-preset', String(v)); btn.textContent = v + ' €'; });
+  renderSharedPanel();
   document.getElementById('splitPlayerCountBadge').textContent = splitSelectedPlayers.length + ' gewählt';
   document.getElementById('splitPlayerChips').innerHTML = state.players.map(function (p) { return '<button type="button" data-split-player="' + escapeHtml(p) + '" class="split-p-chip rounded-full border px-3.5 py-2 text-xs font-semibold ' + (splitSelectedPlayers.indexOf(p) !== -1 ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300') + '">' + escapeHtml(p) + '</button>'; }).join('');
   var prims = state.primaryLocations.filter(function (l) { return state.locations.indexOf(l) !== -1; }).slice(0, MAX_PRIMARY_LOCATIONS);
@@ -268,7 +316,7 @@ function parseTyped(text) {
 }
 
 function valueInput(i, kind, width) {
-  return '<input type="text" inputmode="decimal" autocomplete="off" data-sp-' + kind + '="' + i + '" aria-label="' + (kind === 'amount' ? 'Betrag ' : 'Prozent ') + escapeHtml(splitSelectedPlayers[i]) + '"' +
+  return '<input type="text" inputmode="decimal" autocomplete="off" data-sp-' + kind + '="' + i + '" aria-label="' + (kind === 'amount' ? 'Betrag ' : 'Prozent ') + escapeHtml(splitName(splitSelectedPlayers[i])) + '"' +
     (splitSelectedPlayers.length < 2 ? ' disabled' : '') + ' class="' + width + ' border-0 border-b border-dashed border-zinc-700 bg-transparent px-0 py-0.5 text-center text-xs font-semibold tabular-nums text-emerald-300 outline-none focus:border-emerald-500" />';
 }
 
@@ -289,14 +337,14 @@ function updateSplitDisplay(activeSlider) {
 }
 
 function sliderHtml(i, disabled) {
-  return '<input type="range" data-sp-slider="' + i + '" min="0" max="100" step="any" aria-label="Anteil ' + escapeHtml(splitSelectedPlayers[i]) + '"' + (disabled ? ' disabled' : '') + ' class="split-slider w-full accent-emerald-500 cursor-pointer" />';
+  return '<input type="range" data-sp-slider="' + i + '" min="0" max="100" step="any" aria-label="Anteil ' + escapeHtml(splitName(splitSelectedPlayers[i])) + '"' + (disabled ? ' disabled' : '') + ' class="split-slider w-full accent-emerald-500 cursor-pointer" />';
 }
 
 export function renderSplitSliders() {
   var box = document.getElementById('splitSlidersContainer'), count = splitSelectedPlayers.length;
   dragStart = null;
   if (!count) { box.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte oben mindestens 2 Spieler auswählen.</div>'; return; }
-  function name(i) { return escapeHtml(splitSelectedPlayers[i]); }
+  function name(i) { return escapeHtml(splitName(splitSelectedPlayers[i])); }
   if (count === 2) {
     box.innerHTML = '<div class="flex justify-between gap-3 text-xs font-semibold"><div class="min-w-0 space-y-1"><div class="truncate text-emerald-300">' + name(0) + '</div>' + valueInputs(0) + '</div><div class="min-w-0 space-y-1 text-right"><div class="truncate text-zinc-200">' + name(1) + '</div>' + valueInputs(1) + '</div></div>' + sliderHtml(0);
   } else {
@@ -377,6 +425,7 @@ splitForm.addEventListener('submit', async function (e) {
   var noteBase = (document.getElementById('splitNote').value || '').trim();
   var oddsSuffix = hasSplitOdds ? ' @ ' + splitOddsVal.toFixed(2) : '';
   var sportsNote = noteBase ? splitSelectedBetType + ' · ' + noteBase + oddsSuffix : splitSelectedBetType + oddsSuffix;
+  var sportsOrGameNote = isSplitSports ? sportsNote : noteBase;
   var note = isSplitSports
     ? sportsNote + ' (Split)'
     : (noteBase ? noteBase + ' (Split)' : 'Split');
@@ -388,14 +437,46 @@ splitForm.addEventListener('submit', async function (e) {
   var rows = splitSelectedPlayers.map(function (p, i) {
     return { user_id: state.currentUser.id, split_group_id: splitGroupId, player_name: p, type: 'deposit', amount: amounts[i], location_name: splitSelectedLocation, note: note, result: results ? results[i] : null, timestamp: ts };
   });
+  if (splitSelectedPlayers.some(isExternal)) {
+    if (splitSelectedPlayers.every(isExternal)) { showToast('Wähle auch einen eigenen Spieler', true); return; }
+    var submitBtn = document.getElementById('submitSplitBtn');
+    submitBtn.disabled = true;
+    try {
+      var shared = await sb.rpc('create_shared_split', {
+        p_location: splitSelectedLocation, p_note: sportsOrGameNote, p_odds: hasSplitOdds ? Math.round(splitOddsVal * 100) / 100 : null,
+        p_total_result: totalRes, p_timestamp: ts,
+        p_slots: splitSelectedPlayers.map(function (k, i) {
+          if (!isExternal(k)) return { type: 'local', name: k, amount: amounts[i] };
+          return k.indexOf('@f:') === 0 ? { type: 'friend', user_id: k.slice(3), amount: amounts[i] } : { type: 'link', amount: amounts[i] };
+        })
+      });
+      if (shared.error) { console.error(shared.error); showToast(shared.error.message, true); return; }
+      var hasLink = splitSelectedPlayers.some(function (k) { return k.indexOf('@l:') === 0; });
+      resetSplitForm();
+      await loadAllData();
+      showToast(hasLink ? 'Gespeichert. Den Link findest du im Verlauf.' : 'Geteilter Split gespeichert');
+    } finally {
+      submitBtn.disabled = false;
+    }
+    return;
+  }
   var res = await sb.from('entries').insert(rows).select();
   if (res.error) { showToast('Fehler beim Speichern'); return; }
   (res.data || []).forEach(function (row) { state.entries.unshift({ id: row.id, userId: row.user_id, splitGroupId: row.split_group_id, player: row.player_name, type: row.type, amount: Number(row.amount), location: row.location_name, note: row.note || '', result: row.result !== null ? Number(row.result) : null, timestamp: row.timestamp }); });
   // Nachgetragene Einträge an die richtige Stelle sortieren
   state.entries.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });
-  resetDateField('splitDate');
-  document.getElementById('splitTotalAmount').value = ''; document.getElementById('splitTotalResult').value = ''; document.getElementById('splitNote').value = '';
-  resetSplitEqual(); renderSplitSliders(); showToast('Split gespeichert');
+  resetSplitForm(); showToast('Split gespeichert');
 });
+
+function resetSplitForm() {
+  resetDateField('splitDate');
+  ['splitTotalAmount', 'splitTotalResult', 'splitNote', 'splitOdds'].forEach(function (id) { document.getElementById(id).value = ''; });
+  splitSportsResultMode = '';
+  // Freunde und Link-Plätze gelten nur für diesen einen Split
+  splitSelectedPlayers = splitSelectedPlayers.filter(function (k) { return !isExternal(k); });
+  splitShared = false; linkCounter = 0;
+  document.getElementById('splitSharedToggle').checked = false;
+  resetSplitEqual(); renderSplitUI(); syncSplitSportsResultButtons();
+}
 
 setupDateField('splitDate');

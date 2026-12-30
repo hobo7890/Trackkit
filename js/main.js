@@ -6,7 +6,7 @@ import { syncLocationFilters, syncPlayerFilter } from './filters.js';
 import { initFriends, renderFriendsTab } from './friends.js';
 import { currentLang, currentCurrency, saveLanguage, saveCurrency, t, translateStaticTexts, getCurrencySymbol } from './i18n.js';
 import { initSettings, checkLocalImportBanner, renderSettings } from './settings.js';
-import { renderSplitSliders } from './split.js';
+import { initSplit, renderSplitSliders } from './split.js';
 import { DEFAULT_GAMES, MAX_PRIMARY_LOCATIONS, state } from './state.js';
 import { renderOverview } from './stats.js';
 import { sb } from './supabase.js';
@@ -89,6 +89,17 @@ import { safeReadLS, showToast } from './utils.js';
         state.entries = allEntries.filter(function (x) { return x.userId === uid; });
         state.friendEntries = allEntries.filter(function (x) { return x.userId !== uid; });
 
+        // Geteilte Splits (Schlüssel wie split_group_id der Einträge)
+        var [sRes, slRes] = await Promise.all([
+          sb.from('shared_splits').select('*'),
+          sb.from('shared_split_slots').select('*').order('position')
+        ]);
+        state.sharedSplits = {};
+        (sRes.data || []).forEach(function (s) {
+          s.slots = (slRes.data || []).filter(function (x) { return x.split_id === s.id; });
+          state.sharedSplits['sh_' + s.id] = s;
+        });
+
         // Eine bestehende Auswahl bleibt erhalten
         if (state.players.indexOf(state.selectedPlayer) === -1) state.selectedPlayer = state.players[0] || '';
         if (state.locations.indexOf(state.selectedLocation) === -1) state.selectedLocation = state.primaryLocations[0] || state.locations[0] || '';
@@ -130,6 +141,19 @@ import { safeReadLS, showToast } from './utils.js';
         }
         // Prüfen, ob ein Gruppen-Einladungslink (?join=CODE) geöffnet wurde
         var urlParams = new URLSearchParams(window.location.search);
+        // Einladung zu einem geteilten Split (?split=CODE)
+        var splitCode = urlParams.get('split');
+        if (splitCode) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+          var claim = await sb.rpc('claim_split_slot', { p_code: splitCode });
+          if (claim.error) {
+            showToast(claim.error.message, true);
+          } else {
+            await loadAllData();
+            switchTab('feed');
+            showToast('Anteil übernommen');
+          }
+        }
         var joinCode = urlParams.get('join');
         if (joinCode) {
           try {
@@ -154,7 +178,8 @@ import { safeReadLS, showToast } from './utils.js';
 
       initGroups({ loadAllData: loadAllData, switchTab: switchTab });
       initSettings({ loadAllData: loadAllData });
-      initFeed({ switchTab: switchTab });
+      initFeed({ switchTab: switchTab, loadAllData: loadAllData });
+      initSplit({ loadAllData: loadAllData });
       initRefresh({ loadAllData: loadAllData });
       initAuth({
         getUser: function () { return state.currentUser; },
