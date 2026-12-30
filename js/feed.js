@@ -36,31 +36,28 @@ function splitLink(code) {
   return window.location.origin + window.location.pathname + '?split=' + encodeURIComponent(code);
 }
 
-// Die anderen Plätze sieht nur der Ersteller, samt Link für freie Plätze
-function sharedDetails(s) {
-  var own = state.currentUser && s.owner_id === state.currentUser.id;
-  var head = '<div class="text-[11px] text-zinc-500">Ganzer Topf: ' + formatEur(s.total_amount) + (own ? '' : ' · hier steht dein Anteil') + '</div>';
-  var others = own ? s.slots.filter(function (x) { return x.user_id !== s.owner_id; }) : [];
-  return '<div class="space-y-1 border-t border-zinc-800/80 pt-2">' + head + others.map(function (x) {
-    var free = Boolean(x.invite_code);
-    var profile = x.user_id && state.friendProfilesMap[x.user_id];
-    return '<div class="flex items-center justify-between gap-2 text-[11px] text-zinc-400">' +
-      '<span class="min-w-0 truncate">' + (free ? 'Freier Platz' : escapeHtml((profile && profile.display_name) || x.player_name)) + ' · <span class="tabular-nums">' + formatEur(x.amount) + '</span></span>' +
-      (free ? '<button type="button" data-copy-split="' + escapeHtml(x.invite_code) + '" class="copy-split shrink-0 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-emerald-300">Link kopieren</button>' : '') +
-    '</div>';
-  }).join('') + '</div>';
+// Alle Plätze eines geteilten Splits, aufgebaut wie die Zeilen eines lokalen Splits
+function sharedPeople(s) {
+  var uid = state.currentUser ? state.currentUser.id : '';
+  return s.slots.map(function (x) {
+    var other = x.user_id !== s.owner_id;
+    var profile = other && x.user_id && state.friendProfilesMap[x.user_id];
+    var isFriend = state.friendships.some(function (f) {
+      return f.status === 'accepted' && (f.requester_id === x.user_id || f.addressee_id === x.user_id);
+    });
+    return {
+      player: x.is_free ? 'Freier Platz' : ((profile && profile.display_name) || x.player_name || 'Gelöschter Account'),
+      amount: Number(x.amount),
+      result: x.result == null ? null : Number(x.result),
+      // Markiert wird nur, wer mit eigenem Account dabei ist
+      tag: other && x.user_id && x.user_id !== uid ? (isFriend ? 'Freund' : 'Per Link') : '',
+      code: x.invite_code
+    };
+  });
 }
 
-// Trip-Name als Verweis, aber nur wenn es den beendeten Trip noch gibt
-function locationBadge(item) {
-  var cls = 'rounded-md border px-2 py-0.5 text-[10px] ';
-  var gid = item.entryType === 'trip_summary' ? (item.tripSummaryGroupId || item.groupId) : null;
-  var trip = gid && state.userGroups.find(function (g) { return g.id === gid && g.status === 'closed'; });
-  if (!trip) return '<span class="' + cls + 'border-zinc-800 bg-[#0a0a0c] text-zinc-400">' + escapeHtml(item.location) + '</span>';
-  // Der unsichtbare Rand oben und unten macht den Knopf am Handy leichter zu treffen
-  return '<button type="button" data-open-trip="' + escapeHtml(trip.id) + '" title="Trip ansehen" class="open-trip -my-2 py-2">' +
-    '<span class="' + cls + 'inline-block border-emerald-500/40 bg-emerald-500/10 text-emerald-300">' + escapeHtml(item.location) + ' ›</span>' +
-  '</button>';
+function greenTag(text) {
+  return '<span class="rounded-md border border-emerald-500/40 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">' + text + '</span>';
 }
 
 // Suche über das Lupen-Symbol
@@ -264,22 +261,27 @@ export function renderFeed() {
     }
 
     var first = grp.items[0];
-    var totalAmt = grp.items.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
-    var hasRes = grp.items.some(function (x) { return x.result !== null && x.result !== undefined; });
-    var totalRes = grp.items.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
+    var shared = sharedSplit(grp.id);
+    // Bei geteilten Splits zeigt die Karte alle Personen und den ganzen Topf
+    var people = shared && shared.slots.length ? sharedPeople(shared) : grp.items;
+    var totalAmt = people.reduce(function (a, x) { return a + (Number(x.amount) || 0); }, 0);
+    var hasRes = people.some(function (x) { return x.result !== null && x.result !== undefined; });
+    var totalRes = people.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
     var totalDiff = totalRes - totalAmt;
     var cleanNote = String(first.note || '').replace(/\s*\(Split\)$/i, '').trim();
-    var names = grp.items.map(function (x) { return escapeHtml(x.player); }).join(' · ');
+    var names = people.map(function (x) { return escapeHtml(x.player); }).join(' · ');
 
-    var membersHtml = grp.items.map(function (x) {
+    var membersHtml = people.map(function (x) {
       var mRes = '';
       if (x.result !== null && x.result !== undefined) {
         var mDiff = Number(x.result) - Number(x.amount);
         var mCls = mDiff >= 0 ? 'text-emerald-300' : 'text-rose-300';
         mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span class="' + mCls + '">(' + formatSignedEur(mDiff) + ')</span>';
       }
-      return '<div class="flex items-center justify-between text-[11px] text-zinc-400">' +
-        '<span class="font-medium text-zinc-300">' + escapeHtml(x.player) + '</span>' +
+      return '<div class="flex items-center justify-between gap-3 text-[11px] text-zinc-400">' +
+        '<span class="flex min-w-0 flex-wrap items-center gap-2 font-medium text-zinc-300">' + escapeHtml(x.player) +
+          (x.code ? '<button type="button" data-copy-split="' + escapeHtml(x.code) + '" class="copy-split rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-emerald-300">Link kopieren</button>' : '') +
+        '</span>' +
         '<div class="flex items-center gap-3 tabular-nums">' +
           '<span class="text-sky-400">Einzahlung: ' + formatEur(x.amount) + '</span>' +
           mRes +
@@ -287,7 +289,6 @@ export function renderFeed() {
       '</div>';
     }).join('');
 
-    var shared = sharedSplit(grp.id);
     var isOwner = !shared || (state.currentUser && shared.owner_id === state.currentUser.id);
     var isSplitSports =
       (shared && shared.odds !== null) ||
@@ -329,10 +330,11 @@ export function renderFeed() {
       '<div class="flex items-start justify-between gap-3">' +
         '<div class="min-w-0">' +
           '<div class="flex flex-wrap items-center gap-2">' +
-            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + (shared ? 'Geteilt' : 'Split') + '</span>' +
+            '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">Split</span>' +
             '<span class="text-sm font-semibold text-zinc-100">' + names + '</span>' +
             '<span class="rounded-md border border-zinc-800 bg-[#0a0a0c] px-2 py-0.5 text-[10px] text-zinc-400">' + escapeHtml(first.location) + '</span>' +
             '<span class="text-[11px] text-zinc-500">' + formatDateTime(first.timestamp) + '</span>' +
+            (shared ? greenTag('Neues Feature') : '') +
           '</div>' +
           '<div class="mt-1 flex flex-wrap items-center gap-3">' +
             '<span class="text-xs font-semibold tabular-nums text-sky-400">Einzahlung: ' + formatEur(totalAmt) + '</span>' +
@@ -346,7 +348,6 @@ export function renderFeed() {
         '</div>' +
       '</div>' +
       '<div class="space-y-1 border-t border-zinc-800/80 pt-2">' + membersHtml + '</div>' +
-      (shared ? sharedDetails(shared) : '') +
     '</div>';
   }).join('');
 }

@@ -92,7 +92,7 @@ import { safeReadLS, showToast } from './utils.js';
         // Geteilte Splits (Schlüssel wie split_group_id der Einträge)
         var [sRes, slRes] = await Promise.all([
           sb.from('shared_splits').select('*'),
-          sb.from('shared_split_slots').select('*').order('position')
+          sb.rpc('visible_split_slots').order('position')
         ]);
         state.sharedSplits = {};
         (sRes.data || []).forEach(function (s) {

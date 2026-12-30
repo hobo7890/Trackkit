@@ -25,8 +25,9 @@ export function initRefresh({ loadAllData }) {
     if (busy || isBusy()) return;
     busy = true;
     try {
-      const results = await Promise.all(['entries', 'friendships', 'groups', 'group_members', 'profiles', 'trip_expenses', 'shared_split_slots']
-        .map(function (table) { return sb.from(table).select('*').order('id'); }));
+      const results = await Promise.all(['entries', 'friendships', 'groups', 'group_members', 'profiles', 'trip_expenses']
+        .map(function (table) { return sb.from(table).select('*').order('id'); })
+        .concat(sb.rpc('visible_split_slots').order('id')));
       // Bei Funkloch nichts anfassen, sonst würde die Ansicht geleert
       if (results.some(function (r) { return r.error; })) return;
       const data = JSON.stringify(results.map(function (r) { return r.data; }));
