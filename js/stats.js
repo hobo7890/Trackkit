@@ -155,6 +155,8 @@ export function renderOverview() {
   });
   var rows = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return (b.res - b.base) - (a.res - a.base); });
   var lb = document.getElementById('leaderboardList');
+  // Eine Rangliste gibt es erst ab zwei angelegten Spielern
+  lb.parentElement.classList.toggle('hidden', state.players.length < 2);
   if (!rows.length) { lb.innerHTML = '<div class="p-5 text-center text-xs text-zinc-500">Noch keine Spieler-Statistiken vorhanden.</div>'; return; }
   lb.innerHTML = rows.map(function (r, idx) {
     var net = r.res - r.base;
