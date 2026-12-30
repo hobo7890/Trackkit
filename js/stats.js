@@ -238,7 +238,7 @@ export function openStatsModal(title, badgeText, list, subtitleText) {
       '<div class="min-w-0 truncate"><span class="font-medium text-zinc-200">' + escapeHtml(x.location) + '</span>' +
       (x.note ? ' · <span class="text-zinc-400">' + escapeHtml(x.note) + '</span>' : '') +
       ' <span class="text-[10px] text-zinc-500">' + formatDateTime(x.timestamp) + '</span></div>' +
-      '<span class="shrink-0 tabular-nums text-sky-400">-' + formatEur(x.amount) + resPart + '</span>' +
+      '<span class="shrink-0 tabular-nums text-sky-400">Ein: ' + formatEur(x.amount) + resPart + '</span>' +
     '</div>';
   }).join('') || '<div class="text-xs text-zinc-500">Keine Einträge</div>';
 
