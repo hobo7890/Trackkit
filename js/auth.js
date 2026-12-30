@@ -1,6 +1,6 @@
 // Anmeldung, Registrierung, Abmeldung und Profil
 
-import { sb } from './supabase.js';
+import { sb, hasStoredSession, clearStoredSession, setRemember } from './supabase.js';
 import { showToast } from './utils.js';
 
 // Sofort beim Laden lesen: Supabase räumt den Teil hinter dem # danach selbst weg
@@ -85,6 +85,21 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     });
   });
 
+  const bootScreen = document.getElementById('bootScreen');
+
+  function showLogin() {
+    bootScreen.classList.add('hidden');
+    appShell.classList.add('hidden');
+    authScreen.classList.remove('hidden');
+  }
+
+  // Angemeldet, aber gerade kein Netz: nicht zum Login, sondern warten
+  function showOffline() {
+    document.getElementById('bootText').textContent = 'Keine Verbindung. Du bleibst angemeldet.';
+    document.getElementById('bootRetryBtn').classList.remove('hidden');
+  }
+  document.getElementById('bootRetryBtn').addEventListener('click', function () { window.location.reload(); });
+
   function submitLabel() {
     return authMode === 'register' ? 'Konto erstellen' : (authMode === 'reset' ? 'Link senden' : 'Anmelden');
   }
@@ -98,7 +113,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     newPasswordForm.classList.toggle('hidden', !show);
     authForm.classList.toggle('hidden', show);
     authTabs.classList.toggle('hidden', show);
-    if (show) { appShell.classList.add('hidden'); authScreen.classList.remove('hidden'); }
+    if (show) showLogin();
   }
 
   function startRecovery() {
@@ -131,6 +146,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     authPasswordWrap.classList.toggle('hidden', isReset);
     backToLoginBtn.classList.toggle('hidden', !isReset);
     document.getElementById('forgotPasswordBtn').classList.toggle('hidden', mode !== 'login');
+    document.getElementById('rememberWrap').classList.toggle('hidden', mode !== 'login');
     authError.classList.add('hidden');
     authSuccess.classList.add('hidden');
   }
@@ -182,7 +198,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
   });
 
   document.getElementById('cancelRecoveryBtn').addEventListener('click', async function () {
-    await sb.auth.signOut();
+    await sb.auth.signOut({ scope: 'local' });
     endRecovery();
     setAuthMode('login');
   });
@@ -210,6 +226,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     authSubmitBtn.textContent = 'Bitte warten…';
     try {
       if (authMode === 'register') {
+        setRemember(true);
         var redirectUrl = window.location.origin + window.location.pathname;
         var res = await sb.auth.signUp({
           email: email,
@@ -230,6 +247,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
           showToast('Konto erstellt – bitte E-Mail bestätigen');
         }
       } else {
+        setRemember(document.getElementById('rememberMe').checked);
         var loginRes = await sb.auth.signInWithPassword({ email: email, password: password });
         if (loginRes.error) throw loginRes.error;
         await onSignedIn(loginRes.data.user);
@@ -248,10 +266,16 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
   });
 
   async function handleLogout() {
-    await sb.auth.signOut();
+    // Nur dieses Gerät abmelden, die anderen bleiben angemeldet
+    var res = await sb.auth.signOut({ scope: 'local' });
+    if (res.error) {
+      // Ohne Netz trotzdem abmelden
+      clearStoredSession();
+      window.location.reload();
+      return;
+    }
     onSignedOut();
-    appShell.classList.add('hidden');
-    authScreen.classList.remove('hidden');
+    showLogin();
     authPasswordInput.value = '';
     hidePasswords();
     showToast('Abgemeldet');
@@ -264,16 +288,17 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     if (event === 'PASSWORD_RECOVERY') { startRecovery(); return; }
     if (event === 'SIGNED_OUT' && recovery) endRecovery();
     if (recovery) return;
-    if (session && session.user && (!currentUser || currentUser.id !== session.user.id)) {
+    // Meldungen aus anderen Tabs nur beachten, wenn sie zur Sitzung dieses Tabs passen
+    if (session && session.user && hasStoredSession() && (!currentUser || currentUser.id !== session.user.id)) {
       await onSignedIn(session.user);
-    } else if (event === 'SIGNED_OUT') {
+    } else if (event === 'SIGNED_OUT' && !hasStoredSession()) {
       onSignedOut();
-      appShell.classList.add('hidden');
-      authScreen.classList.remove('hidden');
+      showLogin();
     }
   });
 
   function linkExpired() {
+    showLogin();
     cleanUrl();
     setAuthMode('reset');
     showError('Der Link ist ungültig oder abgelaufen. Fordere hier einen neuen an.');
@@ -281,6 +306,7 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
 
   // Bereits angemeldet? Dann direkt in die App
   sb.auth.getSession().then(function (sess) {
+    if (sess.error && hasStoredSession()) { showOffline(); return; }
     var user = sess.data && sess.data.session && sess.data.session.user;
     if (recovery) {
       if (user) { startRecovery(); return; }
@@ -288,7 +314,13 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
       linkExpired();
       return;
     }
-    if (startHash.get('error_code') || startHash.get('error')) { linkExpired(); return; }
-    if (user) return onSignedIn(user);
+    var badLink = startHash.get('error_code') || startHash.get('error');
+    if (user) {
+      // Wer angemeldet ist, bleibt es auch bei einem alten Mail-Link
+      if (badLink) { cleanUrl(); showToast('Der Link ist abgelaufen', true); }
+      return onSignedIn(user);
+    }
+    if (badLink) { linkExpired(); return; }
+    showLogin();
   });
 }

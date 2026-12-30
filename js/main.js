@@ -79,6 +79,7 @@ import { safeReadLS, showToast } from './utils.js';
             parentId: row.parent_entry_id || null,
             gameType: row.game_type || '',
             gameName: row.game_name || '',
+            rouletteNumbers: row.roulette_numbers || [],
             tripSummaryGroupId: row.trip_summary_group_id || null,
             isOverBudget: Boolean(row.is_over_budget),
             timestamp: row.timestamp
@@ -113,6 +114,7 @@ import { safeReadLS, showToast } from './utils.js';
         document.getElementById('displayNameInput').value = displayName;
         document.getElementById('myFriendCodeDisplay').textContent = state.myProfile.friend_code || 'TRK-------';
         authScreen.classList.add('hidden');
+        document.getElementById('bootScreen').classList.add('hidden');
         appShell.classList.remove('hidden');
 
         // Zuletzt geöffneten Tab dieses Accounts wiederherstellen
