@@ -438,6 +438,12 @@
               <span class="hidden sm:inline">Reset</span>
             </button>
           </div>
+          <div class="flex flex-col items-center gap-2">
+            <button type="button" id="feedSearchBtn" aria-label="Verlauf durchsuchen" aria-expanded="false" class="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-800 bg-[#111115]/95 text-zinc-500 hover:text-emerald-300">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-4 w-4"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+            <input id="feedSearchInput" type="search" autocomplete="off" aria-label="Suchbegriff" placeholder="Suchen…" class="hidden w-full max-w-xs rounded-full border border-zinc-800 bg-[#111115] px-4 py-1.5 text-center text-base text-zinc-100 placeholder-zinc-600 outline-none focus:border-emerald-500 md:text-xs" />
+          </div>
           <div id="feedList" class="space-y-2.5"></div>
         </section>
 

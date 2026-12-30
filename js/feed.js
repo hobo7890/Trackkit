@@ -27,6 +27,31 @@ function locationBadge(item) {
   '</button>';
 }
 
+// Suche über das Lupen-Symbol
+var feedSearchBtn = document.getElementById('feedSearchBtn');
+var feedSearchInput = document.getElementById('feedSearchInput');
+
+function setFeedSearch(open) {
+  feedSearchInput.classList.toggle('hidden', !open);
+  feedSearchBtn.classList.toggle('text-emerald-300', open);
+  feedSearchBtn.setAttribute('aria-expanded', String(open));
+  if (!open) feedSearchInput.value = '';
+}
+feedSearchBtn.addEventListener('click', function () {
+  var open = feedSearchInput.classList.contains('hidden');
+  setFeedSearch(open);
+  if (open) feedSearchInput.focus();
+  renderFeed();
+});
+feedSearchInput.addEventListener('input', function () { renderFeed(); });
+
+function matchesFeedSearch(item, query) {
+  var text = [item.player, item.location, item.note, item.splitGroupId ? 'split' : '',
+    formatDateTime(item.timestamp), formatEur(item.amount),
+    item.result === null || item.result === undefined ? '' : formatEur(item.result)].join(' ');
+  return text.toLowerCase().indexOf(query) !== -1;
+}
+
 function syncFeedDependentFilters() {
   var fTime = document.getElementById('feedTimeFilter');
   var fLoc = document.getElementById('feedLocationFilter');
@@ -85,6 +110,7 @@ document.getElementById('resetFeedFiltersBtn').addEventListener('click', functio
   if (fTime) fTime.value = 'all';
   if (fLoc) fLoc.value = 'all';
   if (fGame) fGame.value = 'all';
+  setFeedSearch(false);
   syncFeedDependentFilters();
   renderFeed();
   showToast('Filter zurückgesetzt');
@@ -112,6 +138,17 @@ export function renderFeed() {
   });
 
   var container = document.getElementById('feedList');
+  var query = feedSearchInput.value.trim().toLowerCase();
+  if (query) {
+    // Passt ein Teil eines Splits, bleibt der ganze Split sichtbar
+    var hits = {};
+    list.forEach(function (x) { if (matchesFeedSearch(x, query)) hits[x.splitGroupId || x.id] = true; });
+    list = list.filter(function (x) { return hits[x.splitGroupId || x.id]; });
+    if (!list.length) {
+      container.innerHTML = '<div class="p-3 text-center text-xs text-zinc-500">Keine Treffer.</div>';
+      return;
+    }
+  }
   if (!list.length) {
     container.innerHTML = '<div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-6 text-center text-xs text-zinc-500">Noch keine Einträge vorhanden.</div>';
     return;
