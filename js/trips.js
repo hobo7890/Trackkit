@@ -1,7 +1,7 @@
 // Casino-Trips (in der Datenbank: groups und group_members)
 
 import { renderTrendSvg } from './chart.js';
-import { formatEur, formatSignedEur, animateNumber } from './i18n.js';
+import { formatEur, formatSignedEur, animateNumber, getCurrencySymbol } from './i18n.js';
 import { state } from './state.js';
 import { sb } from './supabase.js';
 import { openConfirm } from './ui.js';
@@ -922,17 +922,21 @@ function closeRouletteModal() {
   pickedNumber = null;
   rouletteModal.classList.add('hidden');
   rouletteModal.classList.remove('flex');
-  renderGroupDetail(state.activeGroupId);
+  if (state.activeTab === 'group-detail') renderGroupDetail(state.activeGroupId);
+  else renderQuickTrip();
 }
 
-document.getElementById('groupEntriesList').addEventListener('click', function (e) {
-  var btn = e.target.closest('.open-roulette');
-  if (!btn) return;
-  rouletteEntryId = btn.getAttribute('data-roulette');
+function openRouletteModal(entryId) {
+  rouletteEntryId = entryId;
   pickedNumber = null;
   renderRouletteModal();
   rouletteModal.classList.remove('hidden');
   rouletteModal.classList.add('flex');
+}
+
+document.getElementById('groupEntriesList').addEventListener('click', function (e) {
+  var btn = e.target.closest('.open-roulette');
+  if (btn) openRouletteModal(btn.getAttribute('data-roulette'));
 });
 // Pro Öffnen genau eine Zahl: nochmal antippen wählt sie ab
 roulettePad.addEventListener('click', function (e) {
@@ -1190,6 +1194,19 @@ export function openTrips() {
 function el(id) { return document.getElementById(id); }
 function show(id, visible) { el(id).classList.toggle('hidden', !visible); }
 
+var ACTION_STYLE = {
+  reload: ['+ Top-up', 'border-amber-500/40 bg-amber-500/15 text-amber-300'],
+  final_cash_out: ['Cashout', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'],
+  close_item: ['Abschließen', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'],
+  sub_session: ['Besuch starten', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'],
+  per_game: ['Spiel starten', 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'],
+  expense: ['+ Ausgabe', 'border-violet-500/40 bg-violet-500/15 text-violet-300']
+};
+var AMOUNT_LABEL = {
+  reload: 'Top-up Betrag', final_cash_out: 'Restgeld am Ende', close_item: 'Auszahlung',
+  sub_session: 'Betrag eingeben', per_game: 'Betrag eingeben', expense: 'Ausgabe'
+};
+
 // Zeigt die Maske für den gewünschten Trip und gibt zurück, welcher es geworden ist
 export function renderQuickTrip(wantedId) {
   var trips = openTrips();
@@ -1202,62 +1219,137 @@ export function renderQuickTrip(wantedId) {
   var missing = needsBudget(quickTripId);
   show('tqBudgetHint', missing);
   show('tqBody', !missing);
-  var st = calcMemberTripStats(row, state.entries.filter(function (x) { return x.groupId === quickTripId; }), expensesOf(quickTripId, state.currentUser.id));
-  el('tqInfo').textContent = (mode === 'trip_total' ? 'Gesamtbudget' : (mode === 'sub_session' ? 'Besuche' : 'Spiele')) +
-    ' · Budget: ' + formatEur(st.planned) + (st.isOver ? ' · Over +' + formatEur(st.overBudget) : '');
+
+  var mine = state.entries.filter(function (x) { return x.groupId === quickTripId; });
+  var st = calcMemberTripStats(row, mine, expensesOf(quickTripId, state.currentUser.id));
+  // Bei "Gesamt" erhöhen Top-ups das Budget, sonst zählt das geplante Budget
+  var reloads = mode === 'trip_total' ? mine.reduce(function (a, x) { return a + (x.entryType === 'reload' ? Number(x.amount) : 0); }, 0) : 0;
+  var full = st.planned + reloads;
+  el('tqBudget').textContent = formatEur(st.planned);
+  el('tqInfo').textContent = mode === 'trip_total' ? 'A · Gesamt' : (mode === 'sub_session' ? 'B · Besuche' : 'C · Spiele');
+  el('tqRest').textContent = (mode === 'trip_total' ? 'Fürs Spielen: ' : 'Verbleibend: ') + formatEur(st.available);
+  el('tqBar').style.width = (full > 0 ? Math.max(0, Math.min(100, st.available / full * 100)) : 0) + '%';
+  show('tqOver', st.isOver);
+  el('tqOver').textContent = 'Over-Budget +' + formatEur(st.overBudget);
   if (missing) return quickTripId;
 
   var open = mode === 'trip_total' ? null : getOpenItem(quickTripId);
-  // Welche Aktionen gibt es gerade?
-  var actions = mode === 'trip_total' ? [['reload', 'Top-up'], ['final_cash_out', 'Cashout']]
-    : (open ? [['reload', 'Top-up'], ['close_item', 'Abschließen']] : []);
+  var actions = mode === 'trip_total' ? ['reload', 'final_cash_out', 'expense']
+    : (open ? ['reload', 'close_item', 'expense'] : [mode, 'expense']);
   var key = [quickTripId, mode, open ? open.id : '', row.final_cash_out].join('|');
   if (key !== quickKey) {
     quickKey = key;
-    quickAction = actions.length ? actions[actions.length - 1][0] : mode;
-    ['tqSingle', 'tqAmount', 'tqResult', 'tqGameType', 'tqGameName', 'tqNote'].forEach(function (id) { el(id).value = ''; });
-    fillQuickCashout();
+    quickAction = mode === 'trip_total' ? 'final_cash_out' : (open ? 'close_item' : mode);
+    clearQuickFields();
   }
-  show('tqActions', actions.length > 0);
+
   el('tqActions').innerHTML = actions.map(function (a) {
-    return '<button type="button" data-tq-action="' + a[0] + '" class="rounded-xl border py-2.5 text-xs font-semibold ' + (a[0] === quickAction ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300') + '">' + a[1] + '</button>';
+    var active = a === quickAction;
+    return '<button type="button" data-tq-action="' + a + '" aria-pressed="' + active + '" class="rounded-xl border px-4 py-2.5 text-xs font-semibold ' + ACTION_STYLE[a][1] + (active ? ' ring-2 ring-current' : ' opacity-60') + '">' + ACTION_STYLE[a][0] + '</button>';
   }).join('');
-  show('tqSingleWrap', actions.length > 0);
-  show('tqStartWrap', !actions.length);
-  show('tqGameWrap', mode === 'per_game');
-  el('tqSingleLabel').textContent = quickAction === 'reload' ? 'Top-up Betrag (€)' : (quickAction === 'close_item' ? 'Auszahlung (€)' : 'Restgeld am Ende (€)');
-  el('tqSubmit').textContent = actions.length ? 'Speichern' : (mode === 'per_game' ? 'Spiel speichern' : 'Besuch speichern');
+
+  var starts = quickAction === 'sub_session' || quickAction === 'per_game';
+  var isGame = quickAction === 'per_game';
+  var roulette = Boolean(open && isRoulette(open));
+  el('tqAmountLabel').textContent = AMOUNT_LABEL[quickAction];
+  show('tqGameWrap', isGame);
+  show('tqNoteWrap', starts || quickAction === 'expense');
+  el('tqNoteLabel').textContent = quickAction === 'expense' ? 'Wofür?' : 'Notiz';
+  el('tqNote').placeholder = quickAction === 'expense' ? 'z.B. Getränke, Essen…' : 'z.B. Abend 1';
+  show('tqNumbersBtn', roulette);
+  if (roulette) el('tqNumbersBtn').textContent = 'Zahlen erfassen · ' + (open.rouletteNumbers || []).length + ' Treffer';
+
+  var title = isGame ? 'Spieldetails' : (quickAction === 'sub_session' ? 'Besuch' : (quickAction === 'expense' ? 'Ausgabe' : ''));
+  if (open && quickAction !== 'expense') title = 'Läuft: ' + (open.gameName || open.location) + ' · ' + formatEur(open.amount);
+  el('tqSideTitle').textContent = title;
+  show('tqSideTitle', Boolean(title));
+
+  // Zwei Spalten nur, wenn rechts auch etwas steht
+  var two = Boolean(title);
+  el('tqGrid').className = 'grid grid-cols-1 gap-4 ' + (two ? 'md:grid-cols-2' : 'mx-auto w-full md:max-w-md');
+  el('tqSide').className = 'flex flex-col gap-3 ' + (two ? 'rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm md:p-6' : '');
+
+  var sym = getCurrencySymbol();
+  el('tqPresets').querySelectorAll('[data-tq-preset]').forEach(function (b) { b.textContent = b.getAttribute('data-tq-preset') + ' ' + sym; });
+  markQuickPreset();
   return quickTripId;
 }
 
-function fillQuickCashout() {
+function clearQuickFields() {
+  ['tqAmount', 'tqGameType', 'tqGameName', 'tqNote'].forEach(function (id) { el(id).value = ''; });
   if (quickAction !== 'final_cash_out') return;
   var row = myTripRow(quickTripId);
-  if (row && row.final_cash_out !== null && row.final_cash_out !== undefined) el('tqSingle').value = String(row.final_cash_out);
+  if (row && row.final_cash_out !== null && row.final_cash_out !== undefined) el('tqAmount').value = String(row.final_cash_out).replace('.', ',');
 }
 
+// "1.234,50" wird zu "1234.50"
+function quickAmount() {
+  var v = el('tqAmount').value.replace(/[^0-9.,]/g, '');
+  return v.indexOf(',') === -1 ? v : v.replace(/\./g, '').replace(',', '.');
+}
+
+function markQuickPreset() {
+  el('tqPresets').querySelectorAll('[data-tq-preset]').forEach(function (b) {
+    b.classList.toggle('active-emerald', Number(b.getAttribute('data-tq-preset')) === Number(quickAmount()));
+  });
+}
+
+el('tqAmount').addEventListener('input', markQuickPreset);
+el('tqPresets').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-tq-preset]');
+  if (!btn) return;
+  el('tqAmount').value = btn.getAttribute('data-tq-preset');
+  markQuickPreset();
+});
+el('tqKeys').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-tq-key]');
+  if (!btn) return;
+  var key = btn.getAttribute('data-tq-key'), value = el('tqAmount').value.replace('.', ',');
+  if (key === 'del') value = value.slice(0, -1);
+  else if (key === ',') { if (value.indexOf(',') === -1) value = (value || '0') + ','; }
+  else if (/^\d{0,7}(,\d{0,2})?$/.test(value + key)) value = value === '0' ? key : value + key;
+  el('tqAmount').value = value;
+  markQuickPreset();
+});
 el('tqActions').addEventListener('click', function (e) {
   var btn = e.target.closest('[data-tq-action]');
-  if (!btn) return;
+  if (!btn || btn.getAttribute('data-tq-action') === quickAction) return;
   quickAction = btn.getAttribute('data-tq-action');
-  el('tqSingle').value = '';
-  fillQuickCashout();
+  clearQuickFields();
   renderQuickTrip();
+});
+el('tqNumbersBtn').addEventListener('click', function () {
+  var open = getOpenItem(quickTripId);
+  if (open) openRouletteModal(open.id);
 });
 el('tqBudgetBtn').addEventListener('click', function () {
   state.activeGroupId = quickTripId;
   switchTab('group-detail');
 });
+
+async function saveQuickExpense() {
+  var amount = roundCents(parseFloat(quickAmount()));
+  if (!(amount > 0)) { showToast('Bitte Betrag eingeben', true); return null; }
+  var res = await sb.from('trip_expenses')
+    .insert({ group_id: quickTripId, user_id: state.currentUser.id, amount: amount, note: el('tqNote').value.trim() }).select('id');
+  if (res.error || !res.data.length) {
+    showToast('Nicht gespeichert: ' + (res.error ? res.error.message : 'Läuft der Trip noch?'), true);
+    return null;
+  }
+  return { message: 'Ausgabe gespeichert', full: false };
+}
+
 el('tripQuickForm').addEventListener('submit', async function (e) {
   e.preventDefault();
   if (!state.currentUser || !quickTripId || needsBudget(quickTripId)) return;
   var btn = el('tqSubmit');
   btn.disabled = true;
   try {
-    var saved = await saveTripAction(quickTripId, quickAction, {
-      single: el('tqSingle').value, amount: el('tqAmount').value, result: el('tqResult').value,
-      gameType: el('tqGameType').value, gameName: el('tqGameName').value, note: el('tqNote').value
-    });
+    var saved = quickAction === 'expense' ? await saveQuickExpense()
+      : await saveTripAction(quickTripId, quickAction, {
+        single: quickAmount(), amount: quickAmount(),
+        gameType: el('tqGameType').value, gameName: el('tqGameName').value, note: el('tqNote').value
+      });
     if (!saved) return;
     quickKey = null;
     await reloadAfterTripSave(saved);
