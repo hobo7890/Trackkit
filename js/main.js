@@ -6,11 +6,11 @@ import { syncLocationFilters, syncPlayerFilter } from './filters.js';
 import { initFriends, renderFriendsTab } from './friends.js';
 import { currentLang, currentCurrency, saveLanguage, saveCurrency, t, translateStaticTexts, getCurrencySymbol } from './i18n.js';
 import { initSettings, checkLocalImportBanner, renderSettings } from './settings.js';
-import { initSplit, renderSplitSliders } from './split.js';
+import { initSplit, renderSplitSliders, restoreEntryMode, resetEntryMode, syncTripMode } from './split.js';
 import { DEFAULT_GAMES, MAX_PRIMARY_LOCATIONS, state } from './state.js';
 import { renderOverview } from './stats.js';
 import { sb } from './supabase.js';
-import { initGroups, loadGroups, renderGroupsList, renderGroupDetail, askGroupModeIfMissing } from './trips.js';
+import { initGroups, loadGroups, renderGroupsList, renderGroupDetail, askGroupModeIfMissing, renderQuickTrip } from './trips.js';
 import { safeReadLS, showToast } from './utils.js';
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -134,6 +134,7 @@ import { safeReadLS, showToast } from './utils.js';
         // Eine Trip-Ansicht braucht zuerst die Daten, bis dahin die Trip-Liste
         switchTab(lastTab === 'group-detail' ? 'groups' : lastTab);
         await loadAllData();
+        restoreEntryMode();
         if (lastTab === 'group-detail' && state.activeTab === 'groups' &&
             state.userGroups.some(function (g) { return g.id === saved.group; })) {
           state.activeGroupId = saved.group;
@@ -163,16 +164,17 @@ import { safeReadLS, showToast } from './utils.js';
 
       initFriends({ loadAllData: loadAllData });
 
-      initGroups({ loadAllData: loadAllData, switchTab: switchTab });
+      initGroups({ loadAllData: loadAllData, switchTab: switchTab, onGroupsLoaded: syncTripMode });
       initSettings({ loadAllData: loadAllData });
       initFeed({ switchTab: switchTab, loadAllData: loadAllData });
-      initSplit({ loadAllData: loadAllData });
+      initSplit({ loadAllData: loadAllData, renderQuickTrip: renderQuickTrip });
       initRefresh({ loadAllData: loadAllData });
       initAuth({
         getUser: function () { return state.currentUser; },
         onSignedIn: onSignedIn,
         onSignedOut: function () {
           state.currentUser = null; state.myProfile = null;
+          resetEntryMode();
           try { localStorage.removeItem(LS_TAB); } catch (e) {}
           switchTab('add');
         }

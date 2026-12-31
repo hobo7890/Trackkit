@@ -9,9 +9,10 @@ import { roundCents, escapeHtml, showToast, readEntryTimestamp, setupDateField, 
 const entryForm = document.getElementById('entryForm');
 
 // loadAllData kommt aus main.js und wird beim Start übergeben
-let loadAllData;
+let loadAllData, renderQuickTrip;
 export function initSplit(deps) {
   loadAllData = deps.loadAllData;
+  renderQuickTrip = deps.renderQuickTrip;
 }
 
 // Geteilter Modus: '@f:<id>' ist ein Freund
@@ -223,14 +224,59 @@ if (splitSportsWinBtn) {
 var modeSingleBtn = document.getElementById('modeSingleBtn'), modeSplitBtn = document.getElementById('modeSplitBtn'), splitForm = document.getElementById('splitForm');
 var splitTyped = {}; // von Hand eingetragene Anteile bleiben stehen
 var splitSelectedPlayers = [], splitShares = {}, splitSelectedLocation = '', splitMoreLocationsOpen = false;
+var modeTripBtns = document.getElementById('modeTripBtns'), tripQuickForm = document.getElementById('tripQuickForm');
+var entryMode = 'single', openTripList = [], selectedTripId = null;
+
+function modeKey() { return 'trackkit_entry_mode_' + (state.currentUser ? state.currentUser.id : ''); }
+
 function setEntryMode(mode) {
-  var isSplit = mode === 'split';
-  entryForm.classList.toggle('hidden', isSplit); splitForm.classList.toggle('hidden', !isSplit); splitForm.classList.toggle('flex', isSplit);
-  modeSingleBtn.classList.toggle('active-emerald', !isSplit); modeSplitBtn.classList.toggle('active-emerald', isSplit);
+  if (mode === 'trip' && !openTripList.length) mode = 'single';
+  entryMode = mode;
+  var isSplit = mode === 'split', isTrip = mode === 'trip';
+  entryForm.classList.toggle('hidden', isSplit || isTrip); splitForm.classList.toggle('hidden', !isSplit); splitForm.classList.toggle('flex', isSplit);
+  tripQuickForm.classList.toggle('hidden', !isTrip);
+  modeSingleBtn.classList.toggle('active-emerald', mode === 'single'); modeSplitBtn.classList.toggle('active-emerald', isSplit);
   if (isSplit) { if (!splitSelectedLocation || state.locations.indexOf(splitSelectedLocation) === -1) splitSelectedLocation = state.primaryLocations[0] || state.locations[0] || ''; renderSplitUI(); }
+  if (isTrip) selectedTripId = renderQuickTrip(selectedTripId);
+  renderTripButtons();
 }
-modeSingleBtn.addEventListener('click', function () { setEntryMode('single'); });
-modeSplitBtn.addEventListener('click', function () { setEntryMode('split'); });
+// Ein Knopf je offenem Trip
+function renderTripButtons() {
+  modeTripBtns.innerHTML = openTripList.map(function (g) {
+    var active = entryMode === 'trip' && g.id === selectedTripId;
+    return '<button type="button" data-trip-mode="' + escapeHtml(g.id) + '" class="max-w-[16rem] shrink-0 truncate rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold ' + (active ? 'active-emerald' : 'text-zinc-400 hover:text-zinc-200') + '">Casino Trip: ' + escapeHtml(g.name) + '</button>';
+  }).join('');
+}
+function chooseEntryMode(mode) {
+  setEntryMode(mode);
+  if (state.currentUser) {
+    try { localStorage.setItem(modeKey(), entryMode === 'trip' ? 'trip:' + selectedTripId : entryMode); } catch (e) {}
+  }
+}
+modeSingleBtn.addEventListener('click', function () { chooseEntryMode('single'); });
+modeSplitBtn.addEventListener('click', function () { chooseEntryMode('split'); });
+modeTripBtns.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-trip-mode]');
+  if (!btn) return;
+  selectedTripId = btn.getAttribute('data-trip-mode');
+  chooseEntryMode('trip');
+});
+
+// Nach dem Laden bzw. Anmelden
+export function restoreEntryMode() {
+  var saved = null;
+  try { saved = localStorage.getItem(modeKey()); } catch (e) {}
+  var trip = saved && saved.indexOf('trip:') === 0;
+  if (trip) selectedTripId = saved.slice(5);
+  setEntryMode(trip ? 'trip' : (saved === 'split' ? 'split' : 'single'));
+}
+export function resetEntryMode() { selectedTripId = null; syncTripMode([]); setEntryMode('single'); }
+export function syncTripMode(trips) {
+  openTripList = trips;
+  if (entryMode === 'trip' && !trips.length) { setEntryMode('single'); return; }
+  if (entryMode === 'trip') selectedTripId = renderQuickTrip(selectedTripId);
+  renderTripButtons();
+}
 function resetSplitEqual() { splitTyped = {}; splitShares = {}; if (!splitSelectedPlayers.length) return; var eq = 100 / splitSelectedPlayers.length; splitSelectedPlayers.forEach(function (p) { splitShares[p] = eq; }); }
 function renderSplitUI() {
   syncSplitNoteFieldLabel(splitSelectedLocation);

@@ -147,3 +147,6 @@
 
     /* Split-Regler: größere Greiffläche; waagerecht ziehen, senkrecht weiter scrollen */
     .split-slider { touch-action: pan-y; height: 2rem; transition: none; }
+    /* Modus-Leiste bei langen Trip-Namen seitlich wischbar, ohne Balken */
+    #entryModeBar { scrollbar-width: none; }
+    #entryModeBar::-webkit-scrollbar { display: none; }
