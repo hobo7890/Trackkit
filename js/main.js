@@ -156,7 +156,7 @@ import { safeReadLS, showToast } from './utils.js';
             }
             showToast('Gruppe beigetreten!');
           } catch (joinErr) {
-            showToast('Link ungültig oder abgelaufen');
+            showToast('Link ungültig oder abgelaufen', true);
             window.history.replaceState({}, document.title, window.location.pathname);
           }
         }

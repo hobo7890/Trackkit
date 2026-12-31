@@ -599,14 +599,14 @@ document.getElementById('feedList').addEventListener('click', function (e) {
       openConfirm('Geteilten Split löschen?', 'Er verschwindet bei ALLEN Beteiligten.', async function () {
         var del = await sb.rpc('delete_shared_split', { p_split_id: sharedDel.id });
         if (del.error) { showToast(del.error.message, true); return; }
-        await loadAllData(); showToast('Gelöscht');
+        await loadAllData(); showToast('Gelöscht', true);
       });
       return;
     }
     openConfirm('Split-Gruppe löschen?', 'Alle Einträge dieser Split-Session werden entfernt.', async function () {
       await sb.from('entries').delete().eq('split_group_id', gid).eq('user_id', state.currentUser.id);
       state.entries = state.entries.filter(function (x) { return x.splitGroupId !== gid; });
-      renderFeed(); renderOverview(); showToast('Gelöscht');
+      renderFeed(); renderOverview(); showToast('Gelöscht', true);
     });
     return;
   }
@@ -616,6 +616,6 @@ document.getElementById('feedList').addEventListener('click', function (e) {
   openConfirm('Eintrag löschen?', 'Dieser Eintrag wird dauerhaft entfernt.', async function () {
     await sb.from('entries').delete().eq('id', id).eq('user_id', state.currentUser.id);
     state.entries = state.entries.filter(function (x) { return x.id !== id; });
-    renderFeed(); renderOverview(); showToast('Gelöscht');
+    renderFeed(); renderOverview(); showToast('Gelöscht', true);
   });
 });

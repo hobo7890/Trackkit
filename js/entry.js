@@ -182,7 +182,7 @@ if (sportsWinBtn) {
   sportsWinBtn.addEventListener('click', function () {
     var payout = getPotentialPayout();
     if (payout === null) {
-      showToast('Bitte zuerst Einsatz eingeben');
+      showToast('Bitte zuerst Einsatz eingeben', true);
       return;
     }
     if (sportsResultMode === 'win') {
@@ -301,7 +301,7 @@ inlineLocSaveBtn.addEventListener('click', async function () {
   if (!val || !state.currentUser) return;
   if (state.locations.indexOf(val) === -1) {
     var res = await sb.from('locations').insert({ user_id: state.currentUser.id, name: val, is_primary: false });
-    if (res.error) { showToast('Fehler beim Speichern'); return; }
+    if (res.error) { showToast('Fehler beim Speichern', true); return; }
     state.locations.push(val);
   }
   state.selectedLocation = val; inlineLocInput.value = ''; inlineLocOpen = false;
@@ -335,7 +335,7 @@ entryForm.addEventListener('submit', async function (e) {
   e.preventDefault();
   if (!state.currentUser || !state.selectedPlayer || !state.selectedLocation) return;
   var amount = parseFloat(entryAmountInput.value);
-  if (isNaN(amount) || amount <= 0) { showToast('Bitte einen Betrag eingeben'); return; }
+  if (isNaN(amount) || amount <= 0) { showToast('Bitte einen Betrag eingeben', true); return; }
   var rawRes = entryResultInput.value.trim();
   var result = rawRes === '' ? null : parseFloat(rawRes);
   var rawNote = (entryNoteInput.value || '').trim();
@@ -390,7 +390,7 @@ entryForm.addEventListener('submit', async function (e) {
     entryAmountInput.value = ''; entryNoteInput.value = ''; entryResultInput.value = ''; if (oddsInp) oddsInp.value = ''; selectedAmount = null;
     sportsResultMode = '';
     syncPresetButtons(); syncResultZeroButton(); syncSportsResultButtons(); showToast('Gespeichert');
-  } catch (err) { showToast('Fehler beim Speichern'); } finally { submitBtn.disabled = false; }
+  } catch (err) { showToast('Fehler beim Speichern', true); } finally { submitBtn.disabled = false; }
 });
 
 setupDateField('entryDate');

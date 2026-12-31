@@ -212,7 +212,7 @@ if (splitSportsCashoutBtn) {
 if (splitSportsWinBtn) {
   splitSportsWinBtn.addEventListener('click', function () {
     var payout = getSplitPotentialPayout();
-    if (payout === null) { showToast('Bitte zuerst Gesamtbetrag eingeben'); return; }
+    if (payout === null) { showToast('Bitte zuerst Gesamtbetrag eingeben', true); return; }
     var resInp = document.getElementById('splitTotalResult');
     splitSportsResultMode = splitSportsResultMode === 'win' ? '' : 'win';
     if (resInp) resInp.value = splitSportsResultMode === 'win' ? String(payout.toFixed(2)) : '';
@@ -449,9 +449,9 @@ document.getElementById('splitResetEqualBtn').addEventListener('click', function
 document.getElementById('splitResultZeroBtn').addEventListener('click', function () { var inp = document.getElementById('splitTotalResult'); inp.value = inp.value.trim() === '0' ? '' : '0'; document.getElementById('splitResultZeroBtn').classList.toggle('active-red', inp.value.trim() === '0'); });
 splitForm.addEventListener('submit', async function (e) {
   e.preventDefault();
-  if (!state.currentUser || splitSelectedPlayers.length < 2 || !splitSelectedLocation) { showToast('Bitte Spieler & Anbieter wählen'); return; }
+  if (!state.currentUser || splitSelectedPlayers.length < 2 || !splitSelectedLocation) { showToast('Bitte Spieler & Anbieter wählen', true); return; }
   var totalAmt = parseFloat(document.getElementById('splitTotalAmount').value);
-  if (isNaN(totalAmt) || totalAmt <= 0) { showToast('Bitte Gesamtbetrag eingeben'); return; }
+  if (isNaN(totalAmt) || totalAmt <= 0) { showToast('Bitte Gesamtbetrag eingeben', true); return; }
   var isSplitSports = isSportsbookLocation(splitSelectedLocation);
   var splitOddsInp = document.getElementById('splitOdds');
   var splitOddsVal = parseFloat(splitOddsInp && splitOddsInp.value);
@@ -509,7 +509,7 @@ splitForm.addEventListener('submit', async function (e) {
     return;
   }
   var res = await sb.from('entries').insert(rows).select();
-  if (res.error) { showToast('Fehler beim Speichern'); return; }
+  if (res.error) { showToast('Fehler beim Speichern', true); return; }
   (res.data || []).forEach(function (row) { state.entries.unshift({ id: row.id, userId: row.user_id, splitGroupId: row.split_group_id, player: row.player_name, type: row.type, amount: Number(row.amount), location: row.location_name, note: row.note || '', result: row.result !== null ? Number(row.result) : null, timestamp: row.timestamp }); });
   // Nachgetragene Einträge an die richtige Stelle sortieren
   state.entries.sort(function (a, b) { return new Date(b.timestamp) - new Date(a.timestamp); });

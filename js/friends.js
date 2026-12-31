@@ -18,7 +18,7 @@ export function initFriends(deps) {
 document.getElementById('copyFriendCodeBtn').addEventListener('click', async function () {
   var code = ((state.myProfile && state.myProfile.friend_code) || document.getElementById('myFriendCodeDisplay').textContent || '').trim();
   if (!code || (code.indexOf('-') === -1 && code.indexOf('TRK') === -1)) {
-    showToast('Kein Code verfügbar');
+    showToast('Kein Code verfügbar', true);
     return;
   }
   try {
@@ -40,9 +40,9 @@ document.getElementById('copyFriendCodeBtn').addEventListener('click', async fun
     ta.select();
     var ok = document.execCommand('copy');
     ta.remove();
-    showToast(ok ? 'Code kopiert: ' + code : 'Kopieren blockiert – bitte manuell markieren');
+    showToast(ok ? 'Code kopiert: ' + code : 'Kopieren blockiert – bitte manuell markieren', !ok);
   } catch (err2) {
-    showToast('Kopieren nicht möglich');
+    showToast('Kopieren nicht möglich', true);
   }
 });
 
@@ -59,15 +59,15 @@ document.getElementById('addFriendForm').addEventListener('submit', async functi
     var lookup = await sb.rpc('lookup_profile_by_friend_code', { target_code: code });
     if (lookup.error) throw lookup.error;
     var target = lookup.data && lookup.data[0];
-    if (!target) { showToast('Kein Account mit diesem Code gefunden'); return; }
-    if (target.id === state.currentUser.id) { showToast('Du kannst dich nicht selbst adden'); return; }
+    if (!target) { showToast('Kein Account mit diesem Code gefunden', true); return; }
+    if (target.id === state.currentUser.id) { showToast('Du kannst dich nicht selbst adden', true); return; }
 
     var existing = state.friendships.find(function (f) {
       return (f.requester_id === state.currentUser.id && f.addressee_id === target.id) ||
              (f.requester_id === target.id && f.addressee_id === state.currentUser.id);
     });
     if (existing) {
-      showToast(existing.status === 'accepted' ? 'Bereits befreundet' : 'Anfrage existiert bereits');
+      showToast(existing.status === 'accepted' ? 'Bereits befreundet' : 'Anfrage existiert bereits', true);
       return;
     }
 
@@ -81,7 +81,7 @@ document.getElementById('addFriendForm').addEventListener('submit', async functi
     await loadAllData();
     showToast('Anfrage an ' + (target.display_name || code) + ' gesendet');
   } catch (err) {
-    showToast('Anfrage fehlgeschlagen');
+    showToast('Anfrage fehlgeschlagen', true);
   } finally {
     btn.disabled = false;
   }
@@ -559,14 +559,14 @@ document.getElementById('friendRequestsList').addEventListener('click', async fu
   if (dec) {
     await sb.from('friendships').delete().eq('id', dec.getAttribute('data-decline-friend'));
     await loadAllData();
-    showToast('Anfrage abgelehnt');
+    showToast('Anfrage abgelehnt', true);
     return;
   }
   var can = e.target.closest('.cancel-friend');
   if (can) {
     await sb.from('friendships').delete().eq('id', can.getAttribute('data-cancel-friend'));
     await loadAllData();
-    showToast('Anfrage zurückgezogen');
+    showToast('Anfrage zurückgezogen', true);
   }
 });
 
@@ -582,7 +582,7 @@ if (manageFriendsListClickEl) {
         }
         showToast('Code kopiert: ' + code);
       } catch (err) {
-        showToast('Kopieren nicht möglich');
+        showToast('Kopieren nicht möglich', true);
       }
       return;
     }
@@ -592,9 +592,9 @@ if (manageFriendsListClickEl) {
     var name = btn.getAttribute('data-remove-name') || 'Freund';
     openConfirm('Freund entfernen?', name + ' wird aus deiner Freundesliste entfernt.', async function () {
       var del = await sb.from('friendships').delete().eq('id', friendshipId);
-      if (del.error) { showToast('Fehler: ' + del.error.message); return; }
+      if (del.error) { showToast('Fehler: ' + del.error.message, true); return; }
       await loadAllData();
-      showToast('Freund entfernt');
+      showToast('Freund entfernt', true);
     });
   });
 }

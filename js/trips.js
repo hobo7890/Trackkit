@@ -131,11 +131,11 @@ var createGroupForm = document.getElementById('createGroupForm');
 if (createGroupForm) {
   createGroupForm.addEventListener('submit', async function (e) {
     e.preventDefault();
-    if (!state.currentUser) { showToast('Nicht eingeloggt'); return; }
+    if (!state.currentUser) { showToast('Nicht eingeloggt', true); return; }
 
     var nameInp = document.getElementById('newGroupNameInput');
     var gName = (nameInp && nameInp.value || '').trim();
-    if (!gName) { showToast('Bitte Trip-Namen eingeben'); return; }
+    if (!gName) { showToast('Bitte Trip-Namen eingeben', true); return; }
 
     var startDate = (document.getElementById('newGroupStartInput') && document.getElementById('newGroupStartInput').value) || null;
     var endDate = (document.getElementById('newGroupEndInput') && document.getElementById('newGroupEndInput').value) || null;
@@ -175,7 +175,7 @@ switchTab('group-detail');
 showToast('Casino Trip erstellt');
     } catch (err) {
 console.error('createGroupForm error:', err);
-showToast('Fehler beim Erstellen: ' + (err && err.message ? err.message : 'unbekannt'));
+showToast('Fehler beim Erstellen: ' + (err && err.message ? err.message : 'unbekannt'), true);
     } finally {
 if (submitBtn) submitBtn.disabled = false;
     }
@@ -265,7 +265,7 @@ if (groupInvitesListEl) {
     if (dec) {
       await sb.from('group_members').delete().eq('id', dec.getAttribute('data-decline-group'));
       await renderGroupsList();
-      showToast('Einladung abgelehnt');
+      showToast('Einladung abgelehnt', true);
     }
   });
 }
@@ -440,7 +440,7 @@ if (copyGroupInviteLinkBtn) {
   copyGroupInviteLinkBtn.addEventListener('click', async function () {
     var link = groupInviteLinkInput ? groupInviteLinkInput.value.trim() : '';
     if (!link || link.indexOf('?join=') === -1) {
-      showToast('Kein Link verfügbar');
+      showToast('Kein Link verfügbar', true);
       return;
     }
     try {
@@ -457,7 +457,7 @@ if (copyGroupInviteLinkBtn) {
         showToast('Einladungslink kopiert');
       }
     } catch (err2) {
-      showToast('Bitte Link manuell kopieren');
+      showToast('Bitte Link manuell kopieren', true);
     }
   });
 }
@@ -474,7 +474,7 @@ document.getElementById('groupDetailInviteChips').addEventListener('click', asyn
   });
   if (res.error) {
     console.error('add member error:', res.error);
-    showToast('Fehler beim Einladen: ' + res.error.message);
+    showToast('Fehler beim Einladen: ' + res.error.message, true);
     return;
   }
   await loadGroups();
@@ -499,7 +499,7 @@ document.getElementById('deleteGroupBtn').addEventListener('click', function () 
     state.activeGroupId = null;
     await loadAllData();
     switchTab('groups');
-    showToast('Trip gelöscht');
+    showToast('Trip gelöscht', true);
   });
 });
 
@@ -738,7 +738,7 @@ document.getElementById('groupModeForm').addEventListener('submit', async functi
     tracking_mode: gmModeInput.value || 'trip_total',
     planned_budget: roundCents(parseFloat(gmPlannedBudgetInput.value) || 0)
   }).eq('group_id', state.activeGroupId).eq('user_id', state.currentUser.id);
-  if (upd.error) { showToast('Fehler: ' + upd.error.message); return; }
+  if (upd.error) { showToast('Fehler: ' + upd.error.message, true); return; }
   groupModeModal.classList.add('hidden');
   groupModeModal.classList.remove('flex');
   await loadGroups();
@@ -992,7 +992,7 @@ async function afterExpenseChange(res, message) {
   closeExpenseModal();
   await loadGroups();
   renderGroupDetail(state.activeGroupId);
-  showToast(message);
+  showToast(message, message === 'Ausgabe gelöscht');
 }
 
 document.getElementById('cancelTripExpenseBtn').addEventListener('click', closeExpenseModal);
@@ -1064,11 +1064,11 @@ async function saveTripAction(gid, action, v) {
   // Modus A: Restgeld speichern (überschreibbar)
   if (action === 'final_cash_out') {
     var finalVal = parseFloat(v.single);
-    if (isNaN(finalVal) || finalVal < 0) { showToast('Bitte gültige Bilanz eingeben'); return; }
+    if (isNaN(finalVal) || finalVal < 0) { showToast('Bitte gültige Bilanz eingeben', true); return; }
     var upd = await sb.from('group_members').update({
       final_cash_out: roundCents(finalVal)
     }).eq('group_id', gid).eq('user_id', state.currentUser.id);
-    if (upd.error) { showToast('Fehler: ' + upd.error.message); return; }
+    if (upd.error) { showToast('Fehler: ' + upd.error.message, true); return; }
     return { message: 'Cashout gespeichert', full: false };
   }
 
@@ -1076,7 +1076,7 @@ async function saveTripAction(gid, action, v) {
   if (action === 'close_item') {
     var item = getOpenItem(gid);
     var out = parseFloat(v.single);
-    if (!item || isNaN(out) || out < 0) { showToast('Bitte Auszahlung eingeben'); return; }
+    if (!item || isNaN(out) || out < 0) { showToast('Bitte Auszahlung eingeben', true); return; }
     var cRes = await sb.from('entries').update({ result: roundCents(out) }).eq('id', item.id);
     if (cRes.error) { showToast('Fehler: ' + cRes.error.message, true); return; }
     return { message: 'Abgeschlossen', full: true };
@@ -1085,7 +1085,7 @@ async function saveTripAction(gid, action, v) {
   // Top-up (in B/C gehört er zum laufenden Besuch bzw. Spiel)
   if (action === 'reload') {
     var reloadAmt = parseFloat(v.single);
-    if (isNaN(reloadAmt) || reloadAmt <= 0) { showToast('Bitte Betrag eingeben'); return; }
+    if (isNaN(reloadAmt) || reloadAmt <= 0) { showToast('Bitte Betrag eingeben', true); return; }
     var mRowTop = (state.groupMemberRowsMap[gid] || []).find(function (m) { return m.user_id === state.currentUser.id; });
     var parent = mRowTop && mRowTop.tracking_mode !== 'trip_total' ? getOpenItem(gid) : null;
     // In B/C zählt ein Top-up erst als "over", wenn das Gesamtbudget überschritten ist
@@ -1108,21 +1108,21 @@ async function saveTripAction(gid, action, v) {
       is_over_budget: over,
       timestamp: new Date().toISOString()
     }).select().single();
-    if (rRes.error) { showToast('Fehler: ' + rRes.error.message); return; }
+    if (rRes.error) { showToast('Fehler: ' + rRes.error.message, true); return; }
 
     return { message: 'Top-up gespeichert', full: true };
   }
 
   // Standard-Eintrag (Modus B/C: Besuch oder Spiel)
   var amount = parseFloat(v.amount);
-  if (isNaN(amount) || amount <= 0) { showToast('Bitte Betrag eingeben'); return; }
+  if (isNaN(amount) || amount <= 0) { showToast('Bitte Betrag eingeben', true); return; }
   // Ohne Auszahlung bleibt der Besuch bzw. das Spiel offen
   var result = v.result === undefined || v.result === '' ? null : parseFloat(v.result);
-  if (result !== null && !(result >= 0)) { showToast('Bitte gültige Auszahlung eingeben'); return; }
+  if (result !== null && !(result >= 0)) { showToast('Bitte gültige Auszahlung eingeben', true); return; }
   var isGameStart = action === 'per_game';
   var gameType = v.gameType;
   var gameName = (v.gameName || '').trim();
-  if (isGameStart && (!gameType || !gameName)) { showToast('Bitte Spielart und Spiel angeben'); return; }
+  if (isGameStart && (!gameType || !gameName)) { showToast('Bitte Spielart und Spiel angeben', true); return; }
   var loc = action === 'per_game' ? 'Spiel' : 'Besuch'; // Ort wird nicht abgefragt
   var note = (v.note || '').trim();
   var pName = (state.myProfile && state.myProfile.display_name) || state.players[0] || 'Ich';
@@ -1152,7 +1152,7 @@ async function saveTripAction(gid, action, v) {
     is_over_budget: isOver,
     timestamp: new Date().toISOString()
   }).select().single();
-  if (res.error) { showToast('Fehler: ' + res.error.message); return; }
+  if (res.error) { showToast('Fehler: ' + res.error.message, true); return; }
 
   return { message: isOver ? 'Gespeichert (Over-Budget)' : 'Gespeichert (Gruppe & privat)', full: true };
 }
@@ -1445,12 +1445,12 @@ if (endTripForm) {
     var myInput = endTripMembersList.querySelector('.end-trip-cashout[data-end-user="' + state.currentUser.id + '"]');
     if (myInput && myInput.getAttribute('data-end-mode') === 'trip_total') {
       var val = parseFloat(myInput.value);
-      if (isNaN(val) || val < 0) { showToast('Bitte den finalen Cashout eintragen'); return; }
+      if (isNaN(val) || val < 0) { showToast('Bitte den finalen Cashout eintragen', true); return; }
       var updRes = await sb.from('group_members')
         .update({ final_cash_out: roundCents(val) })
         .eq('group_id', state.activeGroupId)
         .eq('user_id', state.currentUser.id);
-      if (updRes.error) { showToast('Fehler: ' + updRes.error.message); return; }
+      if (updRes.error) { showToast('Fehler: ' + updRes.error.message, true); return; }
     }
 
     await loadGroups();
@@ -1465,7 +1465,7 @@ if (endTripForm) {
     });
     if (!allReady) {
       openEndTripModal(state.activeGroupId);
-      showToast('Noch nicht alle Bilanzen vollständig');
+      showToast('Noch nicht alle Bilanzen vollständig', true);
       return;
     }
 

@@ -79,7 +79,7 @@ document.getElementById('addPlayerForm').addEventListener('submit', async functi
   if (!name || !state.currentUser) return;
   if (state.players.indexOf(name) === -1) {
     var res = await sb.from('players').insert({ user_id: state.currentUser.id, name: name });
-    if (res.error) { showToast('Fehler: ' + res.error.message); return; }
+    if (res.error) { showToast('Fehler: ' + res.error.message, true); return; }
     state.players.push(name); if (!state.selectedPlayer) state.selectedPlayer = name;
   }
   inp.value = ''; renderPlayerChips(); syncPlayerFilter(); renderSettings(); showToast('Spieler hinzugefügt');
@@ -96,7 +96,7 @@ document.getElementById('addLocationForm').addEventListener('submit', async func
   if (!loc || !state.currentUser) return;
   if (state.locations.indexOf(loc) === -1) {
     var res = await sb.from('locations').insert({ user_id: state.currentUser.id, name: loc, is_primary: false });
-    if (res.error) { showToast('Fehler: ' + res.error.message); return; }
+    if (res.error) { showToast('Fehler: ' + res.error.message, true); return; }
     state.locations.push(loc); if (!state.selectedLocation) state.selectedLocation = loc;
   }
   inp.value = ''; renderLocationButtons(); syncLocationFilters(); renderSettings(); showToast('Anbieter hinzugefügt');
@@ -106,7 +106,7 @@ document.getElementById('settingsLocationsList').addEventListener('click', async
   var tBtn = e.target.closest('.toggle-primary');
   if (tBtn) {
     var targetLoc = tBtn.getAttribute('data-toggle-primary'), idx = state.primaryLocations.indexOf(targetLoc), newVal = idx === -1;
-    if (newVal && state.primaryLocations.length >= MAX_PRIMARY_LOCATIONS) { showToast('Maximal 3 Standard-Anbieter möglich'); return; }
+    if (newVal && state.primaryLocations.length >= MAX_PRIMARY_LOCATIONS) { showToast('Maximal 3 Standard-Anbieter möglich', true); return; }
     await sb.from('locations').update({ is_primary: newVal }).eq('user_id', state.currentUser.id).eq('name', targetLoc);
     if (newVal) state.primaryLocations.push(targetLoc); else state.primaryLocations.splice(idx, 1);
     renderLocationButtons(); renderSettings(); return;
@@ -166,7 +166,7 @@ importBackupInput.addEventListener('change', function (e) {
   reader.onload = async function () {
     try {
       var data = JSON.parse(String(reader.result || '{}'));
-      if (!Array.isArray(data.entries)) { showToast('Ungültiges Format'); return; }
+      if (!Array.isArray(data.entries)) { showToast('Ungültiges Format', true); return; }
       var uid = state.currentUser.id;
       var failed = [];
       if (Array.isArray(data.players) && data.players.length) await insertRows('players', 'Spieler', failed, data.players.map(function (n) { return { user_id: uid, name: n }; }));
@@ -186,6 +186,6 @@ document.getElementById('resetAllBtn').addEventListener('click', function () {
     await loadAllData(); 
     var error = results.map(function (r) { return r.error; }).find(Boolean);
     if (error) { console.error(error); showToast('Nicht alles gelöscht: ' + error.message, true); return; }
-    showToast('Zurückgesetzt');
+    showToast('Zurückgesetzt', true);
   });
 });

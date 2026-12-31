@@ -60,13 +60,16 @@ export function escapeHtml(str) {
 
 let toastTimer = null;
 
-export function showToast(msg, isError) {
+// Grün: hat geklappt. Rot: Fehler, Löschen, Ablehnen oder etwas ist nicht möglich
+// Ton: true bzw. 'negative' ist rot, sonst grün. Der dritte Wert hat Vorrang
+export function showToast(msg, isError, tone) {
+  const negative = tone ? tone === 'negative' : (isError === true || isError === 'negative');
   const toastEl = document.getElementById('toast');
   toastEl.textContent = msg;
-  toastEl.classList.toggle('border-emerald-500/40', !isError);
-  toastEl.classList.toggle('text-emerald-300', !isError);
-  toastEl.classList.toggle('border-rose-500/50', Boolean(isError));
-  toastEl.classList.toggle('text-rose-300', Boolean(isError));
+  toastEl.classList.toggle('border-emerald-500/40', !negative);
+  toastEl.classList.toggle('text-emerald-300', !negative);
+  toastEl.classList.toggle('border-rose-500/50', negative);
+  toastEl.classList.toggle('text-rose-300', negative);
   toastEl.classList.remove('opacity-0', 'translate-y-2');
   toastEl.classList.add('opacity-100', 'translate-y-0');
   clearTimeout(toastTimer);
