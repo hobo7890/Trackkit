@@ -1,7 +1,9 @@
+    /*
     @keyframes bgDrift {
       from { transform: translate3d(0, 0, 0); }
       to { transform: translate3d(700px, 394px, 0); }
     }
+    */
     body {
       background-color: #0a0a0c;
       color: #f4f4f5;
@@ -9,7 +11,7 @@
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
-    /* Eigene Ebene für das Muster: Sie wird nur verschoben statt neu gezeichnet */
+    */
     body::before {
       content: '';
       position: fixed;
