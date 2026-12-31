@@ -7,7 +7,7 @@ import { state } from './state.js';
 import { openStatsModal } from './stats.js';
 import { sb } from './supabase.js';
 import { openConfirm } from './ui.js';
-import { escapeHtml, showToast } from './utils.js';
+import { safeReadLS, escapeHtml, showToast } from './utils.js';
 
 // loadAllData kommt aus main.js und wird beim Start übergeben
 let loadAllData;
@@ -87,20 +87,59 @@ document.getElementById('addFriendForm').addEventListener('submit', async functi
   }
 });
 
+// Ausgeblendete Freunde merkt sich nur dieser Browser, getrennt je Account
+function hiddenKey() { return 'trackkit_hidden_friends_' + (state.currentUser ? state.currentUser.id : ''); }
+function getHiddenIds() {
+  var list = safeReadLS(hiddenKey(), []);
+  return Array.isArray(list) ? list : [];
+}
+function setFriendHidden(peerId, hide) {
+  var list = getHiddenIds().filter(function (id) { return id !== peerId; });
+  if (hide) list.push(peerId);
+  try { localStorage.setItem(hiddenKey(), JSON.stringify(list)); }
+  catch (e) { showToast('Konnte nicht gespeichert werden', true); }
+  renderFriendsTab();
+}
+
+function eyeButton(peerId, name, hidden) {
+  var label = (hidden ? 'Einblenden: ' : 'Ausblenden: ') + name;
+  return '<button type="button" data-' + (hidden ? 'show' : 'hide') + '-friend="' + escapeHtml(peerId) + '" aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(label) + '" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-500 hover:text-emerald-300">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>' + (hidden ? '<path d="M3 3l18 18"/>' : '') + '</svg>' +
+  '</button>';
+}
+
+function renderHiddenFriends(hiddenIds) {
+  var box = document.getElementById('hiddenFriendsBox');
+  box.classList.toggle('hidden', !hiddenIds.length);
+  document.getElementById('hiddenFriendsSummary').textContent = 'Ausgeblendete Freunde (' + hiddenIds.length + ')';
+  document.getElementById('hiddenFriendsList').innerHTML = hiddenIds.map(function (peerId) {
+    var name = (state.friendProfilesMap[peerId] || {}).display_name || 'Freund';
+    return '<div class="flex items-center justify-between gap-3 py-1 pl-4 pr-1">' +
+      '<span class="min-w-0 truncate text-sm text-zinc-400">' + escapeHtml(name) + '</span>' +
+      eyeButton(peerId, name, true) +
+    '</div>';
+  }).join('');
+}
+
 function getAcceptedFriendsPool() {
   var uid = state.currentUser ? state.currentUser.id : '';
   var accepted = state.friendships.filter(function (f) { return f.status === 'accepted'; });
+  var hiddenIds = getHiddenIds();
   var acceptedIds = accepted.map(function (f) { return f.requester_id === uid ? f.addressee_id : f.requester_id; });
+  var friendCount = acceptedIds.length;
+  // Ab hier zählt nur, wer nicht ausgeblendet ist
+  var hidden = acceptedIds.filter(function (id) { return hiddenIds.indexOf(id) !== -1; });
+  acceptedIds = acceptedIds.filter(function (id) { return hiddenIds.indexOf(id) === -1; });
   var baseEntries = state.friendEntries.filter(function (x) {
     return acceptedIds.indexOf(x.userId) !== -1 && isPrivateOrCompletedTripEntry(x);
   });
-  return { accepted: accepted, acceptedIds: acceptedIds, entries: baseEntries };
+  return { friendCount: friendCount, hiddenIds: hidden, acceptedIds: acceptedIds, entries: baseEntries };
 }
 
 // Bei "Alle Freunde" zählt der eigene Account mit, so wie in der Rangliste
 function getEntriesForSelection(pool, selected) {
   if (selected !== 'all') return pool.entries.filter(function (x) { return x.userId === selected; });
-  if (!pool.accepted.length) return [];
+  if (!pool.friendCount) return [];
   return pool.entries.concat(state.entries.filter(isPrivateOrCompletedTripEntry));
 }
 
@@ -372,17 +411,16 @@ export function renderFriendsTab() {
   }
 
   syncFriendsDependentFilters();
-  var acceptedIds = accepted.map(function (f) { return f.requester_id === uid ? f.addressee_id : f.requester_id; });
+  var pool = getAcceptedFriendsPool();
+  renderHiddenFriends(pool.hiddenIds);
   var allAcceptedEntries = getFilteredFriendsEntries();
   syncFriendsFilterVisuals(allAcceptedEntries.length);
 
   var selectedFriendId = (document.getElementById('friendsFriendFilter') && document.getElementById('friendsFriendFilter').value) || 'all';
-  var visibleAccepted = selectedFriendId === 'all'
-    ? accepted
-    : accepted.filter(function (f) {
-        var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
-        return peerId === selectedFriendId;
-      });
+  var visibleAccepted = accepted.filter(function (f) {
+    var peerId = f.requester_id === uid ? f.addressee_id : f.requester_id;
+    return pool.acceptedIds.indexOf(peerId) !== -1 && (selectedFriendId === 'all' || peerId === selectedFriendId);
+  });
 
   var fDep = 0, fRes = 0, fBase = 0, fHasRes = false;
   allAcceptedEntries.forEach(function (x) {
@@ -486,8 +524,10 @@ export function renderFriendsTab() {
       ? '<span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" title="' + (currentLang === 'en' ? 'You' : 'Du') + '"></span>'
       : '';
 
+    // Zwei Knöpfe nebeneinander: Das Auge öffnet so nie die Details
     return (
-      '<button type="button" data-friend-stats="' + escapeHtml(r.peerId) + '" class="friend-stat-row flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors ' + rankBg + '">' +
+      '<div class="flex items-center pr-1 transition-colors ' + rankBg + '">' +
+      '<button type="button" data-friend-stats="' + escapeHtml(r.peerId) + '" class="friend-stat-row flex min-w-0 flex-1 items-center justify-between gap-3 py-3.5 pl-4 pr-1 text-left">' +
         '<div class="flex min-w-0 items-center gap-3">' +
           '<span class="w-5 text-xs font-semibold ' + rankNumCls + '">' + (idx + 1) + '.</span>' +
           '<div class="min-w-0">' +
@@ -500,7 +540,9 @@ export function renderFriendsTab() {
           '</div>' +
         '</div>' +
         '<span class="shrink-0 text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(r.net) + '</span>' +
-      '</button>'
+      '</button>' +
+      (r.isMe ? '<span class="w-11 shrink-0"></span>' : eyeButton(r.peerId, r.prof.display_name || 'Freund', false)) +
+      '</div>'
     );
   }).join('');
 }
@@ -558,7 +600,14 @@ if (manageFriendsListClickEl) {
 }
 
 
+document.getElementById('hiddenFriendsList').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-show-friend]');
+  if (btn) setFriendHidden(btn.getAttribute('data-show-friend'), false);
+});
+
 document.getElementById('friendsStatsList').addEventListener('click', function (e) {
+  var eye = e.target.closest('[data-hide-friend]');
+  if (eye) { setFriendHidden(eye.getAttribute('data-hide-friend'), true); return; }
   var row = e.target.closest('.friend-stat-row');
   if (!row) return;
   var peerId = row.getAttribute('data-friend-stats');
