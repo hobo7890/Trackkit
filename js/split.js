@@ -44,7 +44,8 @@ function setSplitShared(open) {
   if (!open) splitSelectedPlayers = splitSelectedPlayers.filter(function (k) { return !isExternal(k); });
   splitShared = open;
   var btn = document.getElementById('splitSharedToggle');
-  btn.classList.toggle('active-emerald', open);
+  // Nur der Rand, damit der Button nicht wie ein ausgewählter Spieler aussieht
+  btn.classList.toggle('border-emerald-500', open);
   btn.setAttribute('aria-expanded', String(open));
 }
 document.getElementById('splitSharedToggle').addEventListener('click', function () {
@@ -293,7 +294,7 @@ export function restoreEntryMode() {
   if (trip) selectedTripId = saved.slice(5);
   setEntryMode(trip ? 'trip' : (saved === 'split' ? 'split' : 'single'));
 }
-export function resetEntryMode() { selectedTripId = null; syncTripMode([]); setEntryMode('single'); }
+export function resetEntryMode() { splitSelectedPlayers = []; selfPreselected = false; selectedTripId = null; syncTripMode([]); setEntryMode('single'); }
 export function syncTripMode(trips) {
   openTripList = trips;
   if (entryMode === 'trip' && !trips.length) { setEntryMode('single'); return; }
@@ -301,7 +302,26 @@ export function syncTripMode(trips) {
   renderTripButtons();
 }
 function resetSplitEqual() { splitTyped = {}; splitShares = {}; if (!splitSelectedPlayers.length) return; var eq = 100 / splitSelectedPlayers.length; splitSelectedPlayers.forEach(function (p) { splitShares[p] = eq; }); }
+var selfPreselected = false;
+
+// Nur zählen, was auch sichtbar ist, und den eigenen Spieler einmal vorauswählen
+function tidySplitSelection() {
+  var before = splitSelectedPlayers.join('|');
+  var uid = state.currentUser ? state.currentUser.id : '';
+  splitSelectedPlayers = splitSelectedPlayers.filter(function (k) {
+    if (!isExternal(k)) return state.players.indexOf(k) !== -1;
+    return state.friendships.some(function (f) { return f.status === 'accepted' && (f.requester_id === uid ? f.addressee_id : f.requester_id) === k.slice(3); });
+  });
+  var me = state.myProfile && state.myProfile.display_name;
+  if (!selfPreselected && me && state.players.indexOf(me) !== -1) {
+    selfPreselected = true;
+    if (splitSelectedPlayers.indexOf(me) === -1) splitSelectedPlayers.unshift(me);
+  }
+  if (splitSelectedPlayers.join('|') !== before) resetSplitEqual();
+}
+
 function renderSplitUI() {
+  tidySplitSelection();
   syncSplitNoteFieldLabel(splitSelectedLocation);
   var count = Math.max(2, splitSelectedPlayers.length), base = count * 25;
   document.getElementById('splitTotalAmount').placeholder = base;
@@ -589,6 +609,7 @@ function resetSplitForm() {
   splitSportsResultMode = '';
   // Freunde gelten nur für diesen einen Split
   setSplitShared(false);
+  selfPreselected = false;
   resetSplitEqual(); renderSplitUI(); syncSplitSportsResultButtons();
 }
 

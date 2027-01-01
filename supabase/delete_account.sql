@@ -35,8 +35,19 @@ begin
   update shared_split_slots s set player_name = 'Gelöschter Account', user_id = null, entry_id = null
     from shared_splits o where o.id = s.split_id and s.user_id = v_uid and o.owner_id <> v_uid;
 
-  -- Eigene geteilte Splits: Die Einträge der anderen bleiben in deren Verlauf
-  delete from shared_splits where owner_id = v_uid;
+  -- Eigene geteilte Splits bleiben vollständig: Ein Teilnehmer wird Ersteller
+  for v_group in select id from shared_splits where owner_id = v_uid for update loop
+    select user_id into v_next from shared_split_slots
+     where split_id = v_group.id and user_id is not null and user_id <> v_uid
+     order by position limit 1;
+    if v_next is null then
+      delete from shared_splits where id = v_group.id;
+    else
+      update shared_split_slots set player_name = 'Gelöschter Account', user_id = null, entry_id = null, invite_code = null
+       where split_id = v_group.id and user_id = v_uid;
+      update shared_splits set owner_id = v_next where id = v_group.id;
+    end if;
+  end loop;
 
   -- Login-Account. Alles Persönliche hängt daran und wird mitgelöscht
   delete from auth.users where id = v_uid;
