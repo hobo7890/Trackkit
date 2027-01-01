@@ -453,7 +453,7 @@ function parseTyped(text) {
 
 function valueInput(i, kind, width) {
   return '<input type="text" inputmode="decimal" autocomplete="off" data-sp-' + kind + '="' + i + '" aria-label="' + (kind === 'amount' ? 'Betrag ' : 'Prozent ') + escapeHtml(splitName(splitSelectedPlayers[i])) + '"' +
-    (splitSelectedPlayers.length < 2 ? ' disabled' : '') + ' class="' + width + ' border-0 border-b border-dashed border-zinc-700 bg-transparent px-0 py-0.5 text-center text-xs font-semibold tabular-nums text-emerald-300 outline-none focus:border-emerald-500" />';
+    ' class="' + width + ' border-0 border-b border-dashed border-zinc-700 bg-transparent px-0 py-0.5 text-center text-xs font-semibold tabular-nums text-emerald-300 outline-none focus:border-emerald-500" />';
 }
 
 function valueInputs(i) {
@@ -472,21 +472,22 @@ function updateSplitDisplay(activeSlider) {
   });
 }
 
-function sliderHtml(i, disabled) {
-  return '<input type="range" data-sp-slider="' + i + '" min="0" max="100" step="any" aria-label="Anteil ' + escapeHtml(splitName(splitSelectedPlayers[i])) + '"' + (disabled ? ' disabled' : '') + ' class="split-slider w-full accent-emerald-500 cursor-pointer" />';
+function sliderHtml(i) {
+  return '<input type="range" data-sp-slider="' + i + '" min="0" max="100" step="any" aria-label="Anteil ' + escapeHtml(splitName(splitSelectedPlayers[i])) + '"' + ' class="split-slider w-full accent-emerald-500 cursor-pointer" />';
 }
 
 export function renderSplitSliders() {
   var box = document.getElementById('splitSlidersContainer'), count = splitSelectedPlayers.length;
   dragStart = null;
-  if (!count) { box.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte oben mindestens 2 Spieler auswählen.</div>'; return; }
+  // Aufteilen gibt es erst ab zwei Spielern
+  if (count < 2) { box.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte oben mindestens 2 Spieler auswählen.</div>'; return; }
   function name(i) { return escapeHtml(splitName(splitSelectedPlayers[i])); }
   if (count === 2) {
     box.innerHTML = '<div class="flex justify-between gap-3 text-xs font-semibold"><div class="min-w-0 space-y-1"><div class="truncate text-emerald-300">' + name(0) + '</div>' + valueInputs(0) + '</div><div class="min-w-0 space-y-1 text-right"><div class="truncate text-zinc-200">' + name(1) + '</div>' + valueInputs(1) + '</div></div>' + sliderHtml(0);
   } else {
     box.innerHTML = splitSelectedPlayers.map(function (p, i) {
-      return '<div class="space-y-1"><div class="flex items-center justify-between gap-2 text-xs"><span class="min-w-0 truncate font-medium text-zinc-200">' + name(i) + '</span>' + valueInputs(i) + '</div>' + sliderHtml(i, count === 1) + '</div>';
-    }).join('') + (count === 1 ? '<div class="text-center text-xs text-zinc-500">Wähle mindestens noch einen Spieler.</div>' : '');
+      return '<div class="space-y-1"><div class="flex items-center justify-between gap-2 text-xs"><span class="min-w-0 truncate font-medium text-zinc-200">' + name(i) + '</span>' + valueInputs(i) + '</div>' + sliderHtml(i) + '</div>';
+    }).join('');
   }
   updateSplitDisplay(null);
 }

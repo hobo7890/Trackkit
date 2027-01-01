@@ -152,6 +152,11 @@ document.getElementById('resetFeedFiltersBtn').addEventListener('click', functio
   renderFeed();
   showToast('Filter zurückgesetzt');
 });
+// Gelöschte Accounts heben sich kursiv und rot ab
+function playerNameHtml(name) {
+  return name === 'Gelöschter Account' ? '<span class="italic text-rose-400">' + escapeHtml(name) + '</span>' : escapeHtml(name);
+}
+
 export function renderFeed() {
   syncFeedDependentFilters();
   var tFilter = (document.getElementById('feedTimeFilter') && document.getElementById('feedTimeFilter').value) || 'all';
@@ -273,7 +278,7 @@ export function renderFeed() {
     var totalRes = people.reduce(function (a, x) { return a + (Number(x.result) || 0); }, 0);
     var totalDiff = totalRes - totalAmt;
     var cleanNote = String(first.note || '').replace(/\s*\(Split\)$/i, '').trim();
-    var names = people.map(function (x) { return escapeHtml(x.player); }).join(' · ');
+    var names = people.map(function (x) { return playerNameHtml(x.player); }).join(' · ');
 
     var membersHtml = people.map(function (x) {
       var mRes = '';
@@ -283,7 +288,7 @@ export function renderFeed() {
         mRes = '<span class="text-amber-400">' + formatEur(x.result) + '</span> <span class="' + mCls + '">(' + formatSignedEur(mDiff) + ')</span>';
       }
       return '<div class="flex items-center justify-between gap-3 text-[11px] text-zinc-400">' +
-        '<span class="flex min-w-0 flex-wrap items-center gap-2 font-medium text-zinc-300">' + escapeHtml(x.player) +
+        '<span class="flex min-w-0 flex-wrap items-center gap-2 font-medium text-zinc-300">' + playerNameHtml(x.player) +
         '</span>' +
         '<div class="flex items-center gap-3 tabular-nums">' +
           '<span class="text-sky-400">Einzahlung: ' + formatEur(x.amount) + '</span>' +
