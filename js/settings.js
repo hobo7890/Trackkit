@@ -3,7 +3,7 @@
 import { renderPlayerChips, renderLocationButtons } from './entry.js';
 import { syncLocationFilters, syncPlayerFilter } from './filters.js';
 import { MAX_PRIMARY_LOCATIONS, state } from './state.js';
-import { sb } from './supabase.js';
+import { sb, clearStoredSession } from './supabase.js';
 import { openConfirm } from './ui.js';
 import { safeReadLS, roundCents, escapeHtml, showToast } from './utils.js';
 
@@ -188,4 +188,57 @@ document.getElementById('resetAllBtn').addEventListener('click', function () {
     if (error) { console.error(error); showToast('Nicht alles gelöscht: ' + error.message, true); return; }
     showToast('Zurückgesetzt', true);
   });
+});
+
+// Konto löschen: erst nach dem Wort LÖSCHEN, abgemeldet wird nur bei Erfolg
+var deleteModal = document.getElementById('deleteAccountModal');
+var deleteInput = document.getElementById('deleteAccountInput');
+var deleteConfirmBtn = document.getElementById('confirmDeleteAccountBtn');
+var deleteError = document.getElementById('deleteAccountError');
+var deleting = false;
+
+function confirmTyped() { return deleteInput.value.trim().toUpperCase() === 'LÖSCHEN'; }
+function toggleDeleteModal(open) {
+  if (deleting) return;
+  deleteModal.classList.toggle('hidden', !open);
+  deleteModal.classList.toggle('flex', open);
+  deleteInput.value = '';
+  deleteConfirmBtn.disabled = true;
+  deleteError.classList.add('hidden');
+}
+document.getElementById('deleteAccountBtn').addEventListener('click', function () { toggleDeleteModal(true); });
+document.getElementById('cancelDeleteAccountBtn').addEventListener('click', function () { toggleDeleteModal(false); });
+deleteModal.addEventListener('click', function (e) { if (e.target === deleteModal) toggleDeleteModal(false); });
+deleteInput.addEventListener('input', function () { deleteConfirmBtn.disabled = !confirmTyped(); });
+
+document.getElementById('deleteAccountForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (deleting || !state.currentUser || !confirmTyped()) return;
+  var uid = state.currentUser.id;
+  deleting = true;
+  deleteConfirmBtn.disabled = true;
+  deleteConfirmBtn.textContent = 'Wird gelöscht…';
+  deleteError.classList.add('hidden');
+  var error;
+  try { error = (await sb.rpc('delete_my_account', { p_confirm: 'LÖSCHEN' })).error; }
+  catch (err) { error = err; }
+  if (error) {
+    console.error(error);
+    deleting = false;
+    deleteConfirmBtn.disabled = false;
+    deleteConfirmBtn.textContent = 'Endgültig löschen';
+    deleteError.textContent = 'Dein Konto wurde nicht gelöscht. Bitte prüfe die Verbindung und versuch es erneut.';
+    deleteError.classList.remove('hidden');
+    showToast('Konto konnte nicht gelöscht werden', true);
+    return;
+  }
+  // Alles, was dieser Browser zum Account gemerkt hat
+  try {
+    ['trackkit_hidden_friends_', 'trackkit_entry_mode_'].forEach(function (key) { localStorage.removeItem(key + uid); });
+    localStorage.removeItem('trackkit_last_tab_v1');
+    sessionStorage.setItem('trackkit_account_deleted', '1');
+  } catch (err) {}
+  clearStoredSession();
+  // Neu laden leert auch alles, was noch im Speicher steht
+  window.location.replace(window.location.pathname);
 });

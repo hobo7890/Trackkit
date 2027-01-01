@@ -322,5 +322,10 @@ export function initAuth({ getUser, onSignedIn, onSignedOut }) {
     }
     if (badLink) { linkExpired(); return; }
     showLogin();
+    if (sessionStorage.getItem('trackkit_account_deleted')) {
+      sessionStorage.removeItem('trackkit_account_deleted');
+      authSuccess.textContent = 'Dein Konto und deine Daten wurden gelöscht.';
+      authSuccess.classList.remove('hidden');
+    }
   });
 }
