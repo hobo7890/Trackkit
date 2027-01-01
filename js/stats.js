@@ -3,6 +3,7 @@
 import { renderTrendSvg } from './chart.js';
 import { matchesTimeFilter, isPrivateOrCompletedTripEntry } from './filters.js';
 import { formatEur, formatSignedEur, animateNumber } from './i18n.js';
+import { renderRecordCard } from './record.js';
 import { state } from './state.js';
 import { formatDateTime, escapeHtml, showToast } from './utils.js';
 
@@ -144,8 +145,9 @@ export function renderOverview() {
     banner.classList.remove('hidden');
     var net = totalRes - baseDep, netEl = document.getElementById('statResultsNet');
     netEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
-    animateNumber(netEl, net, true); animateNumber(document.getElementById('statResultsBase'), baseDep, false);
+    animateNumber(netEl, net, true);
   } else { banner.classList.add('hidden'); }
+  renderRecordCard('recordCardOverview', list);
   renderTrendSvg('groupTrendChart', 'groupChartBadge', list);
   var map = {};
   list.forEach(function (x) {

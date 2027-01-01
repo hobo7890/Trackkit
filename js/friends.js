@@ -441,7 +441,6 @@ export function renderFriendsTab() {
     var fNetEl = document.getElementById('statFriendsResultsNet');
     fNetEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (fNet >= 0 ? 'text-emerald-300' : 'text-rose-300');
     animateNumber(fNetEl, fNet, true);
-    animateNumber(document.getElementById('statFriendsResultsBase'), fBase, false);
   } else {
     fBanner.classList.add('hidden');
   }

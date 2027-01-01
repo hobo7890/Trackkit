@@ -151,3 +151,6 @@
     /* Modus-Leiste bei langen Trip-Namen seitlich wischbar, ohne Balken */
     #entryModeBar { scrollbar-width: none; }
     #entryModeBar::-webkit-scrollbar { display: none; }
+
+    /* Höchstgewinn-Kachel: dunkel mit dezentem Gold */
+    .record-card { background: linear-gradient(135deg, rgba(251, 191, 36, 0.14) 0%, rgba(17, 17, 21, 0.95) 55%); box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.14); }
