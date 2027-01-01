@@ -7,7 +7,11 @@ import { escapeHtml } from './utils.js';
 export function getAllGames() {
   var map = {};
   state.games.forEach(function (g) { if (g) map[g] = true; });
-  state.entries.forEach(function (e) { if (e.note) map[e.note] = true; });
+  // Ohne den Zusatz "(Split)", sonst steht dasselbe Spiel doppelt in den Vorschlägen
+  state.entries.forEach(function (e) {
+    var game = String(e.note || '').replace(/\s*\(Split\)$/i, '').trim();
+    if (game && game !== 'Split') map[game] = true;
+  });
   return Object.keys(map);
 }
 

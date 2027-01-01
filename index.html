@@ -371,8 +371,10 @@
                 <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Spieler (mind. 2 wählen)</label>
                 <span id="splitPlayerCountBadge" class="text-[11px] font-medium text-emerald-400">0 gewählt</span>
               </div>
-              <div id="splitPlayerChips" class="date-clear flex flex-wrap gap-2"></div>
-              <button type="button" id="splitSharedToggle" aria-expanded="false" class="rounded-full border border-dashed border-zinc-700 bg-[#0a0a0c] px-3.5 py-2 text-xs font-semibold text-zinc-500 hover:border-emerald-500 hover:text-emerald-300">+ Freunde hinzufügen</button>
+              <div class="date-clear flex flex-wrap items-center gap-2">
+                <div id="splitPlayerChips" class="contents"></div>
+                <button type="button" id="splitSharedToggle" aria-expanded="false" class="rounded-full border border-dashed border-zinc-700 bg-[#0a0a0c] px-3.5 py-2 text-xs font-semibold text-zinc-500 hover:border-emerald-500 hover:text-emerald-300">+ Freunde hinzufügen</button>
+              </div>
               <div id="splitSharedPanel" class="hidden space-y-2 rounded-xl border border-zinc-800 bg-[#0a0a0c]/70 p-3">
                 <p class="text-[11px] text-zinc-500">Freunde bekommen den Eintrag sofort. Wähle oben mindestens einen eigenen Spieler.</p>
                 <div id="splitSharedChips" class="flex flex-wrap gap-2"></div>
@@ -408,13 +410,17 @@
                 <span>Noch keine Anbieter angelegt.</span>
                 <button type="button" id="splitGoToSettingsLocationsBtn" class="ml-2 font-semibold text-emerald-300 underline underline-offset-2 hover:text-emerald-200">Jetzt anlegen</button>
               </div>
-              <div id="splitPrimaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
+              <div id="splitPrimaryLocationChips" class="hidden"></div>
               <button type="button" id="splitToggleMoreLocationsBtn" class="hidden flex w-full items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-[#0a0a0c] py-2 text-xs font-medium text-zinc-400 hover:border-zinc-600 hover:text-zinc-200 md:mx-auto md:w-auto md:rounded-full md:bg-transparent md:px-4 md:py-1.5">
                 <span id="splitToggleMoreLocationsLabel">Mehr</span>
                 <svg id="splitToggleMoreLocationsChevron" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
               </button>
-              <div id="splitSecondaryLocationsBox" class="hidden pt-1">
-                <div id="splitSecondaryLocationChips" class="flex flex-wrap gap-2 md:justify-center"></div>
+              <div id="splitSecondaryLocationsBox" class="hidden space-y-2.5 pt-1">
+                <div id="splitSecondaryLocationChips" class="flex flex-wrap gap-2"></div>
+                <div id="splitInlineLocBox" class="hidden flex gap-2 pt-1">
+                  <input id="splitInlineLocInput" type="text" placeholder="Neuer Anbieter (z.B. bwin, Spielbank)…" class="flex-1 rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 md:rounded-none md:border-0 md:border-b md:bg-transparent md:px-0" />
+                  <button type="button" id="splitInlineLocSaveBtn" class="rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 md:rounded-full md:px-4">OK</button>
+                </div>
               </div>
             </div>
             <div id="splitBottomGrid" class="space-y-5 md:grid md:grid-cols-2 md:gap-8 md:space-y-0 md:py-6">

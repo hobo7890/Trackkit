@@ -1,6 +1,7 @@
 // Split-Eintrag: ein Einsatz, aufgeteilt auf mehrere Spieler
 
-import { isSportsbookLocation } from './entry.js';
+import { isSportsbookLocation, renderLocationButtons } from './entry.js';
+import { getAllGames, syncLocationFilters } from './filters.js';
 import { currentLang, formatEur } from './i18n.js';
 import { MAX_PRIMARY_LOCATIONS, state } from './state.js';
 import { sb } from './supabase.js';
@@ -247,6 +248,28 @@ function renderTripButtons() {
     return '<button type="button" data-trip-mode="' + escapeHtml(g.id) + '" class="max-w-[16rem] shrink-0 truncate rounded-full border border-transparent px-4 py-1.5 text-xs font-semibold ' + (active ? 'active-emerald' : 'text-zinc-400 hover:text-zinc-200') + '">Casino Trip: ' + escapeHtml(g.name) + '</button>';
   }).join('');
 }
+// Nach einem Tab-Wechsel neue Spieler und Anbieter anzeigen
+export function refreshSplit() { if (entryMode === 'split') setEntryMode('split'); }
+
+// Vorschläge unter "Spiel", wie bei "Einzel"
+var splitNoteInput = document.getElementById('splitNote');
+var splitSuggestions = document.getElementById('splitGameSuggestionsBox');
+function renderSplitSuggestions() {
+  var q = (splitNoteInput.value || '').trim().toLowerCase();
+  var list = getAllGames().filter(function (g) { return !q || g.toLowerCase().indexOf(q) !== -1; }).slice(0, 6);
+  splitSuggestions.classList.toggle('hidden', !list.length);
+  splitSuggestions.innerHTML = list.map(function (g) { return '<button type="button" data-game="' + escapeHtml(g) + '" class="block w-full px-3.5 py-2 text-left text-xs text-zinc-200 hover:bg-zinc-800/80">' + escapeHtml(g) + '</button>'; }).join('');
+}
+splitNoteInput.addEventListener('focus', renderSplitSuggestions);
+splitNoteInput.addEventListener('input', renderSplitSuggestions);
+splitSuggestions.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-game]');
+  if (!btn) return;
+  splitNoteInput.value = btn.getAttribute('data-game');
+  splitSuggestions.classList.add('hidden');
+});
+document.addEventListener('click', function (e) { if (!e.target.closest('#splitNoteAutocompleteWrap')) splitSuggestions.classList.add('hidden'); });
+
 function chooseEntryMode(mode) {
   setEntryMode(mode);
   if (state.currentUser) {
@@ -284,16 +307,60 @@ function renderSplitUI() {
   document.getElementById('splitTotalAmount').placeholder = base;
   document.querySelectorAll('.split-quick-amt').forEach(function (btn, idx) { var v = base * (idx + 1); btn.setAttribute('data-split-preset', String(v)); btn.textContent = v + ' €'; });
   renderSharedPanel();
+  // Hinweise, solange noch nichts angelegt ist
+  document.getElementById('splitNoPlayersHint').classList.toggle('hidden', state.players.length > 0);
+  document.getElementById('splitNoLocationsHint').classList.toggle('hidden', state.locations.length > 0);
   document.getElementById('splitPlayerCountBadge').textContent = splitSelectedPlayers.length + ' gewählt';
   document.getElementById('splitPlayerChips').innerHTML = state.players.map(function (p) { return '<button type="button" data-split-player="' + escapeHtml(p) + '" class="split-p-chip rounded-full border px-3.5 py-2 text-xs font-semibold ' + (splitSelectedPlayers.indexOf(p) !== -1 ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300') + '">' + escapeHtml(p) + '</button>'; }).join('');
-  var prims = state.primaryLocations.filter(function (l) { return state.locations.indexOf(l) !== -1; }).slice(0, MAX_PRIMARY_LOCATIONS);
-  var extras = state.locations.filter(function (l) { return prims.indexOf(l) === -1; });
-  document.getElementById('splitPrimaryLocationChips').innerHTML = prims.map(function (l) { return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip rounded-full border px-4 py-2 text-xs font-semibold ' + (l === splitSelectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300') + '">' + escapeHtml(l) + '</button>'; }).join('');
-  document.getElementById('splitSecondaryLocationChips').innerHTML = extras.map(function (l) { return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip rounded-full border px-3.5 py-1.5 text-xs font-medium ' + (l === splitSelectedLocation ? 'active-emerald' : 'border-zinc-800 bg-[#0a0a0c] text-zinc-300') + '">' + escapeHtml(l) + '</button>'; }).join('');
-  document.getElementById('splitToggleMoreLocationsBtn').classList.toggle('hidden', extras.length === 0 || prims.length === 0);
-  document.getElementById('splitSecondaryLocationsBox').classList.toggle('hidden', !(extras.length > 0 && (prims.length === 0 || splitMoreLocationsOpen)));
+  renderSplitLocations();
   renderSplitSliders();
 }
+// Anbieter-Auswahl, aufgebaut wie bei "Einzel"
+var splitInlineLocOpen = false;
+function renderSplitLocations() {
+  var el = function (id) { return document.getElementById(id); };
+  var prims = state.primaryLocations.filter(function (l) { return state.locations.indexOf(l) !== -1; }).slice(0, MAX_PRIMARY_LOCATIONS);
+  var extras = state.locations.filter(function (l) { return prims.indexOf(l) === -1; });
+  function chip(l, cls, idle) {
+    return '<button type="button" data-split-loc="' + escapeHtml(l) + '" class="split-loc-chip ' + cls + ' ' + (l === splitSelectedLocation ? 'active-emerald' : idle) + '">' + escapeHtml(l) + '</button>';
+  }
+  var primaryEl = el('splitPrimaryLocationChips');
+  var cols = prims.length === 2 ? 'grid-cols-2' : (prims.length >= 3 ? 'grid-cols-3' : 'grid-cols-1');
+  primaryEl.className = prims.length ? 'grid gap-2.5 ' + cols + ' md:flex md:flex-wrap md:justify-center md:gap-2' : 'hidden';
+  primaryEl.innerHTML = prims.map(function (l) { return chip(l, 'truncate rounded-xl border px-2 py-3 text-center text-sm font-semibold md:px-5 md:py-2 md:text-xs', 'border-zinc-800 bg-[#0a0a0c] text-zinc-200 hover:border-zinc-600'); }).join('');
+  el('splitSecondaryLocationChips').innerHTML = extras.map(function (l) { return chip(l, 'rounded-xl border px-3 py-1.5 text-xs font-medium', 'border-zinc-800 bg-[#0a0a0c] text-zinc-300 hover:border-zinc-600'); }).join('') +
+    '<button type="button" id="splitOpenInlineLocBtn" class="rounded-xl border border-dashed border-zinc-700 bg-[#0a0a0c] px-3 py-1.5 text-xs font-medium text-zinc-400 hover:border-emerald-500 hover:text-emerald-300">+ Anbieter</button>';
+  el('splitToggleMoreLocationsBtn').classList.toggle('hidden', !prims.length);
+  el('splitToggleMoreLocationsLabel').textContent = splitMoreLocationsOpen ? 'Weniger' : 'Mehr';
+  el('splitToggleMoreLocationsChevron').style.transform = splitMoreLocationsOpen ? 'rotate(180deg)' : '';
+  el('splitSecondaryLocationsBox').classList.toggle('hidden', !state.locations.length || (prims.length > 0 && !splitMoreLocationsOpen));
+  el('splitInlineLocBox').classList.toggle('hidden', !splitInlineLocOpen);
+}
+
+async function saveSplitInlineLocation() {
+  var input = document.getElementById('splitInlineLocInput');
+  var val = (input.value || '').trim();
+  if (!val || !state.currentUser) return;
+  if (state.locations.indexOf(val) === -1) {
+    var res = await sb.from('locations').insert({ user_id: state.currentUser.id, name: val, is_primary: false });
+    if (res.error) { showToast('Fehler beim Speichern', true); return; }
+    state.locations.push(val);
+  }
+  splitSelectedLocation = val; input.value = ''; splitInlineLocOpen = false;
+  renderSplitUI(); renderLocationButtons(); syncLocationFilters(); showToast('Anbieter hinzugefügt');
+}
+document.getElementById('splitInlineLocSaveBtn').addEventListener('click', saveSplitInlineLocation);
+// Enter speichert nur den Anbieter, nicht gleich den Split
+document.getElementById('splitInlineLocInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); saveSplitInlineLocation(); }
+});
+document.getElementById('splitSecondaryLocationChips').addEventListener('click', function (e) {
+  if (!e.target.closest('#splitOpenInlineLocBtn')) return;
+  splitInlineLocOpen = !splitInlineLocOpen;
+  renderSplitLocations();
+  if (splitInlineLocOpen) document.getElementById('splitInlineLocInput').focus();
+});
+
 // Verteilt eine ganze Zahl (Cent oder Prozent) nach Anteilen, die Summe stimmt immer genau
 function allocate(units, weights) {
   var sum = weights.reduce(function (a, w) { return a + w; }, 0) || 1;

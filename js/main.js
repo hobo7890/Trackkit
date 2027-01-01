@@ -6,7 +6,7 @@ import { syncLocationFilters, syncPlayerFilter } from './filters.js';
 import { initFriends, renderFriendsTab } from './friends.js';
 import { currentLang, currentCurrency, saveLanguage, saveCurrency, t, translateStaticTexts, getCurrencySymbol } from './i18n.js';
 import { initSettings, checkLocalImportBanner, renderSettings } from './settings.js';
-import { initSplit, renderSplitSliders, restoreEntryMode, resetEntryMode, syncTripMode } from './split.js';
+import { initSplit, renderSplitSliders, restoreEntryMode, resetEntryMode, syncTripMode, refreshSplit } from './split.js';
 import { DEFAULT_GAMES, MAX_PRIMARY_LOCATIONS, state } from './state.js';
 import { renderOverview } from './stats.js';
 import { sb } from './supabase.js';
@@ -218,6 +218,7 @@ import { safeReadLS, showToast } from './utils.js';
         var activeMobileBtn = document.querySelector('.mobile-nav-btn.active-emerald');
         if (activeMobileBtn) activeMobileBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
 
+        if (tab === 'add') refreshSplit();
         if (tab === 'feed') renderFeed();
         if (tab === 'overview') renderOverview();
         if (tab === 'friends' || tab === 'friends-manage') renderFriendsTab();
@@ -234,6 +235,8 @@ import { safeReadLS, showToast } from './utils.js';
 
       document.getElementById('goToSettingsPlayersBtn').addEventListener('click', function () { switchTab('settings'); });
       document.getElementById('goToSettingsLocationsBtn').addEventListener('click', function () { switchTab('settings'); });
+      document.getElementById('splitGoToSettingsPlayersBtn').addEventListener('click', function () { switchTab('settings'); });
+      document.getElementById('splitGoToSettingsLocationsBtn').addEventListener('click', function () { switchTab('settings'); });
 
       document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(function (btn) { btn.classList.toggle('active-emerald', btn.getAttribute('data-tab') === 'add'); });
 
