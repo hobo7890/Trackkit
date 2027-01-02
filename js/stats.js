@@ -140,14 +140,10 @@ export function renderOverview() {
   animateNumber(document.getElementById('statGroupDeposit'), totalDep, false);
   document.getElementById('statGroupCount').textContent = list.length + (list.length === 1 ? ' Eintrag' : ' Einträge');
   animateNumber(document.getElementById('statGroupResults'), totalRes, false);
-  var banner = document.getElementById('statResultsBanner');
-  if (hasRes) {
-    banner.classList.remove('hidden');
-    var net = totalRes - baseDep, netEl = document.getElementById('statResultsNet');
-    netEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
-    animateNumber(netEl, net, true);
-  } else { banner.classList.add('hidden'); }
-  renderRecordCard('recordCardOverview', list);
+  var net = totalRes - baseDep, netEl = document.getElementById('statResultsNet');
+  netEl.className = 'mt-2 text-xl font-semibold tabular-nums sm:text-3xl ' + (!hasRes ? 'text-zinc-400' : (net >= 0 ? 'text-emerald-300' : 'text-rose-300'));
+  animateNumber(netEl, net, true);
+  renderRecordCard();
   renderTrendSvg('groupTrendChart', 'groupChartBadge', list);
   var map = {};
   list.forEach(function (x) {

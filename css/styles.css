@@ -1,7 +1,8 @@
+    /*
     @keyframes bgDrift {
       from { transform: translate3d(0, 0, 0); }
       to { transform: translate3d(700px, 394px, 0); }
-    }
+    }*/
     body {
       background-color: #0a0a0c;
       color: #f4f4f5;
@@ -152,5 +153,28 @@
     #entryModeBar { scrollbar-width: none; }
     #entryModeBar::-webkit-scrollbar { display: none; }
 
-    /* Höchstgewinn-Kachel: dunkel mit dezentem Gold */
-    .record-card { background: linear-gradient(135deg, rgba(251, 191, 36, 0.14) 0%, rgba(17, 17, 21, 0.95) 55%); box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.14); }
+    /* Höchstgewinn-Kachel: drehen, kippen, Magenta-Metall */
+    .flip-card { perspective: 900px; position: relative; }
+    .flip-tilt, .flip-card-inner { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .flip-tilt { transition: transform 0.18s ease-out; }
+    .flip-card-inner { transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .is-flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flip-card-back { transform: rotateY(180deg); }
+    .record-metal {
+      background:
+        repeating-linear-gradient(105deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0) 2px, rgba(0,0,0,0.08) 4px),
+        linear-gradient(145deg, #4a044e 0%, #a21caf 28%, #3b0764 52%, #86198f 76%, #2e0533 100%);
+      border: 1px solid rgba(240, 171, 252, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -10px 24px rgba(0,0,0,0.4);
+    }
+    /* Glanz: folgt der Maus */
+    .record-metal::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 25%) var(--gy, 15%), rgba(255,255,255,0.28), rgba(255,255,255,0) 45%),
+        linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.14) 50%, transparent 62%);
+    }
+    .record-amount { color: #fdf4ff; text-shadow: 0 1px 0 #701a75, 0 0 18px rgba(232, 121, 249, 0.65); }
+    /* Am Handy wird die Kachel zum Eintragen groß, sonst passen die Felder nicht */
+    @media (max-width: 639px) { .flip-card.is-flipped { grid-column: 1 / -1; } }
+    @media (prefers-reduced-motion: reduce) { .flip-tilt, .flip-card-inner { transition: none; } }

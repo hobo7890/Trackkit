@@ -182,7 +182,7 @@ importBackupInput.addEventListener('change', function (e) {
 document.getElementById('resetAllBtn').addEventListener('click', function () {
   openConfirm('Alle Cloud-Daten löschen?', 'Alle eigenen Einträge, Spieler, Anbieter und Spiele werden gelöscht.', async function () {
     if (!state.currentUser) return; var uid = state.currentUser.id;
-    var results = await Promise.all([sb.from('entries').delete().eq('user_id', uid), sb.from('players').delete().eq('user_id', uid), sb.from('locations').delete().eq('user_id', uid), sb.from('games').delete().eq('user_id', uid)]);
+    var results = await Promise.all([sb.from('entries').delete().eq('user_id', uid), sb.from('players').delete().eq('user_id', uid), sb.from('locations').delete().eq('user_id', uid), sb.from('games').delete().eq('user_id', uid), sb.from('record_wins').delete().eq('user_id', uid)]);
     await loadAllData(); 
     var error = results.map(function (r) { return r.error; }).find(Boolean);
     if (error) { console.error(error); showToast('Nicht alles gelöscht: ' + error.message, true); return; }

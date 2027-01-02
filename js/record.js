@@ -1,64 +1,103 @@
-// Höchstgewinn-Kachel
+// Höchstgewinn-Kachel: wird von Hand auf der Rückseite eingetragen
 
-import { formatEur, formatSignedEur } from './i18n.js';
-import { formatDateTime, escapeHtml, safeReadLS } from './utils.js';
+import { formatEur } from './i18n.js';
+import { state } from './state.js';
+import { sb } from './supabase.js';
+import { formatDateTime, roundCents, showToast, readEntryTimestamp, setupDateField, resetDateField } from './utils.js';
 
-var LS_MODE = 'trackkit_record_mode';
-var lastItems = {}; // je Kachel, damit der Umschalter neu sortieren kann
+var card = document.getElementById('recordCard');
+var tilt = document.getElementById('recordTilt');
+var front = document.getElementById('recordFront');
+var back = document.getElementById('recordBack');
+var amountInput = document.getElementById('recordAmount');
+var resultInput = document.getElementById('recordResult');
+var saveBtn = document.getElementById('recordSaveBtn');
+var record = null, recordUser = null;
 
-function getMode() { return safeReadLS(LS_MODE, 'eur') === 'x' ? 'x' : 'eur'; }
-
-function profit(e) { return Number(e.result) - Number(e.amount); }
-function multiplier(e) { return Number(e.result) / Number(e.amount); }
-
-// Bester Gewinn: nach Euro oder nach X. Trip-Bilanzen sind kein einzelner Gewinn
-export function bestWin(items, mode) {
-  var score = mode === 'x' ? multiplier : profit;
-  return items.reduce(function (best, e) {
-    var isWin = e.entryType !== 'trip_summary' && e.result !== null && e.result !== undefined &&
-      Number(e.amount) > 0 && Number(e.result) > Number(e.amount);
-    return isWin && (!best || score(e) > score(best)) ? e : best;
-  }, null);
+function draw() {
+  var has = Boolean(record);
+  document.getElementById('recordEmpty').classList.toggle('hidden', has);
+  document.getElementById('recordValues').classList.toggle('hidden', !has);
+  if (!has) return;
+  var amount = Number(record.amount), result = Number(record.result);
+  document.getElementById('recordShowResult').textContent = formatEur(result);
+  document.getElementById('recordShowAmount').textContent = formatEur(amount);
+  document.getElementById('recordShowX').textContent = (result / amount).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + 'x';
+  document.getElementById('recordShowDate').textContent = formatDateTime(record.happened_at);
 }
 
-function formatX(value) {
-  return value.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + 'x';
-}
-
-function modeButton(mode, value, text) {
-  return '<button type="button" data-record-mode="' + value + '" aria-pressed="' + (mode === value) + '" class="rounded-full border border-transparent px-3 py-1 text-[11px] font-semibold ' + (mode === value ? 'active-emerald' : 'text-zinc-400') + '">' + text + '</button>';
-}
-
-export function renderRecordCard(id, items) {
-  var card = document.getElementById(id);
-  lastItems[id] = items;
-  var mode = getMode(), best = bestWin(items, mode);
-  var head = '<div class="flex items-center justify-between gap-3">' +
-    '<p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Höchstgewinn</p>' +
-    '<div class="inline-flex rounded-full border border-zinc-800 bg-[#0a0a0c] p-0.5">' + modeButton(mode, 'eur', '€') + modeButton(mode, 'x', 'X') + '</div>' +
-  '</div>';
-
-  var body;
-  if (!best) {
-    body = '<p class="py-4 text-center text-xs text-zinc-500">Noch kein Höchstgewinn</p>';
-  } else {
-    var eur = formatSignedEur(profit(best)), x = formatX(multiplier(best));
-    var details = [best.player, best.location, String(best.note || '').replace(/\s*\(Split\)$/i, ''), formatDateTime(best.timestamp)]
-      .filter(Boolean).map(escapeHtml).join(' · ');
-    body = '<div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">' +
-        '<span class="text-3xl font-bold tracking-tight tabular-nums text-amber-300">' + (mode === 'x' ? x : eur) + '</span>' +
-        '<span class="text-sm font-semibold tabular-nums text-zinc-400">' + (mode === 'x' ? eur : x) + '</span>' +
-      '</div>' +
-      '<p class="mt-1 text-xs tabular-nums text-zinc-300">Einsatz ' + formatEur(best.amount) + ' · Auszahlung ' + formatEur(best.result) + '</p>' +
-      '<p class="mt-0.5 break-words text-[11px] text-zinc-500">' + details + '</p>';
+function setFlipped(flipped) {
+  card.classList.toggle('is-flipped', flipped);
+  back.inert = !flipped;
+  front.inert = flipped;
+  resetTilt();
+  if (!flipped) return;
+  // Vorhandenen Rekord zum Ändern vorausfüllen
+  amountInput.value = record ? String(record.amount) : '';
+  resultInput.value = record ? String(record.result) : '';
+  resetDateField('recordDate');
+  if (record) {
+    var d = new Date(record.happened_at);
+    var input = document.getElementById('recordDate');
+    input.value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    input.dispatchEvent(new Event('input'));
   }
-  card.innerHTML = '<div class="flip-card-inner"><div class="flip-card-front record-card rounded-2xl border border-amber-400/30 p-4">' + head + body + '</div></div>';
 }
 
-document.addEventListener('click', function (e) {
-  var btn = e.target.closest('[data-record-mode]');
-  if (!btn) return;
-  e.stopPropagation();
-  try { localStorage.setItem(LS_MODE, JSON.stringify(btn.getAttribute('data-record-mode'))); } catch (err) {}
-  Object.keys(lastItems).forEach(function (id) { renderRecordCard(id, lastItems[id]); });
+export async function renderRecordCard() {
+  var uid = state.currentUser && state.currentUser.id;
+  if (uid !== recordUser) { record = null; recordUser = uid; setFlipped(false); }
+  draw();
+  if (!uid) return;
+  var res = await sb.from('record_wins').select('amount, result, happened_at').eq('user_id', uid).maybeSingle();
+  // Bei einem Ladefehler bleibt stehen, was da ist
+  if (res.error || recordUser !== uid) return;
+  record = res.data;
+  draw();
+}
+
+front.addEventListener('click', function () { setFlipped(true); });
+front.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFlipped(true); }
 });
+document.getElementById('recordCancelBtn').addEventListener('click', function () { setFlipped(false); });
+
+back.addEventListener('submit', async function (e) {
+  e.preventDefault();
+  if (!state.currentUser) return;
+  var amount = roundCents(parseFloat(amountInput.value)), result = roundCents(parseFloat(resultInput.value));
+  if (!(amount > 0)) { showToast('Bitte den Einsatz eingeben', true); return; }
+  if (!(result > amount)) { showToast('Die Auszahlung muss höher als der Einsatz sein', true); return; }
+  var time = readEntryTimestamp('recordDate');
+  if (!time) { showToast('Das Datum darf nicht in der Zukunft liegen', true); return; }
+  saveBtn.disabled = true;
+  try {
+    var row = { user_id: state.currentUser.id, amount: amount, result: result, happened_at: time };
+    var res = await sb.from('record_wins').upsert(row, { onConflict: 'user_id' });
+    if (res.error) { console.error(res.error); showToast('Rekord nicht gespeichert', true); return; }
+    record = row;
+    draw();
+    setFlipped(false);
+    showToast('Rekord gespeichert');
+  } finally {
+    saveBtn.disabled = false;
+  }
+});
+
+// Kippen nur mit der Maus, nicht am Touchscreen und nicht beim Eintippen
+function resetTilt() { tilt.style.transform = ''; }
+var canTilt = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
+if (canTilt) {
+  card.addEventListener('pointermove', function (e) {
+    if (card.classList.contains('is-flipped')) return;
+    var box = card.getBoundingClientRect();
+    var x = (e.clientX - box.left) / box.width, y = (e.clientY - box.top) / box.height;
+    tilt.style.transform = 'rotateX(' + ((0.5 - y) * 16).toFixed(1) + 'deg) rotateY(' + ((x - 0.5) * 16).toFixed(1) + 'deg)';
+    card.style.setProperty('--gx', (x * 100).toFixed(0) + '%');
+    card.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
+  });
+  card.addEventListener('pointerleave', resetTilt);
+}
+
+setupDateField('recordDate');
+back.inert = true;
