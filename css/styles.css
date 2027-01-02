@@ -152,14 +152,53 @@
     #entryModeBar { scrollbar-width: none; }
     #entryModeBar::-webkit-scrollbar { display: none; }
 
-    /* Höchstgewinn-Kachel: drehen, kippen, Magenta-Metall */
+    /* Höchstgewinn-Kachel: drehen, kippen, Emerald-Metall */
     .flip-card { perspective: 900px; position: relative; }
     .flip-tilt, .flip-card-inner { position: absolute; inset: 0; transform-style: preserve-3d; }
     .flip-tilt { transition: transform 0.18s ease-out; }
     .flip-card-inner { transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
     .is-flipped .flip-card-inner { transform: rotateY(180deg); }
-    .flip-card-front, .flip-card-back { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform-style: preserve-3d;
+    }
     .flip-card-back { transform: rotateY(180deg); }
+
+    /* Nur im Freunde-Tab: beide Seiten sauber im 3D-Raum halten, Glow wie vorne */
+    #tab-friends .flip-card-inner {
+      transform-style: preserve-3d;
+    }
+    #tab-friends .flip-card-front,
+    #tab-friends .flip-card-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      z-index: auto;
+    }
+    #tab-friends .flip-card-back {
+      transform: rotateY(180deg);
+    }
+    #tab-friends .flip-card-back > div,
+    #tab-friends .flip-card-back > button,
+    #tab-friends .flip-card-back > ul {
+      position: relative;
+      z-index: 1;
+    }
+    #tab-friends .flip-card-back.record-metal::after,
+    #tab-friends .flip-card-back .record-metal::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at var(--gx, 25%) var(--gy, 15%), rgba(236,253,245,0.22), rgba(255,255,255,0) 45%),
+        linear-gradient(115deg, transparent 38%, rgba(110,231,183,0.14) 50%, transparent 62%);
+    }
+    /* Alte Magenta-Variante:
     .record-metal {
       background:
         repeating-linear-gradient(105deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0) 2px, rgba(0,0,0,0.08) 4px),
@@ -167,14 +206,53 @@
       border: 1px solid rgba(240, 171, 252, 0.45);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -10px 24px rgba(0,0,0,0.4);
     }
+    */
     .flip-card-front > button { position: relative; z-index: 1; }
-    /* Glanz: folgt der Maus */
     .record-metal::after {
       content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(circle at var(--gx, 25%) var(--gy, 15%), rgba(255,255,255,0.28), rgba(255,255,255,0) 45%),
-        linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.14) 50%, transparent 62%);
+      background: radial-gradient(circle at var(--gx, 25%) var(--gy, 15%), rgba(236,253,245,0.22), rgba(255,255,255,0) 45%),
+        linear-gradient(115deg, transparent 38%, rgba(110,231,183,0.14) 50%, transparent 62%);
     }
+    /* Alter Magenta-Betrag:
     .record-amount { color: #fdf4ff; text-shadow: 0 1px 0 #701a75, 0 0 18px rgba(232, 121, 249, 0.65); }
-    /* Am Handy wird die Kachel zum Eintragen groß, sonst passen die Felder nicht */
+    */
     @media (max-width: 639px) { .flip-card.is-flipped { grid-column: 1 / -1; } }
     @media (prefers-reduced-motion: reduce) { .flip-tilt, .flip-card-inner { transition: none; } }
+
+    /* Metallische Emerald-Optik für die Höchstgewinn-Kachel */
+    .record-metal,
+    .record-win-emerald {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(
+          circle at 50% 0%,
+          rgba(16, 185, 129, 0.30) 0%,
+          rgba(6, 78, 59, 0.22) 42%,
+          rgba(2, 44, 34, 0.92) 100%
+        ),
+        linear-gradient(135deg, #064e3b 0%, #047857 48%, #022c22 100%);
+      border: 1px solid rgba(110, 231, 183, 0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(2, 44, 34, 0.65),
+        0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Metallischer Textglanz für den großen Betrag */
+    .record-amount,
+    .record-win-amount {
+      background: linear-gradient(180deg, #ecfdf5 0%, #6ee7b7 52%, #10b981 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(16, 185, 129, 0.28));
+    }
+    
+    
+    

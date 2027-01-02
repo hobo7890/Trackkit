@@ -158,12 +158,12 @@ back.addEventListener('submit', async function (e) {
   }
 });
 
-// Kippen nur mit der Maus, nicht am Touchscreen und nicht auf der Rückseite
+// Kippen nur mit der Maus, nicht am Touchscreen; Rückseite nur bei Freunden mitnehmen
 var canTilt = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
-function enableTilt(cardEl, tiltEl) {
+function enableTilt(cardEl, tiltEl, allowFlipped) {
   if (!canTilt) return;
   cardEl.addEventListener('pointermove', function (e) {
-    if (cardEl.classList.contains('is-flipped')) return;
+    if (!allowFlipped && cardEl.classList.contains('is-flipped')) return;
     var box = cardEl.getBoundingClientRect();
     var x = (e.clientX - box.left) / box.width, y = (e.clientY - box.top) / box.height;
     tiltEl.style.transform = 'rotateX(' + ((0.5 - y) * 16).toFixed(1) + 'deg) rotateY(' + ((x - 0.5) * 16).toFixed(1) + 'deg)';
@@ -172,8 +172,8 @@ function enableTilt(cardEl, tiltEl) {
   });
   cardEl.addEventListener('pointerleave', function () { tiltEl.style.transform = ''; });
 }
-enableTilt(card, tilt);
-enableTilt(friendCard, document.getElementById('friendRecordTilt'));
+enableTilt(card, tilt, false);
+enableTilt(friendCard, document.getElementById('friendRecordTilt'), true);
 
 setupDateField('recordDate');
 back.inert = true;
