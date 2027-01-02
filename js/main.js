@@ -271,9 +271,21 @@ import { safeReadLS, showToast } from './utils.js';
         if (prefSub) prefSub.textContent = t('pref_subtitle');
       }
 
+      function syncDatePlaceholders() {
+        var ph = currentLang === 'en' ? 'dd/mm/yyyy' : 'tt.mm.jjjj';
+        ['entryDate', 'splitDate', 'recordDate'].forEach(function (id) {
+          var inp = document.getElementById(id);
+          var txt = document.getElementById(id + 'Text');
+          if (inp && txt && !inp.value) txt.textContent = ph;
+        });
+      }
+
       function setLanguage(lang) {
         saveLanguage(lang);
         applyLanguage();
+        syncDatePlaceholders();
+        if (typeof renderGroupsList === 'function' && state.activeTab === 'groups') renderGroupsList();
+        if (typeof renderGroupDetail === 'function' && state.activeTab === 'group-detail' && state.activeGroupId) renderGroupDetail(state.activeGroupId);
         if (typeof renderFeed === 'function' && state.activeTab === 'feed') renderFeed();
         if (typeof renderOverview === 'function' && state.activeTab === 'overview') renderOverview();
         if (typeof renderFriendsTab === 'function' && (state.activeTab === 'friends' || state.activeTab === 'friends-manage')) renderFriendsTab();
