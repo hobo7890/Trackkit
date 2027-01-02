@@ -527,16 +527,15 @@ export function renderFriendsTab() {
           '<span class="w-5 text-xs font-semibold ' + rankNumCls + '">' + (idx + 1) + '.</span>' +
           '<div class="min-w-0">' +
             '<div class="flex items-center gap-2">' +
-              meDot +
               '<span class="truncate text-sm font-semibold text-zinc-100">' + escapeHtml(r.prof.display_name || 'Freund') + '</span>' +
-              '<span class="rounded-md border border-zinc-800/80 bg-[#0a0a0c]/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">' + escapeHtml(r.prof.friend_code || '') + '</span>' +
+              /*'<span class="rounded-md border border-zinc-800/80 bg-[#0a0a0c]/80 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">' + escapeHtml(r.prof.friend_code || '') + '</span>' +*/
             '</div>' +
             '<p class="mt-0.5 text-[11px] text-zinc-500">' + depLabel + ': ' + formatEur(r.dep) + ' · ' + resLabel + ': ' + formatEur(r.res) + ' · ' + r.items.length + ' ' + entLabel + '</p>' +
           '</div>' +
         '</div>' +
         '<span class="shrink-0 text-sm font-semibold tabular-nums ' + cls + '">' + formatSignedEur(r.net) + '</span>' +
       '</button>' +
-      (r.isMe ? '<span class="w-11 shrink-0"></span>' : eyeButton(r.peerId, r.prof.display_name || 'Freund', false)) +
+      (r.isMe ? '<span class="flex h-11 w-11 shrink-0 items-center justify-center">' + meDot + '</span>' : eyeButton(r.peerId, r.prof.display_name || 'Freund', false)) +
       '</div>'
     );
   }).join('');
