@@ -1,6 +1,7 @@
 // Freunde: Anfragen, Verwaltung, Filter und Rangliste
 
 import { renderTrendSvg } from './chart.js';
+import { renderFriendRecords } from './record.js';
 import { matchesTimeFilter, isPrivateOrCompletedTripEntry } from './filters.js';
 import { currentLang, t, formatEur, formatSignedEur, animateNumber } from './i18n.js';
 import { state } from './state.js';
@@ -434,16 +435,11 @@ export function renderFriendsTab() {
   animateNumber(document.getElementById('statFriendsDeposit'), fDep, false);
   document.getElementById('statFriendsCount').textContent = allAcceptedEntries.length + (allAcceptedEntries.length === 1 ? ' Eintrag' : ' Einträge');
   animateNumber(document.getElementById('statFriendsResults'), fRes, false);
-  var fBanner = document.getElementById('statFriendsResultsBanner');
-  if (fHasRes) {
-    fBanner.classList.remove('hidden');
-    var fNet = fRes - fBase;
-    var fNetEl = document.getElementById('statFriendsResultsNet');
-    fNetEl.className = 'mt-1 text-lg font-semibold tabular-nums ' + (fNet >= 0 ? 'text-emerald-300' : 'text-rose-300');
-    animateNumber(fNetEl, fNet, true);
-  } else {
-    fBanner.classList.add('hidden');
-  }
+  var fNet = fRes - fBase;
+  var fNetEl = document.getElementById('statFriendsResultsNet');
+  fNetEl.className = 'mt-2 text-xl font-semibold tabular-nums sm:text-3xl ' + (!fHasRes ? 'text-zinc-400' : (fNet >= 0 ? 'text-emerald-300' : 'text-rose-300'));
+  animateNumber(fNetEl, fNet, true);
+  renderFriendRecords(pool.friendCount ? pool.acceptedIds.concat(uid) : []);
   renderTrendSvg('friendsTrendChart', 'friendsChartBadge', allAcceptedEntries);
 
   document.getElementById('friendsCountBadge').textContent = visibleAccepted.length + (visibleAccepted.length === 1 ? ' Freund' : ' Freunde');
