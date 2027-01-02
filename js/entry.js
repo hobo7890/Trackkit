@@ -144,7 +144,7 @@ function syncEntryNoteFieldLabel(locName) {
 
   var submitBtn = document.getElementById('submitEntryBtn');
   if (submitBtn) {
-    submitBtn.textContent = isSports ? 'Platzieren' : 'Speichern';
+    submitBtn.textContent = isSports ? 'Wette Platzieren' : 'Eintrag Speichern';
   }
 }
 

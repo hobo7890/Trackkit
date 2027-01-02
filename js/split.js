@@ -146,7 +146,7 @@ function syncSplitNoteFieldLabel(locName) {
   if (stdRes) stdRes.classList.toggle('hidden', isSports);
   if (sportsRes) sportsRes.classList.toggle('hidden', !isSports);
   if (isSports) syncSplitSportsResultButtons();
-  if (submitBtn) submitBtn.textContent = isSports ? 'Platzieren' : 'Split speichern';
+  if (submitBtn) submitBtn.textContent = isSports ? 'Wette Platzieren' : 'Split Speichern';
 }
 
 var splitBetTypeWrapEl = document.getElementById('splitBetTypeWrap');
@@ -480,7 +480,7 @@ export function renderSplitSliders() {
   var box = document.getElementById('splitSlidersContainer'), count = splitSelectedPlayers.length;
   dragStart = null;
   // Aufteilen gibt es erst ab zwei Spielern
-  if (count < 2) { box.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte oben mindestens 2 Spieler auswählen.</div>'; return; }
+  if (count < 2) { box.innerHTML = '<div class="text-center text-xs text-zinc-500">Bitte mindestens 2 Spieler auswählen.</div>'; return; }
   function name(i) { return escapeHtml(splitName(splitSelectedPlayers[i])); }
   if (count === 2) {
     box.innerHTML = '<div class="flex justify-between gap-3 text-xs font-semibold"><div class="min-w-0 space-y-1"><div class="truncate text-emerald-300">' + name(0) + '</div>' + valueInputs(0) + '</div><div class="min-w-0 space-y-1 text-right"><div class="truncate text-zinc-200">' + name(1) + '</div>' + valueInputs(1) + '</div></div>' + sliderHtml(0);
