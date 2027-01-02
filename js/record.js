@@ -14,7 +14,7 @@ var resultInput = document.getElementById('recordResult');
 var saveBtn = document.getElementById('recordSaveBtn');
 var gameInput = document.getElementById('recordGame');
 var friendCard = document.getElementById('friendRecordCard');
-var record = null, recordUser = null;
+var records = [], recordUser = null;
 var friendWins = [], friendRequest = 0;
 
 var LS_MODE = 'trackkit_record_mode';
@@ -39,11 +39,37 @@ function fillFront(prefix, r) {
   el('ShowDate').textContent = formatDateTime(r.happened_at);
 }
 
-function draw() { fillFront('record', record); }
+// Nach dem aktuellen Modus: höchste Auszahlung oder höchstes X zuerst
+function sortWins(list) {
+  var x = getMode() === 'x';
+  return list.slice().sort(function (a, b) { return x ? factor(b) - factor(a) : Number(b.result) - Number(a.result); });
+}
+
+var PLACES = [['🥇', 'rank-gold', 'text-amber-300'], ['🥈', 'rank-silver', 'text-slate-200'], ['🥉', 'rank-bronze', 'text-orange-400']];
+
+// Die Kachel zeigt Platz 1, darunter stehen die besten drei
+function draw() {
+  var sorted = sortWins(records);
+  fillFront('record', sorted[0] || null);
+  document.getElementById('recordTopList').innerHTML = sorted.length ? sorted.slice(0, 3).map(function (r, i) {
+    var place = PLACES[i];
+    return '<li class="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-[#0a0a0c]/70 px-4 py-3">' +
+      '<div class="flex items-center gap-4">' +
+        '<span class="rounded-lg px-2.5 py-1 text-xs font-bold ' + place[1] + ' ' + place[2] + '">' + place[0] + ' #' + (i + 1) + '</span>' +
+        '<span class="text-lg font-bold tabular-nums text-zinc-100">' + big(r) + '</span>' +
+      '</div>' +
+      '<div class="min-w-0 text-right">' +
+        '<p class="truncate text-sm font-semibold text-zinc-100"><span class="tabular-nums">' + small(r) + '</span>' + (r.game ? ' <span class="ml-2">' + escapeHtml(r.game) + '</span>' : '') + '</p>' +
+        '<p class="text-[11px] text-zinc-500">Einsatz <span class="tabular-nums">' + formatEur(r.amount) + '</span> · ' + new Date(r.happened_at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) + '</p>' +
+      '</div>' +
+    '</li>';
+  }).join('') : '<li class="rounded-xl border border-dashed border-zinc-800 p-4 text-center text-xs text-zinc-500">Noch keine Höchstgewinne eingetragen. Tippe auf die Kachel.</li>';
+}
 
 function drawFriends() {
-  var x = getMode() === 'x';
-  var sorted = friendWins.slice().sort(function (a, b) { return x ? factor(b) - factor(a) : Number(b.result) - Number(a.result); });
+  // Im Freunde-Tab zählt je Person nur der beste Gewinn
+  var seen = {};
+  var sorted = sortWins(friendWins).filter(function (r) { return !seen[r.user_id] && (seen[r.user_id] = true); });
   var top = sorted[0] || null;
   fillFront('friendRecord', top);
   document.getElementById('friendRecordName').textContent = top ? top.name : '';
@@ -79,28 +105,20 @@ function setFlipped(flipped) {
   front.inert = flipped;
   tilt.style.transform = '';
   if (!flipped) return;
-  // Vorhandenen Rekord zum Ändern vorausfüllen
-  amountInput.value = record ? String(record.amount) : '';
-  resultInput.value = record ? String(record.result) : '';
-  gameInput.value = record ? record.game || '' : '';
+  // Jeder Eintrag ist ein neuer Gewinn, das Formular startet leer
+  back.reset();
   resetDateField('recordDate');
-  if (record) {
-    var d = new Date(record.happened_at);
-    var input = document.getElementById('recordDate');
-    input.value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    input.dispatchEvent(new Event('input'));
-  }
 }
 
 export async function renderRecordCard() {
   var uid = state.currentUser && state.currentUser.id;
-  if (uid !== recordUser) { record = null; recordUser = uid; setFlipped(false); }
+  if (uid !== recordUser) { records = []; recordUser = uid; setFlipped(false); }
   draw();
   if (!uid) return;
-  var res = await sb.from('record_wins').select('amount, result, game, happened_at').eq('user_id', uid).maybeSingle();
+  var res = await sb.from('record_wins').select('amount, result, game, happened_at').eq('user_id', uid);
   // Bei einem Ladefehler bleibt stehen, was da ist
   if (res.error || recordUser !== uid) return;
-  record = res.data;
+  records = res.data || [];
   draw();
 }
 
@@ -147,9 +165,9 @@ back.addEventListener('submit', async function (e) {
   saveBtn.disabled = true;
   try {
     var row = { user_id: state.currentUser.id, amount: amount, result: result, game: gameInput.value.trim(), happened_at: time };
-    var res = await sb.from('record_wins').upsert(row, { onConflict: 'user_id' });
+    var res = await sb.from('record_wins').insert(row);
     if (res.error) { console.error(res.error); showToast('Rekord nicht gespeichert', true); return; }
-    record = row;
+    records.push(row);
     draw();
     setFlipped(false);
     showToast('Rekord gespeichert');

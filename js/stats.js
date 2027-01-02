@@ -141,7 +141,7 @@ export function renderOverview() {
   document.getElementById('statGroupCount').textContent = list.length + (list.length === 1 ? ' Eintrag' : ' Einträge');
   animateNumber(document.getElementById('statGroupResults'), totalRes, false);
   var net = totalRes - baseDep, netEl = document.getElementById('statResultsNet');
-  netEl.className = 'mt-2 text-xl font-semibold tabular-nums sm:text-3xl ' + (!hasRes ? 'text-zinc-400' : (net >= 0 ? 'text-emerald-300' : 'text-rose-300'));
+  netEl.className = 'mt-2 text-2xl font-semibold tracking-tight tabular-nums ' + (!hasRes ? 'text-zinc-400' : (net >= 0 ? 'text-emerald-300' : 'text-rose-300'));
   animateNumber(netEl, net, true);
   renderRecordCard();
   renderTrendSvg('groupTrendChart', 'groupChartBadge', list);

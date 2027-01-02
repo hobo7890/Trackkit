@@ -41,6 +41,10 @@ export function renderTrendSvg(targetId, badgeId, items) {
   }
 
   var w = 560, h = 190;
+  // Soll das Diagramm die Karte ausfüllen (PC), folgt die Höhe dem freien Platz
+  if (container.hasAttribute('data-fill') && window.matchMedia && window.matchMedia('(min-width: 1024px)').matches && container.clientWidth && container.clientHeight) {
+    h = Math.max(190, Math.round(w * container.clientHeight / container.clientWidth));
+  }
   var padLeft = 58, padRight = 18, padTop = 18, padBottom = 26;
   var plotW = w - padLeft - padRight;
   var plotH = h - padTop - padBottom;

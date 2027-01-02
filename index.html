@@ -521,24 +521,43 @@
               <span id="statsActiveFilterCount" class="font-semibold tabular-nums text-emerald-300">0 Treffer</span>
             </div>
           </div>
-          <div class="summary-pair grid grid-cols-2 gap-3 sm:grid-cols-2">
-            <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+          <div class="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <div class="summary-pair grid grid-cols-2 gap-3 lg:flex lg:flex-col">
+            <div class="rounded-2xl lg:flex-1 border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
               <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt Einzahlungen</p>
               <p id="statGroupDeposit" class="mt-2 text-2xl font-semibold tracking-tight text-sky-400 tabular-nums">0,00 €</p>
               <p id="statGroupCount" class="mt-1 text-[11px] text-zinc-500">0 Einträge</p>
             </div>
-            <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+            <div class="rounded-2xl lg:flex-1 border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
               <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamte Auszahlungen</p>
               <p id="statGroupResults" class="mt-2 text-2xl font-semibold tracking-tight text-amber-400 tabular-nums">0,00 €</p>
               <p class="mt-1 text-[11px] text-zinc-500">Summe der Auszahlungen</p>
             </div>
-          </div>
-          <div class="mx-auto grid w-full max-w-xl grid-cols-2 gap-3">
-            <div id="statResultsBanner" class="flex aspect-square flex-col items-center justify-center rounded-3xl border border-zinc-800 bg-[#111115]/95 p-4 text-center backdrop-blur-sm">
+            <div id="statResultsBanner" class="col-span-2 rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm lg:flex-1">
               <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto Profit / Verlust</p>
-              <p id="statResultsNet" class="mt-2 text-xl font-semibold tabular-nums text-zinc-100 sm:text-3xl">0,00 €</p>
+              <p id="statResultsNet" class="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-zinc-100">0,00 €</p>
+              <p class="mt-1 text-[11px] text-zinc-500">Gesamtergebnis</p>
             </div>
-            <div id="recordCard" class="flip-card aspect-square">
+          </div>
+          <div class="flex min-w-0 flex-col rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
+            <div class="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Verlauf</p>
+                <p class="text-[11px] text-zinc-500">Kumuliert aus Einzahlungen mit Ergebnis</p>
+              </div>
+              <span id="groupChartBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
+            </div>
+            <div id="groupTrendChart" data-fill class="w-full"></div>
+          </div>
+          </div>
+          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm sm:p-5">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div class="pb-2">
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Top 3 · Höchstgewinn-Rangliste</p>
+                <h2 class="mt-1 text-xl font-semibold tracking-tight text-zinc-100">Höchstgewinn-Rangliste</h2>
+              </div>
+              <div class="record-slot ml-auto">
+            <div id="recordCard" class="flip-card aspect-square w-44 sm:w-[282px]">
               <div id="recordTilt" class="flip-tilt">
                 <div class="flip-card-inner">
                   <div id="recordFront" role="button" tabindex="0" aria-label="Höchstgewinn eintragen" class="flip-card-front record-metal flex cursor-pointer flex-col items-center justify-center rounded-3xl p-4 text-center">
@@ -570,16 +589,9 @@
                 </div>
               </div>
             </div>
-          </div>
-          <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
-            <div class="mb-3 flex items-center justify-between gap-2">
-              <div>
-                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Verlauf</p>
-                <p class="text-[11px] text-zinc-500">Kumuliert aus Einzahlungen mit Ergebnis</p>
               </div>
-              <span id="groupChartBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
             </div>
-            <div id="groupTrendChart" class="w-full"></div>
+            <ol id="recordTopList" class="mt-4 space-y-2"></ol>
           </div>
           <div class="overflow-hidden rounded-2xl border border-zinc-800 bg-[#111115]/95 backdrop-blur-sm">
             <div class="flex items-center justify-between border-b border-zinc-800 px-4 py-3.5">
@@ -1386,4 +1398,4 @@
 
   <script type="module" src="js/main.js"></script>
 </body>
-</html>
+</html>
