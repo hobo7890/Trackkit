@@ -528,7 +528,7 @@
               <p id="statGroupCount" class="mt-1 text-[11px] text-zinc-500">0 Einträge</p>
             </div>
             <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
-              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Auszahlungen</p>
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamte Auszahlungen</p>
               <p id="statGroupResults" class="mt-2 text-2xl font-semibold tracking-tight text-amber-400 tabular-nums">0,00 €</p>
               <p class="mt-1 text-[11px] text-zinc-500">Summe der Auszahlungen</p>
             </div>
@@ -574,7 +574,7 @@
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
             <div class="mb-3 flex items-center justify-between gap-2">
               <div>
-                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</p>
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Verlauf</p>
                 <p class="text-[11px] text-zinc-500">Kumuliert aus Einzahlungen mit Ergebnis</p>
               </div>
               <span id="groupChartBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
@@ -804,19 +804,19 @@
             </div>
 
             <div class="space-y-2">
-              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Dein Tracking-Modus für diesen Trip</label>
+              <label class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Tracking & Budget wählen</label>
               <div class="grid grid-cols-1 gap-2 sm:grid-cols-3" id="cgModeChoices">
                 <button type="button" data-cg-mode="trip_total" class="cg-mode-btn active-emerald flex flex-col rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left">
-                  <span class="text-xs font-semibold text-zinc-100">A · Gesamt</span>
-                  <span class="mt-0.5 text-[10px] text-zinc-400">Budget, Top-up & Cashout</span>
+                  <span class="text-xs font-semibold text-zinc-100">Minimal · Trip-Gesamtbudget</span>
+                  <span class="mt-0.5 text-[10px] text-zinc-400">Startbudget & finaler Cash-out.</span>
                 </button>
                 <button type="button" data-cg-mode="sub_session" class="cg-mode-btn flex flex-col rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left">
-                  <span class="text-xs font-semibold text-zinc-100">B · Besuche</span>
-                  <span class="mt-0.5 text-[10px] text-zinc-400">z.B. Tag 1 Abend, Tag 2</span>
+                  <span class="text-xs font-semibold text-zinc-100">Mittel · Besuche</span>
+                  <span class="mt-0.5 text-[10px] text-zinc-400">Budget & Cash-out pro Session.</span>
                 </button>
                 <button type="button" data-cg-mode="per_game" class="cg-mode-btn flex flex-col rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left">
-                  <span class="text-xs font-semibold text-zinc-100">C · Spiele</span>
-                  <span class="mt-0.5 text-[10px] text-zinc-400">Jeder Tisch / Slot einzeln</span>
+                  <span class="text-xs font-semibold text-zinc-100">Detailliert · Spiele</span>
+                  <span class="mt-0.5 text-[10px] text-zinc-400">Für jedes Spiel Buy-in & Cash-out einzeln.</span>
                 </button>
               </div>
               <input type="hidden" id="cgModeInput" value="trip_total" />
@@ -825,7 +825,6 @@
             <div class="space-y-1">
               <label for="cgPlannedBudgetInput" class="block text-[11px] font-medium uppercase tracking-wider text-zinc-500">Dein geplantes Budget (€)</label>
               <input id="cgPlannedBudgetInput" type="number" step="0.01" min="0" placeholder="z.B. 200" class="w-full rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500" />
-              <p class="text-[10px] text-zinc-500">Weiches Limit – Überschreiten wird als Over-Budget markiert.</p>
             </div>
 
             <button type="submit" id="createGroupSubmitBtn" class="w-full rounded-xl border border-emerald-500 bg-emerald-500 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400">Trip erstellen</button>
@@ -866,7 +865,7 @@
               <p id="statSingleGroupCount" class="mt-1 text-[11px] text-zinc-500">0 Einträge</p>
             </div>
             <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
-              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Auszahlungen</p>
+              <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamte Auszahlungen</p>
               <p id="statSingleGroupResults" class="mt-2 text-2xl font-semibold tracking-tight text-amber-400 tabular-nums">0,00 €</p>
               <p class="mt-1 text-[11px] text-zinc-500">Summe der Auszahlungen</p>
             </div>
@@ -875,7 +874,7 @@
           <div class="rounded-2xl border border-zinc-800 bg-[#111115]/95 p-4 backdrop-blur-sm">
             <div class="mb-3 flex items-center justify-between gap-2">
               <div>
-                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</p>
+                <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Verlauf</p>
                 <p class="text-[11px] text-zinc-500">Kumuliert aus allen Mitgliedern</p>
               </div>
               <span id="singleGroupChartBadge" class="rounded-full border border-zinc-800 bg-[#0a0a0c] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
@@ -1142,7 +1141,7 @@
             <p id="pStatDeposit" class="mt-1.5 text-base font-semibold tabular-nums text-sky-400">0,00 €</p>
           </div>
           <div class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3">
-            <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Erfasste Auszahlungen</p>
+            <p class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">Gesamte Auszahlungen</p>
             <p id="pStatResults" class="mt-1.5 text-base font-semibold tabular-nums text-amber-400">0,00 €</p>
           </div>
           <div class="col-span-2 rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3 sm:col-span-1">
@@ -1160,7 +1159,7 @@
         </div>
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Netto-Verlauf</h4>
+            <h4 class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gesamt-Verlauf</h4>
             <span id="playerChartBadge" class="text-[11px] font-semibold tabular-nums text-zinc-400">–</span>
           </div>
           <div id="playerTrendChart" class="rounded-xl border border-zinc-800 bg-[#0a0a0c] p-3"></div>
@@ -1320,21 +1319,21 @@
   <div id="groupModeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
     <form id="groupModeForm" class="w-full max-w-sm rounded-2xl border border-zinc-800 bg-[#111115] p-5 shadow-2xl space-y-4">
       <div>
-        <h3 class="text-sm font-semibold text-zinc-100">Modus & Budget anpassen</h3>
-        <p class="mt-0.5 text-[11px] text-zinc-500">Wähle deinen Detailgrad für diesen Trip.</p>
+        <h3 class="text-sm font-semibold text-zinc-100">Tracking & Budget wählen</h3>
+        <p class="mt-0.5 text-[11px] text-zinc-500">Lege fest, wie genau du diesen Trip erfassen willst.</p>
       </div>
       <div class="space-y-2" id="gmModeChoices">
         <button type="button" data-gm-mode="trip_total" class="gm-mode-btn active-emerald flex w-full flex-col rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left">
-          <span class="text-xs font-semibold text-zinc-100">A · Trip-Gesamtbudget</span>
-          <span class="mt-0.5 text-[10px] text-zinc-400">Startbudget, evtl. Top-ups & Cashout am Ende.</span>
+          <span class="text-xs font-semibold text-zinc-100">Minimal · Trip-Gesamtbudget</span>
+          <span class="mt-0.5 text-[10px] text-zinc-400">Startbudget & finaler Cash-out.</span>
         </button>
         <button type="button" data-gm-mode="sub_session" class="gm-mode-btn flex w-full flex-col rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left">
-          <span class="text-xs font-semibold text-zinc-100">B · Besuche (Sub-Sessions)</span>
-          <span class="mt-0.5 text-[10px] text-zinc-400">Einzelne Casino-Besuche aufsummieren.</span>
+          <span class="text-xs font-semibold text-zinc-100">Mittel · Besuche</span>
+          <span class="mt-0.5 text-[10px] text-zinc-400">Budget & Cash-out pro Session.</span>
         </button>
         <button type="button" data-gm-mode="per_game" class="gm-mode-btn flex w-full flex-col rounded-xl border border-zinc-800 bg-[#0a0a0c] px-3.5 py-2.5 text-left">
-          <span class="text-xs font-semibold text-zinc-100">C · Spiele / Tische</span>
-          <span class="mt-0.5 text-[10px] text-zinc-400">Jeden Buy-in & Cash-out einzeln.</span>
+          <span class="text-xs font-semibold text-zinc-100">Detailliert · Spiele</span>
+          <span class="mt-0.5 text-[10px] text-zinc-400">Für jedes Spiel Buy-in & Cash-out einzeln.</span>
         </button>
       </div>
       <input type="hidden" id="gmModeInput" value="trip_total" />
